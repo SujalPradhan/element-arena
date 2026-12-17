@@ -13,7 +13,7 @@ function hasMotion(track) {
 }
 test("native combat has real joint motion, fixed limb lengths and planted feet", async () => {
   const asset = await load("bender-combat.glb");
-  for (const name of ["idle", "run", "cast", "cast_left", "guard", "hit", "jump", "dodge", "defeat"]) assert(asset.animations.some(a => a.name === name));
+  for (const name of ["idle", "run", "cast", "cast_left", "cast_alternate", "guard", "hit", "jump", "dodge", "defeat"]) assert(asset.animations.some(a => a.name === name));
   const cast = asset.animations.find(a => a.name === "cast");
   const rotation = cast.tracks.find(t => t.name.includes("forearm_R") && t.name.endsWith("quaternion"));
   assert(rotation && hasMotion(rotation));
@@ -43,10 +43,35 @@ test("native combat has real joint motion, fixed limb lengths and planted feet",
     for (let i = 0; i < weights.count; i++) assert(Math.abs(weights.getX(i) + weights.getY(i) + weights.getZ(i) + weights.getW(i) - 1) < 0.002);
   });
 });
-test("native outfit has an unmasked face, hands, clothing and distinct surface materials", async () => {
-  const asset = await load("native-outfit.glb");
-  for (const name of ["face", "nose", "ears", "eyes", "iris", "hair", "brows", "lips", "hand", "boot", "tabard", "collar"]) assert(asset.scene.getObjectByName(name), name);
+test("native anatomy has a human face, mirrored hands and distinct surface materials", async () => {
+  const asset = await load("native-anatomy.glb");
+  for (const name of ["face", "eyes", "iris", "hair", "bun", "hand_L", "hand_R"]) assert(asset.scene.getObjectByName(name), name);
   const materials = new Set();
   asset.scene.traverse(node => { if (node.isMesh) materials.add(node.material.name); });
-  for (const name of ["skin", "eye_white", "iris", "hair", "cloth", "leather", "wrap"]) assert(materials.has(name), name);
+  for (const name of ["skin", "eye_white", "iris", "hair"]) assert(materials.has(name), name);
+});
+
+function maximumRotationStep(track) {
+  let largest = 0;
+  for (let i = 4; i < track.values.length; i += 4) {
+    largest = Math.max(largest, new Quaternion(...track.values.slice(i - 4, i)).angleTo(new Quaternion(...track.values.slice(i, i + 4))));
+  }
+  return largest;
+}
+test("cast trajectories are continuous, alternate hands and preserve a bounded mobile mesh", async () => {
+  const asset = await load("bender-combat.glb");
+  for (const name of ["cast", "cast_alternate", "cast_left", "run"]) {
+    for (const track of asset.animations.find(a => a.name === name).tracks.filter(t => t.name.endsWith("quaternion"))) {
+      assert(maximumRotationStep(track) < 0.45, `${name}/${track.name} has an abrupt frame step`);
+    }
+  }
+  const broken = asset.animations.find(a => a.name === "cast").tracks.find(t => t.name.endsWith("quaternion")).clone();
+  broken.values.set([1, 0, 0, 0], 4);
+  assert(maximumRotationStep(broken) > 0.45, "a discontinuous joint sample must fail the continuity check");
+  let triangles = 0;
+  for (const name of ["bender-combat.glb", "native-outfit.glb", "native-anatomy.glb"]) {
+    const model = await load(name);
+    model.scene.traverse(node => { if (node.isMesh) triangles += (node.geometry.index?.count ?? node.geometry.attributes.position.count) / 3; });
+  }
+  assert(triangles < 45000, `character source triangle budget exceeded: ${triangles}`);
 });

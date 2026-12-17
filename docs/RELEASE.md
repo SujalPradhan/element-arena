@@ -1,4 +1,16 @@
-# Godot native preview 0.4
+# Godot native preview 0.5
+
+18 December 2026. Native packages built; deployment verification pending.
+
+This update replaces primitive face/hands with anatomical CC0 source geometry prepared through Sculta, fits the clothing more naturally and refines skin/fabric shading. Alternating palm casts preserve a continuous independent leg gait. Stable arm frames remove an abrupt wrist roll, while confirmed spell events enter the release pose. A short ability buffer accepts near-ready taps without changing server cooldowns or combat rules.
+
+Android version code 4 / `0.5.0-preview` is debug-signed; Apple Silicon Mac is unsigned. Eighteen Node tests and 79 Godot assertions pass. Asset/clip tests include frozen-joint and rotation-jump negative controls; native tests cover multi-actor animation ownership and buffer failures. Actual Metal Mobile rendering covers the model, every element and a four-client public match viewport. The MP4 is scripted local Explore without audio. These checks do not establish Poco installation, sustained FPS, heat or comfort. Art remains below full photoreal fidelity, face/fingers are not individually animated and exact reel timing cannot be checked while Instagram is inaccessible. iOS remains unbuilt.
+
+Source/ticket drafts remain local for the user to publish. GCP preview deployment is authorized. See ASSET-PROVENANCE.md for the pinned external anatomy source and license.
+
+---
+
+# Previous Godot native preview 0.4
 
 Deployed and verified 18 December 2026.
 

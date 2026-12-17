@@ -81,7 +81,7 @@ func _run() -> void:
 	var actor: Node3D=game.actors.explorer
 	require(actor.animator!=null,"character animation player imported")
 	var clips: PackedStringArray=actor.animator.get_animation_list()
-	for clip in ["idle","run","cast","cast_left","guard","hit","jump","dodge","defeat"]:
+	for clip in ["idle","run","cast","cast_left","cast_alternate","guard","hit","jump","dodge","defeat"]:
 		require(clips.has(clip),"character clip "+clip)
 	var skeleton: Skeleton3D=actor._find_type(actor.model,"Skeleton3D")
 	var arm: int=skeleton.find_bone("forearm_R")
@@ -113,6 +113,41 @@ func _run() -> void:
 	require(actor.current_clip=="defeat" and actor.anticipation_time==0 and actor.animator.speed_scale==1,"defeat cancels a held windup")
 	actor.update_player(player)
 	require(game.render_budget.native_size==Vector2(root.size),"runtime budget uses actual window pixels")
+	require(actor.find_children("*","BoneAttachment3D",true,false).size()==17,"all anatomical and clothing attachments exist")
+	require(actor.leg_animator.get_animation("run").get_track_count()==12,"independent gait contains six leg position and rotation tracks")
+	actor.motion_speed=4
+	actor.react_action("primary")
+	actor._update_legs()
+	require(actor.leg_clip=="run","legs keep running during a cast")
+	var phase: float=actor.leg_animator.current_animation_position
+	var first_cast: String=actor.action_clip
+	actor.react_action("primary")
+	actor._update_legs()
+	require(actor.action_clip!=first_cast and actor.leg_clip=="run" and actor.leg_animator.current_animation_position==phase,"alternating palm casts preserve gait phase")
+	var second: Node3D=load("res://scripts/bender.gd").new()
+	game.add_child(second)
+	require(second.leg_animator.get_animation("run").get_track_count()==12 and actor.leg_animator.get_animation("run").get_track_count()==12,"each player owns a complete independent leg layer")
+	second.queue_free()
+	actor.motion_speed=0
+	actor.react_hit()
+	actor._update_legs()
+	require(not actor.leg_animator.is_playing(),"full body hit temporarily owns the legs")
+	actor.hit_time=0
+	actor.current_clip=""
+	actor.play("idle")
+	game.practice.player.cooldowns.heavy=0.1
+	game._action("heavy")
+	require(game.queued_action=="heavy","near ready ability buffers one tap")
+	for frame in 3: game._process(0.04)
+	require(game.queued_action.is_empty() and game.practice.player.cooldowns.heavy>3,"buffer executes only after cooldown becomes ready")
+	game.practice.player.cooldowns.heavy=2
+	game._action("heavy")
+	require(game.queued_action.is_empty(),"long cooldown cannot create a delayed attack")
+	game.practice.player.cooldowns.heavy=0.1
+	game._action("heavy")
+	game.queued_until=Time.get_ticks_msec()-1
+	for frame in 3: game._process(0.04)
+	require(game.queued_action.is_empty() and game.practice.player.cooldowns.heavy==0,"expired buffered tap never casts")
 	require(game.arena.assets.pillar.get_surface_count()<12,"pillar surfaces merged by material")
 	game.touch.active=true
 	game.touch.size=Vector2(1600,720)
@@ -153,6 +188,7 @@ func _run() -> void:
 	require(game.feedback.hit_time==0,"replayed hit event does not repeat feedback")
 	game.sound.set_enabled(false)
 	require(not game.sound.enabled and game.sound.voices.size()==8,"sound mute keeps the voice pool bounded")
+	game.effects.clear()
 	var crowded: Array=[]
 	for i in 120: crowded.append({"id":1000+i,"kind":"rock","element":"earth","x":0,"y":1,"z":0,"vx":0,"vz":1,"life":1})
 	game.effects.update_state({"projectiles":crowded})

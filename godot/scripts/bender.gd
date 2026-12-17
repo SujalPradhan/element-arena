@@ -16,6 +16,12 @@ var guard_visual: MeshInstance3D
 var anticipation_time: float=0
 var anticipated_action: String=""
 var is_local: bool=false
+var leg_animator: AnimationPlayer
+var leg_clip: String=""
+var alternate_cast: bool=false
+var motion_speed: float=0
+var garment: Node3D
+var garment_sway:=Vector2.ZERO
 
 func _ready() -> void:
 	model = load("res://assets/bender-combat.glb").instantiate()
@@ -26,15 +32,19 @@ func _ready() -> void:
 	var skeleton := _find_type(model,"Skeleton3D") as Skeleton3D
 	var costume: Node3D = load("res://assets/native-outfit.glb").instantiate()
 	if skeleton:
-		for part in ["face","ears","nose","eyes","iris","brows","lips","hair"]:
-			_attach(costume,skeleton,part,"head")
+		var anatomy: Node3D=load("res://assets/native-anatomy.glb").instantiate()
+		for part in ["face","eyes","iris","hair","bun"]:
+			_attach(anatomy,skeleton,part,"head")
+		for side in ["L","R"]:
+			_attach(anatomy,skeleton,"hand_"+side,"forearm_"+side)
+		anatomy.free()
 		for part in ["collar","tunic"]:
 			_attach(costume,skeleton,part,"chest")
 		for part in ["belt","tabard"]:
 			_attach(costume,skeleton,part,"pelvis")
 		for side in ["L","R"]:
 			_attach(costume,skeleton,"shoulder","upper_arm_"+side)
-			for part in ["bracer","hand"]:
+			for part in ["bracer"]:
 				_attach(costume,skeleton,part,"forearm_"+side)
 			_attach(costume,skeleton,"boot","foot_"+side)
 	costume.free()
@@ -61,6 +71,7 @@ func _ready() -> void:
 			var animation := animator.get_animation(animation_name)
 			if animation_name.ends_with("idle") or animation_name.ends_with("run") or animation_name.ends_with("guard"):
 				animation.loop_mode=Animation.LOOP_LINEAR
+		_build_leg_layer()
 		play("idle")
 
 func _find_type(root: Node, type_name: String) -> Node:
@@ -73,7 +84,7 @@ func _find_type(root: Node, type_name: String) -> Node:
 	return null
 
 func _find_part(root: Node, part: String) -> Node:
-	if str(root.name).to_lower() == part:
+	if str(root.name).to_lower() == part.to_lower():
 		return root
 	for child in root.get_children():
 		var found := _find_part(child,part)
@@ -90,7 +101,9 @@ func _attach(costume: Node3D, skeleton: Skeleton3D, part: String, bone: String) 
 	var attachment := BoneAttachment3D.new()
 	attachment.bone_name=bone
 	skeleton.add_child(attachment)
-	attachment.add_child(original.duplicate())
+	var duplicate: Node3D=original.duplicate()
+	attachment.add_child(duplicate)
+	if part=="tabard": garment=duplicate
 
 func _recolor(node: Node) -> void:
 	if str(node.name).contains("cloth_mantle"):
@@ -102,9 +115,12 @@ func _recolor(node: Node) -> void:
 			if key in ["skin","eye_white","iris","hair","lips","wrap","trim","sash"]:
 				var natural: StandardMaterial3D=original.duplicate()
 				if key=="skin":
-					natural.albedo_color=Color("b78767")
-					natural.roughness=0.58
-				if key=="sash": natural.albedo_color=COLORS[element].darkened(0.25)
+					var skin:=ShaderMaterial.new()
+					skin.shader=load("res://shaders/skin.gdshader")
+					skin.set_shader_parameter("tint",Color("b78767"))
+					node.set_surface_override_material(i,skin)
+					continue
+				if key=="sash": natural.albedo_color=COLORS[element].darkened(0.4)
 				if key in ["wrap","trim"]: natural.albedo_color=Color("c4b797")
 				node.set_surface_override_material(i,natural)
 				continue
@@ -137,12 +153,58 @@ func _recolor(node: Node) -> void:
 	for child in node.get_children():
 		_recolor(child)
 
+func _is_leg_track(animation: Animation, index: int) -> bool:
+	var path: String=str(animation.track_get_path(index))
+	for bone in ["thigh_L","thigh_R","shin_L","shin_R","foot_L","foot_R"]:
+		if path.ends_with(":"+bone): return true
+	return false
+
+func _build_leg_layer() -> void:
+	var owned: AnimationLibrary=animator.get_animation_library("").duplicate(true)
+	animator.remove_animation_library("")
+	animator.add_animation_library("",owned)
+	leg_animator=AnimationPlayer.new()
+	animator.get_parent().add_child(leg_animator)
+	leg_animator.root_node=animator.root_node
+	var library:=AnimationLibrary.new()
+	for clip in ["idle","run","guard"]:
+		var lower: Animation=animator.get_animation(clip).duplicate(true)
+		for index in range(lower.get_track_count()-1,-1,-1):
+			if not _is_leg_track(lower,index): lower.remove_track(index)
+		lower.loop_mode=Animation.LOOP_LINEAR
+		library.add_animation(clip,lower)
+	leg_animator.add_animation_library("",library)
+	for clip in ["idle","run","guard","cast","cast_left","cast_alternate"]:
+		var upper: Animation=animator.get_animation(clip).duplicate(true)
+		for index in range(upper.get_track_count()-1,-1,-1):
+			if _is_leg_track(upper,index): upper.remove_track(index)
+		animator.get_animation_library("").remove_animation(clip)
+		animator.get_animation_library("").add_animation(clip,upper)
+
+func _update_legs() -> void:
+	if not leg_animator: return
+	if current_clip in ["dodge","hit","jump","defeat"]:
+		leg_animator.stop(true)
+		leg_clip=""
+		return
+	var desired: String="run" if motion_speed>0.35 else ("guard" if data.get("blocking",false) else "idle")
+	if desired!=leg_clip:
+		leg_animator.play(desired,0.12)
+		leg_clip=desired
+	leg_animator.speed_scale=clampf(motion_speed/4.0,0.7,1.8) if desired=="run" else 1.0
+
+func _choose_cast(action: String) -> String:
+	if action in ["skill","heavy","ultimate"]: return "cast_left"
+	if action!="primary": return "cast"
+	alternate_cast=not alternate_cast
+	return "cast" if alternate_cast else "cast_alternate"
+
 func play(clip: String) -> void:
 	if not animator or clip == current_clip:
 		return
 	for animation_name in animator.get_animation_list():
 		if animation_name == clip or animation_name.ends_with("/"+clip):
-			var blend: float=0.065 if clip in ["cast","cast_left","dodge","hit"] else 0.14
+			var blend: float=0.065 if clip in ["cast","cast_left","cast_alternate","dodge","hit"] else 0.14
 			animator.speed_scale=1
 			animator.play(animation_name,blend)
 			current_clip=clip
@@ -186,7 +248,7 @@ func anticipate(action: String) -> void:
 	if action not in ["primary","heavy","skill","ultimate","dash"]: return
 	anticipated_action=action
 	anticipation_time=0.7
-	action_clip="cast_left" if action in ["skill","heavy","ultimate"] else "cast"
+	action_clip=_choose_cast(action)
 	current_clip=""
 	play("dodge" if action=="dash" else action_clip)
 
@@ -198,13 +260,12 @@ func react_action(action: String) -> void:
 		dodge_time=0.4
 		play("dodge")
 	else:
-		action_clip="cast_left" if action in ["skill","heavy","ultimate"] else "cast"
+		if not anticipated: action_clip=_choose_cast(action)
 		if action in ["primary","heavy","skill","ultimate"]:
-			if anticipated:
-				animator.seek(0.17 if action_clip=="cast" else 0.24,true)
-			else:
+			if not anticipated:
 				current_clip=""
 				play(action_clip)
+			animator.seek(0.24 if action_clip=="cast_left" else 0.17,true)
 
 func _process(delta: float) -> void:
 	if anticipation_time>0:
@@ -217,5 +278,14 @@ func _process(delta: float) -> void:
 			play("idle")
 	hit_time=maxf(0,hit_time-delta)
 	dodge_time=maxf(0,dodge_time-delta)
+	var before:=position
 	position=position.lerp(destination,1-exp(-delta*18))
+	var velocity: Vector3=(position-before)/maxf(delta,0.0001)
+	motion_speed=lerpf(motion_speed,Vector2(velocity.x,velocity.z).length(),1-exp(-delta*12))
+	_update_legs()
+	if garment:
+		var local_velocity: Vector3=velocity.rotated(Vector3.UP,-rotation.y)
+		var sway:=Vector2(clampf(local_velocity.z*0.025,-0.16,0.16),clampf(local_velocity.x*0.018,-0.12,0.12))
+		garment_sway=garment_sway.lerp(sway,1-exp(-delta*7))
+		garment.rotation=Vector3(garment_sway.y,0,garment_sway.x)
 	rotation.z=lerp(rotation.z,0.0 if data.get("alive",true) else PI/2,1-exp(-delta*6))

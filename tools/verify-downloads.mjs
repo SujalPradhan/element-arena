@@ -13,7 +13,7 @@ assert.match(page.headers.get("content-type"), /text\/html/);
 const pageText = await page.text();
 assert.match(pageText, /Download Android APK/);
 assert(pageText.includes(`GODOT ${expected.build.split(".").slice(0, 2).join(".")} PREVIEW`));
-assert(pageText.includes("godot-motion-0.4.mp4"));
+assert(pageText.includes("godot-motion-0.5.mp4"));
 assert.equal((await request("/downloads/not-a-game.apk")).status, 404);
 const actual = await (await request("/downloads/build.json")).json();
 assert.deepEqual(actual, expected);

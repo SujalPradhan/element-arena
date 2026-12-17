@@ -1,0 +1,8 @@
+units("m")
+face = load("human-body.obj") | intersect(box(0.6,0.6,0.43) | move(0.04,0,1.635)) | move(0,0,-1.48) | smooth(angle=75) | mat("skin",color=(0.5,0.31,0.21),roughness=0.65)
+hair = face | intersect(box(0.6,0.6,0.12) | move(0,0,0.205)) | scale(1.015,1.025,1.015) | mat("hair",color=(0.035,0.026,0.02),roughness=0.9)
+bun = sphere(0.035,segs=24,rings=16) | scale(0.7,1,0.9) | move(-0.03,0,0.22) | smooth(angle=75) | mat("hair",color=(0.035,0.026,0.02),roughness=0.9)
+eyes = sphere(0.0118,segs=24,rings=16,at=[(0.1245,0.03077,0.0933),(0.1245,-0.03077,0.0933)]) | smooth(angle=75) | mat("eye_white",color=(0.75,0.73,0.67),roughness=0.28)
+iris = sphere(0.0048,segs=20,rings=14) | scale(0.25,1,1) | move(0.1361,0.03077,0.0933) | union(sphere(0.0048,segs=20,rings=14) | scale(0.25,1,1) | move(0.1361,-0.03077,0.0933)) | smooth(angle=75) | mat("iris",color=(0.07,0.045,0.025),roughness=0.3)
+hand_L = load("human-hand.obj") | intersect(box(0.24,0.12,0.21) | move(0,0,0.10)) | move(0,0,0.238) | smooth(angle=75) | mat("skin",color=(0.5,0.31,0.21),roughness=0.65)
+hand_R = hand_L | mirror(x)

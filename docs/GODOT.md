@@ -15,7 +15,7 @@ Sources: [POCO specifications](https://www.po.co/global/product/poco-x5-pro-5g/s
 ## Implemented
 
 - Sculta island, gateway, pillars, braziers, earth wall, ice lance and costume GLBs. Original sources remain in `assets/sculta`. `tools/sync-godot-assets.mjs` copies and independently hashes the runtime GLBs.
-- Real skinned BoneDry character, nine native clips and Sculta human face/hands/clothing attachments on named bones. There are no Blender dependencies.
+- Real skinned BoneDry character, ten native clips and Sculta human face/hands/clothing attachments on named bones. There are no Blender dependencies.
 - Stone shading, animated water, reflection probe, directional shadows, sky/fog, vegetation, banners and elemental visual effects. This remains an early stylized port, below the requested final fidelity.
 - Solo Explore with walking, aiming, abilities, all four elements and automatic respawn. No room/server is needed for this mode. Its effects are a local preview, not the authoritative multiplayer simulation.
 - Native WebSocket client using the existing Cloud Run server. Room codes, four-player cap, host start, authoritative damage/rounds, target lock, reconnect and return-to-lobby use the existing protocol.
@@ -45,12 +45,12 @@ The Android APK is a test build, not a Play Store AAB. The Mac archive is unsign
 
 ## Checks performed
 
-- Godot asset import and runtime start; all nine native character clips and costume attachments imported. The body has no UVs, so tangent generation is disabled for that GLB; no tangent-dependent body material is used.
+- Godot asset import and runtime start; all ten native character clips and costume attachments imported. The body has no UVs, so tangent generation is disabled for that GLB; no tangent-dependent body material is used.
 - Headless native tests: invalid actions/elements, movement, all element skills/heavies, respawn, home/explore/exit, real skin/clips, material merging, simulated two-finger movement/cast, independent release, menu input reset, element changes.
 - Four actual Godot WebSocket clients connected to the public GCP endpoint: room join, host restriction/start, authoritative damage and same-identity reconnect. Forced reconnect can print an mbedTLS close warning; recovery and identity checks passed.
 - Actual Metal Mobile render on M4, one explorer, 240 measured frames after warm-up: approximately 16.7 ms median. A separate four-client live render also showed approximately 16.7 ms median at a 1280×720 logical viewport, 0.75 3D scale. The solo phone-layout check uses a 1600×720 logical viewport to match the Poco aspect ratio. This is capped frame pacing from short Mac runs, not a GPU capacity claim or a phone benchmark. See the raw JSON for p95 and draw calls.
 - Exported Mac app launched directly from the generated app bundle. Android APK signature verified. A deliberately modified copy was rejected by the same verifier. `aapt2` parsed the package, landscape orientation, internet permission and Mobile renderer metadata. Its template reports a dangling unused themed-icon resource warning; legacy `aapt` also rejects a feature attribute type while `aapt2` parses it. These do not substitute for installing the APK on a phone.
-- Existing Node suite: 17 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
+- Existing Node suite: 18 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
 
 Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidence/godot-render.json), [four-client rendered frame data](evidence/godot-multiplayer.json), [build hashes](evidence/godot-build.json), [APK verifier negative control](evidence/godot-apk-integrity.json), [public protocol](evidence/live-protocol.json), [hosted download hashes](evidence/godot-downloads-live.json).
 
@@ -94,3 +94,19 @@ The mobile pixel controller is checked with synthetic slow/recovery/pause/30-FPS
 The [15-second motion preview](evidence/godot-motion-0.4.mp4) is scripted local Explore recorded through Godot Movie Maker, converted to H.264 without audio. It demonstrates the model, casts/guard, movement and elemental effects. It is not a phone benchmark or an online combat recording. Regenerate with `godot/tests/record_motion.gd` and Godot's `--write-movie`; use the 1280×720 capture viewport. Reference access/timing limitations remain in REFERENCES.md.
 
 ![Native 0.4 character](evidence/godot-character-0.4.png)
+
+
+## 0.5 realism and motion update
+
+Native face/hands now use licensed MakeHuman core anatomy, prepared and exported through Sculta. See ASSET-PROVENANCE.md for the pinned source, CC0 asset license and SHA-256. The Sculta garment uses fitted sleeves, a slimmer fabric sash, finer weave and softened normals. Hidden duplicate body surfaces are removed to avoid intersections. A separate close-up capture shows the actual face/hand geometry.
+
+Each character owns an independent animation library. A second AnimationPlayer runs only the six leg bones, so casting does not restart or freeze the gait. Full-body hit, jump, dodge and defeat temporarily own the legs. Primary casts alternate palms; confirmed events enter the release pose to agree with the spell already emitted by the server. Local pre-confirmation windup remains visual only. A new authored gait and stable arm orientation remove wrist roll discontinuities. The short ability buffer retains a near-ready tap for at most 180 ms, only when cooldown has at most 150 ms left. Long cooldowns, expired taps, menus and invalid/dead states do not produce delayed actions. Server rules and protocol are unchanged.
+
+Verification adds imported attachment counts, independent gait ownership across two actors, phase preservation during alternating casts, full-body hit ownership, positive/expired/long-cooldown input-buffer cases and per-frame joint continuity with a deliberately broken negative control. Eighteen Node tests and 79 native assertions pass. Actual native render checks include all elements, full-body/detail views, both quality tiers and a live four-client viewport. The motion MP4 is a scripted solo Godot capture, without audio, not a network recording or device benchmark.
+
+Poco Balanced still caps at 1280×576 on a 2400×1080 display, with adaptive scaling down to 960 pixels wide; High/30–60 FPS and visual/audio caps are retained. There is no physical Android device connected, so sustained FPS, heat, battery and touch comfort remain unverified. Full photoreal art, articulated finger/face animation and exact reel choreography are not achieved. Instagram remained inaccessible during this pass.
+
+![Native 0.5 face and hands](evidence/godot-character-detail-0.5.png)
+[Actual motion preview](evidence/godot-motion-0.5.mp4)
+
+For the 0.5 recording, use `record_motion.gd -- --frames=/tmp/your-task-frames` with `--fixed-fps 60`, then encode `frame%04d.jpg` at 60 FPS with ffmpeg. The helper captures the actual viewport after a forced draw. This avoids duplicate HUD pixels observed in the Movie Maker recording on this Mac. JPEG frames are intermediate capture artifacts, not generated imagery. The resulting video is scripted/offline and its 60 FPS encoding is not a runtime-performance measurement.

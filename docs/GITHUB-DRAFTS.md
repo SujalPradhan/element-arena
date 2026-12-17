@@ -39,3 +39,12 @@ Evidence: `docs/evidence/godot-motion-0.4.mp4`, per-element/character PNGs, Node
 Release stage and live hashes are in RELEASE.md. Keep this as a draft until the user publishes it. Next: install version 0.4 on the Poco, enable Performance in the menu, run a 10–15 minute four-person fight and compare camera/controls to the Mac build. Record sustained frame time, heat and touch comfort before increasing graphics budgets.
 
 0.4 deployment verified: `element-arena-00004-kkw`, source `bbcffb794fc8497015d0d758555a17f4724ca57f`. Public package/video hashes and post-deployment native/full-match protocol checks pass. This update remains an unpublished draft.
+
+
+## Update draft: Native 0.5 anatomical face/hands and continuous combat motion
+
+Implemented: pinned CC0 MakeHuman face/hands prepared through Sculta, fitted garments, refined skin/fabric shading and removal of hidden body intersections. BoneDry/native animation now has ten clips, stable arm frames, alternating palm casts and an authored gait. Separate per-actor leg animation preserves running phase while casting. Full-body reactions retain leg ownership. Near-ready abilities buffer one tap for up to 180 ms and obey existing cooldowns; no server rule/protocol change.
+
+Evidence: `godot-character-detail-0.5.png`, per-element PNGs, scripted motion MP4, 18 Node tests and 79 Godot assertions. A new continuity check exposed the old wrist roll and rejects an injected rotation jump. Frozen-joint negative control remains. Buffer tests cover successful readiness, long cooldown and expiration; actors have separate animation resources. APK signatures are checked against a deliberately altered package.
+
+Dependencies/source: pinned MakeHuman CC0 base mesh, Sculta 0.4.7, BoneDry 0.2, Godot 4.8; no Blender. See ASSET-PROVENANCE.md and RELEASE.md for hashes and deployment. Physical Poco install/performance/heat/comfort, four real-device matches and final reel fidelity remain open. Next action: install the new APK, enable Performance, complete a 10–15 minute four-person fight, record the phone's OS/frame-time/thermal behavior and compare controls to the Mac. This is an unpublished draft for the user to post.

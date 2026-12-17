@@ -3,7 +3,7 @@ import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { Vector3, Quaternion } from "three";
+import { Vector3, Quaternion, Matrix4 } from "three";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const binary = process.env.BONEDRY_BIN ?? "bonedry";
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "element-arena-rig-"));
@@ -16,7 +16,40 @@ try {
   const binaryStart = 28 + jsonLength;
   let data = Buffer.from(base.subarray(binaryStart, binaryStart + base.readUInt32LE(20 + jsonLength)));
   const nodes = new Map(gltf.nodes.map((node, index) => [node.name, { ...node, index }]));
+  const primitive = gltf.meshes.find(m => m.name === "biped_body").primitives[0];
+  const positionAccessor = gltf.accessors[primitive.attributes.POSITION];
+  const positionView = gltf.bufferViews[positionAccessor.bufferView];
+  const positionOffset = (positionView.byteOffset ?? 0) + (positionAccessor.byteOffset ?? 0);
+  const vertexY = index => data.readFloatLE(positionOffset + index * (positionView.byteStride ?? 12) + 4);
+  const indexAccessor = gltf.accessors[primitive.indices], indexView = gltf.bufferViews[indexAccessor.bufferView];
+  const indexOffset = (indexView.byteOffset ?? 0) + (indexAccessor.byteOffset ?? 0), width = indexAccessor.componentType === 5123 ? 2 : 4;
+  const readIndex = index => width === 2 ? data.readUInt16LE(indexOffset + index * width) : data.readUInt32LE(indexOffset + index * width);
+  const retained = [];
+  const insideTunic = index => {
+    const at = positionOffset + index * (positionView.byteStride ?? 12);
+    return vertexY(index) > 0.89 && Math.abs(data.readFloatLE(at + 8)) < 0.2 && Math.abs(data.readFloatLE(at)) < 0.24;
+  };
+  for (let i = 0; i < indexAccessor.count; i += 3) {
+    const triangle = [readIndex(i), readIndex(i + 1), readIndex(i + 2)];
+    if (triangle.every(v => vertexY(v) < 1.445) && !triangle.every(insideTunic)) retained.push(...triangle);
+  }
+  const replacement = Buffer.from(new Uint32Array(retained).buffer), replacementView = gltf.bufferViews.length;
+  const padding = (4 - data.length % 4) % 4;
+  data = Buffer.concat([data, Buffer.alloc(padding)]);
+  gltf.bufferViews.push({ buffer: 0, byteOffset: data.length, byteLength: replacement.length });
+  gltf.accessors.push({ bufferView: replacementView, componentType: 5125, count: retained.length, type: "SCALAR" });
+  primitive.indices = gltf.accessors.length - 1;
+  data = Buffer.concat([data, replacement]);
   const poses = JSON.parse(fs.readFileSync(path.join(root, "assets/animation/native-combat.json")));
+  const alternate = structuredClone(poses.cast);
+  for (const pose of alternate.poses) {
+    const right = pose.right;
+    pose.right = [pose.left[0], pose.left[1], -pose.left[2]];
+    pose.left = [right[0], right[1], -right[2]];
+    pose.yaw *= -1;
+  }
+  poses.cast_alternate = alternate;
+  poses.run = { duration: 0.68, loop: true, gait: true, poses: poses.idle.poses };
   const up = new Vector3(0, 1, 0), origin = new Vector3(0, 0.88, 0);
   function append(values, width, type) {
     const padding = (4 - data.length % 4) % 4;
@@ -44,6 +77,12 @@ try {
     return [joint, start.clone().addScaledVector(direction, distance)];
   }
   function orientation(name, direction) {
+    if (name.startsWith("upper_arm") || name.startsWith("forearm")) {
+      const y = direction.clone().normalize(), x = new Vector3(0, 0, 1);
+      x.addScaledVector(y, -x.dot(y)).normalize();
+      const z = x.clone().cross(y).normalize();
+      return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z)).normalize();
+    }
     const rest = new Quaternion(...nodes.get(name).rotation);
     const restAxis = up.clone().applyQuaternion(rest);
     return new Quaternion().setFromUnitVectors(restAxis, direction.clone().normalize()).multiply(rest).normalize();
@@ -73,6 +112,10 @@ try {
       for (const side of ["R", "L"]) {
         const upper = `upper_arm_${side}`, lower = `forearm_${side}`;
         const start = transformed(nodes.get(upper).translation), hand = transformed(side === "R" ? pose.right : pose.left);
+        if (config.gait) {
+          const swing = Math.sin(t * Math.PI * 2 + (side === "R" ? 0 : Math.PI));
+          hand.x += swing * 0.14; hand.y -= 0.05;
+        }
         const lengthA = new Vector3(...nodes.get(upper).translation).distanceTo(new Vector3(...nodes.get(lower).translation));
         const [elbow, wrist] = solve(start, hand, lengthA, 0.238, new Vector3(0, -1, side === "R" ? 0.3 : -0.3));
         set(upper, start, orientation(upper, elbow.clone().sub(start)));
@@ -80,6 +123,12 @@ try {
         const thigh = `thigh_${side}`, shin = `shin_${side}`, foot = `foot_${side}`;
         const hip = new Vector3(...nodes.get(thigh).translation).add(new Vector3(0, -pose.drop, 0));
         const ankle = new Vector3(side === "L" ? 0.09 : -0.08, 0.05, side === "L" ? -0.18 : 0.18);
+        if (config.gait) {
+          const phase = t * Math.PI * 2 + (side === "R" ? 0 : Math.PI);
+          ankle.x += Math.cos(phase) * 0.29;
+          ankle.y += Math.max(0, Math.sin(phase)) * 0.13;
+          hip.y += Math.sin(t * Math.PI * 4) * 0.012;
+        }
         const [knee, planted] = solve(hip, ankle, 0.42, 0.41, new Vector3(1, 0, 0));
         set(thigh, hip, orientation(thigh, knee.clone().sub(hip)));
         set(shin, knee, orientation(shin, planted.clone().sub(knee)));
@@ -107,7 +156,7 @@ try {
   header.writeUInt32LE(json.length, 12); header.writeUInt32LE(0x4e4f534a, 16);
   binHeader.writeUInt32LE(data.length, 0); binHeader.writeUInt32LE(0x004e4942, 4);
   fs.writeFileSync(path.join(root, "godot/assets/bender-combat.glb"), Buffer.concat([header, json, binHeader, data]));
-  console.log("Native combat asset built with verified-length arm/leg chains and nine clips.");
+  console.log("Native combat asset built with verified-length arm/leg chains and ten clips.");
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

@@ -50,3 +50,10 @@ The latest local work replaces the native masked figure with a Sculta human face
 `combat_camera.gd` checks the complete camera segment against pillars/walls. `render_budget.gd` caps physical pixels and adapts only on mobile with slow recovery; 30/60 FPS and diagnostics are in the scrollable menu. Camera follows the rendered actor; local online action anticipation only affects animation, never damage or spell simulation. The MP4 is scripted solo footage. The source browser body remains unchanged. Read RELEASE.md for built/deployed state and GITHUB-DRAFTS.md for the unpublished ticket update.
 
 0.4 is deployed on `element-arena-00004-kkw`, source `bbcffb794fc8497015d0d758555a17f4724ca57f`. Hosted APK/Mac/MP4 hashes, 68 post-deployment native checks and the full public match protocol passed. Source and ticket drafts remain local, not pushed or posted. The evidence-only commit after deployment does not change the runtime.
+
+
+## 0.5 handoff
+
+Native anatomy now adapts a pinned MakeHuman CC0 asset through Sculta. See ASSET-PROVENANCE.md; retain the vendor asset/license and do not attribute that anatomy as wholly original. `tools/human-reference.mjs` prepares coordinate frames; `native-anatomy.sculta` crops/caps/materials it. `npm run assets` builds it and `sync-godot-assets.mjs` copies it. `npm run character:native` bakes ten clips and removes hidden body surfaces. Import Godot before rendering/exporting.
+
+`bender.gd` clones animation libraries per actor and divides upper/leg tracks between two players. Never mutate the cached imported library across actors or the second player loses its leg tracks. Lower-body phase continues through casts and stops for full-body reactions. Stable arm frames fix the old wrist twist. `main.gd` has a bounded near-ready ability buffer, cleared by input reset; the authoritative server is unchanged. Native tests cover these boundaries and the independent second actor. Keep current mobile rendering/effect limits until real Poco testing. Native screenshots/video and release state are in RELEASE.md. GitHub ticket updates remain local drafts.

@@ -63,5 +63,5 @@ func _run() -> void:
 		guest.queue_free()
 	game.connection.leave()
 	game.queue_free()
-	await process_frame
+	for i in 5: await process_frame
 	quit()

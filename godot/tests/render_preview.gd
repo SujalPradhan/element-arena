@@ -39,7 +39,7 @@ func _run() -> void:
 	quality.item_selected.emit(1)
 	for i in 40: await process_frame
 	RenderingServer.force_draw()
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-high-0.4.png"))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-high-0.5.png"))
 	quality.select(0)
 	quality.item_selected.emit(0)
 	game._close_menu()

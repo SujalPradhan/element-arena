@@ -58,6 +58,6 @@ The web bundle and WebSocket server must be hosted together or routed consistent
 
 ## Asset workflow
 
-Use Sculta for authored geometry. Foundry demonstrates a compatible Sculta + Three.js workflow. Keep source `.sculta` files and generated GLBs together. BoneDry v0.2.0 produces the skinned body and eight clips; Sculta costume pieces attach to named bones downstream. See the provenance document for build commands and preview limitations. Blender is excluded by the project direction.
+Use Sculta for authored geometry. Foundry demonstrates a compatible Sculta + Three.js workflow. Keep source `.sculta` files and generated GLBs together. BoneDry v0.2.0 supplies the rig/body; the native build bakes ten clips with custom limb trajectories. Sculta clothing and prepared CC0 anatomical face/hands attach downstream to named bones. See the provenance document for build commands and preview limitations. Blender is excluded by the project direction.
 
-The project source is MIT licensed. Third-party tools and assets retain their own licenses. Sculta is currently a development dependency used for the isolated export probe; it is not imported into the game client.
+The project source is MIT licensed. Third-party tools and assets retain their own licenses. Sculta is an offline development dependency for asset builds; it is not imported into either game client.

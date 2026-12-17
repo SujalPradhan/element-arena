@@ -31,6 +31,8 @@ var target_fps: int=60
 var show_diagnostics: bool=false
 var diagnostics_label: Label
 var pending_actions: Dictionary={}
+var queued_action: String=""
+var queued_until: int=0
 var primary: bool=false
 var guard: bool=false
 var mouse_look: bool=false
@@ -329,7 +331,7 @@ func _show_licenses() -> void:
 	dialog.title="Element Arena · licenses"
 	var text:=RichTextLabel.new()
 	text.custom_minimum_size=Vector2(580,330)
-	text.text="Element Arena\nCopyright (c) 2026 Sujal Raj Pradhan\nSculta geometry and BoneDry character authored for this project.\n\n"+Engine.get_license_text()+"\n\nThird-party engine components:\n"+JSON.stringify(Engine.get_license_info(),"  ")
+	text.text="Element Arena\nCopyright (c) 2026 Sujal Raj Pradhan\nSculta geometry and BoneDry rig/motion authored for this project.\nHuman face and hands adapted from MakeHuman core assets (CC0).\n\n"+Engine.get_license_text()+"\n\nThird-party engine components:\n"+JSON.stringify(Engine.get_license_info(),"  ")
 	dialog.add_child(text)
 	ui.add_child(dialog)
 	dialog.popup_centered(Vector2i(620,410))
@@ -527,6 +529,7 @@ func _close_menu() -> void:
 	if not snapshot.is_empty(): _update_hud()
 
 func _reset_input() -> void:
+	queued_action=""
 	primary=false
 	guard=false
 	mouse_look=false
@@ -536,6 +539,12 @@ func _reset_input() -> void:
 func _action(action: String) -> void:
 	if menu.visible or snapshot.get("phase","")!="playing" or not _me().get("alive",false): return
 	if action not in ["primary","heavy","skill","ultimate","dash","jump"]: return
+	var cooldown: float=float(_me().cooldowns.get(action,0))
+	if action in ["heavy","skill","ultimate","dash"] and cooldown>0.01:
+		if cooldown<=0.15:
+			queued_action=action
+			queued_until=Time.get_ticks_msec()+180
+		return
 	if practice:
 		practice.player.aim=yaw
 		if practice.action(action):
@@ -629,6 +638,13 @@ func _process(delta: float) -> void:
 		snapshot=practice.snapshot()
 		_update_actors()
 		effects.update_state(snapshot)
+	if not queued_action.is_empty():
+		if Time.get_ticks_msec()>queued_until or menu.visible or not _me().get("alive",false):
+			queued_action=""
+		elif float(_me().cooldowns.get(queued_action,0))<=0.01:
+			var buffered: String=queued_action
+			queued_action=""
+			_action(buffered)
 	input_time+=delta
 	if input_time>=1.0/30:
 		input_time=fmod(input_time,1.0/30)
