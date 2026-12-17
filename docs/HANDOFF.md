@@ -39,3 +39,5 @@ Give the user the Android download page. Install on the Poco and verify real con
 ## Latest native update
 
 Version 0.3 adds corrected character materials, richer stone/water/clouds, a Sculta fractured boulder, distinct spell trails/flames/lightning, drag-to-aim CAST/GUARD, hit/guard feedback, animation reactions and original spatial audio with mute. Read GODOT.md for evidence and remaining physical-device checks. `tools/build-sfx.py` regenerates audio. Native tests cover duplicate event/finger release boundaries and bounded visual/audio pools. Multiplayer protocol/server rules are unchanged.
+
+0.3 is deployed on `element-arena-00003-z9m` at the same download URL. Source is `dd6da3b362bdc01b49ec25762b9cd5bfc0767c13`; hosted hashes and post-deployment protocol/native-client checks passed. See RELEASE.md. Source/ticket drafts remain local, not pushed.
