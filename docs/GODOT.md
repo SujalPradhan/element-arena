@@ -2,20 +2,20 @@
 
 Public downloads: https://element-arena-1028298736805.us-central1.run.app/native.html
 
-Updated 17 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
+Updated 18 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
 
 ## Decision
 
 Choose Godot with GDScript and its Mobile renderer. It imports the existing Sculta/BoneDry GLBs, runs natively on the user's M4 MacBook Air, has native multitouch input, and can use the current authoritative WSS backend. This avoids moving the room simulation or maintaining a second combat rules implementation for multiplayer. Godot is a better fit for this native mobile iteration than expanding the browser client. A change of engine alone does not establish better controls or finished graphics.
 
-POCO lists a Snapdragon 778G and Adreno 642L for the X5 Pro. Treat it as a mobile performance target, not as a desktop graphics budget. Start at Balanced, with 0.75 internal 3D scale, 60 FPS cap and a bounded scene/effect count. High enables glow, 2x MSAA and full render scale. Neither setting has been benchmarked on a physical Poco. The phone's 120 Hz display is not a promise of 120 FPS gameplay.
+POCO lists a Snapdragon 778G and Adreno 642L for the X5 Pro. Treat it as a mobile performance target, not as a desktop graphics budget. Start at Balanced, capped at 1280×720 internal 3D pixels while preserving aspect ratio (1280×576 on a 2400×1080 display). High caps at 1920×1080 and enables glow/2x MSAA. Mobile resolution can adapt downward after sustained slow frames and recover slowly; the menu offers a 30 or 60 FPS cap and optional frame-time/resolution/RTT display. Neither setting has been benchmarked on a physical Poco. The phone's 120 Hz display is not a promise of 120 FPS gameplay.
 
 Sources: [POCO specifications](https://www.po.co/global/product/poco-x5-pro-5g/specs/), [Godot renderer guide](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html), [Android export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html), [iOS export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html).
 
 ## Implemented
 
 - Sculta island, gateway, pillars, braziers, earth wall, ice lance and costume GLBs. Original sources remain in `assets/sculta`. `tools/sync-godot-assets.mjs` copies and independently hashes the runtime GLBs.
-- Real skinned BoneDry character, eight clips and Sculta costume attachments on named bones. There are no Blender dependencies.
+- Real skinned BoneDry character, nine native clips and Sculta human face/hands/clothing attachments on named bones. There are no Blender dependencies.
 - Stone shading, animated water, reflection probe, directional shadows, sky/fog, vegetation, banners and elemental visual effects. This remains an early stylized port, below the requested final fidelity.
 - Solo Explore with walking, aiming, abilities, all four elements and automatic respawn. No room/server is needed for this mode. Its effects are a local preview, not the authoritative multiplayer simulation.
 - Native WebSocket client using the existing Cloud Run server. Room codes, four-player cap, host start, authoritative damage/rounds, target lock, reconnect and return-to-lobby use the existing protocol.
@@ -27,6 +27,7 @@ Sources: [POCO specifications](https://www.po.co/global/product/poco-x5-pro-5g/s
 Open `godot/project.godot` in Godot 4.8 and press Play. The downloaded editor is at `../../work/tools/godot/Godot.app` relative to this repository. It was verified against the official release SHA-512 before execution. The official export-template archive was also checksum verified.
 
 ```sh
+BONEDRY_BIN=/path/to/verified/bonedry npm run character:native
 node tools/sync-godot-assets.mjs
 "$GODOT_BIN" --headless --editor --path godot --import --quit
 "$GODOT_BIN" --path godot -- --explore
@@ -78,3 +79,18 @@ New source is scoped to native graphics, feedback, controls and their assets/tes
 ![Before 0.3](evidence/godot-before-0.3.png)
 ![Updated fire effects](evidence/godot-fire-0.3.png)
 ![Corrected character materials](evidence/godot-character-0.3.png)
+
+
+## 0.4 character and motion update
+
+The native character uses `bender-combat.glb` and `native-outfit.glb`; the earlier browser body/costume remain separate. Original Sculta sources add an unmasked face, eyes/brows/nose/lips, hair, palms/fingers, tapered tunic, sleeves, wraps, sash and split tabard. Surface materials distinguish skin, fabric, hair and leather. This remains a stylized procedural model, not a scanned or photoreal character. Fingers and face are not individually articulated; clothing has no real-time cloth simulation.
+
+`native-combat.json` authors hand trajectories, torso turn and weight shifts. `tools/build-native-character.mjs` bakes idle, two casts and guard at 60 Hz with analytic two-bone arm/leg solves and planted feet, preserving the BoneDry skin and other clips. An initial strict BoneDry IK/actuate probe exported successfully but yielded frozen forearm tracks; it was rejected. Independent tests now sample real GLB joint transforms, limb lengths, feet and hand extension, and reject a deliberately frozen track. Godot checks also sample the imported strike with blending disabled for measurement.
+
+Local online inputs begin a windup immediately, hold before release, then continue on the server's cast event. An unconfirmed action times out to idle. Hit/death cancel it. Damage, movement and spell spawning remain server-authoritative; there is no movement prediction. The camera follows interpolated actor positions, uses lower shoulder framing and checks the full segment against pillars and earth walls. Opponent names/health render overhead. RTT uses the existing server ping/pong.
+
+The mobile pixel controller is checked with synthetic slow/recovery/pause/30-FPS sequences. Those tests validate its bounds and hysteresis, not Poco performance. Native Metal Mobile capture on M4 and a four-client public match verify the actual scene renders. The headless report records 68 assertions, including camera crossings, action confirmation/timeout, guard and real RTT. The Node suite has 17 tests. All four native clients and protocol clients are automated, not four physical phones.
+
+The [15-second motion preview](evidence/godot-motion-0.4.mp4) is scripted local Explore recorded through Godot Movie Maker, converted to H.264 without audio. It demonstrates the model, casts/guard, movement and elemental effects. It is not a phone benchmark or an online combat recording. Regenerate with `godot/tests/record_motion.gd` and Godot's `--write-movie`; use the 1280×720 capture viewport. Reference access/timing limitations remain in REFERENCES.md.
+
+![Native 0.4 character](evidence/godot-character-0.4.png)

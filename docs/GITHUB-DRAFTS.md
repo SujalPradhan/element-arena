@@ -28,3 +28,12 @@ Do not close final graphics, animation, device quality or deployment rollback cr
 ## 0.3 progress comment draft
 
 Implemented the next Godot visual/control slice: preserve ceramic/gold/armor/fabric materials; richer temple relief, clouds and water; a new Sculta fractured boulder; wind/flame/water/ice/lightning visuals; two-thumb movement/aim/cast; guard/hit indicators and reactions; original spatial effects audio with mute. Node tests include malformed/silent audio negative controls. Godot tests check replayed-event suppression, simultaneous touch ownership and 64/96-effect plus eight-voice limits. Rendered captures cover every element and the character materials. Physical Poco install/comfort/thermals and final fidelity remain open. No issue was posted by the agent.
+
+
+## Update draft: Native 0.4 human character and fluid combat presentation
+
+Implemented locally: original Sculta human face/hands/tapered tunic, nine skinned clips, grounded stance and custom casts/guard baked from hand trajectories. Native tests verify imported forearm motion, limb lengths and planted feet, with a frozen-track negative control. Local online windup resumes on authoritative cast confirmation and times out cleanly; death/hit interrupts it. Added actor-following shoulder camera, full camera-segment pillar/wall checks, overhead health labels, real RTT, physical-pixel rendering limits and optional 30/60 FPS diagnostics. Server combat rules/protocol are unchanged.
+
+Evidence: `docs/evidence/godot-motion-0.4.mp4`, per-element/character PNGs, Node motion tests and Godot report. Strict BoneDry IK export was initially motionless and rejected, rather than accepted as successful animation. Mobile scale adaptation has synthetic timing tests; real Poco performance/heat/comfort is still pending. Art is procedural/stylized, not photoreal; face/fingers/cloth lack dedicated simulation. Original reel cannot currently be reopened, so exact choreography/timing parity is unverified.
+
+Release stage and live hashes are in RELEASE.md. Keep this as a draft until the user publishes it. Next: install version 0.4 on the Poco, enable Performance in the menu, run a 10–15 minute four-person fight and compare camera/controls to the Mac build. Record sustained frame time, heat and touch comfort before increasing graphics budgets.

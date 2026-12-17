@@ -8,6 +8,8 @@ const Practice = preload("res://scripts/practice.gd")
 const TouchControls = preload("res://scripts/touch_controls.gd")
 const CombatFeedback = preload("res://scripts/combat_feedback.gd")
 const Sound = preload("res://scripts/sound.gd")
+const CombatCamera = preload("res://scripts/combat_camera.gd")
+const RenderBudget = preload("res://scripts/render_budget.gd")
 const ELEMENTS := ["air","water","earth","fire"]
 var arena: Node3D
 var camera: Camera3D
@@ -22,7 +24,13 @@ var snapshot: Dictionary={}
 var my_id: String=""
 var selected: String="air"
 var yaw: float=PI
-var pitch: float=0.38
+var pitch: float=0.28
+var camera_initialized: bool=false
+var render_budget: RefCounted=RenderBudget.new()
+var target_fps: int=60
+var show_diagnostics: bool=false
+var diagnostics_label: Label
+var pending_actions: Dictionary={}
 var primary: bool=false
 var guard: bool=false
 var mouse_look: bool=false
@@ -75,7 +83,7 @@ func _ready() -> void:
 	connection.status_changed.connect(_status)
 	connection.rejected.connect(_rejected)
 	camera=Camera3D.new()
-	camera.fov=62
+	camera.fov=60
 	camera.far=250
 	add_child(camera)
 	camera.current=true
@@ -235,14 +243,19 @@ func _build_ui() -> void:
 	ui.add_child(touch)
 	touch.ability.connect(_action)
 	touch.look_dragged.connect(_look)
-	touch.primary_changed.connect(func(held: bool): primary=held)
+	touch.primary_changed.connect(_set_primary)
 	touch.guard_changed.connect(func(held: bool): guard=held)
 	menu=_panel(Vector2.ZERO,Vector2(460,0))
 	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	menu.position=Vector2(-230,-250)
 	menu_box=VBoxContainer.new()
 	menu_box.add_theme_constant_override("separation",12)
-	menu.add_child(menu_box)
+	var menu_scroll:=ScrollContainer.new()
+	menu_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	menu_scroll.custom_minimum_size=Vector2(408,580)
+	menu.add_child(menu_scroll)
+	menu_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	menu_scroll.add_child(menu_box)
 	menu_box.add_child(_label("Take a breath.",34))
 	menu_box.add_child(_label("Graphics",18))
 	var quality:=OptionButton.new()
@@ -251,10 +264,17 @@ func _build_ui() -> void:
 	quality.item_selected.connect(_set_quality)
 	menu_box.add_child(quality)
 	var help:=_label("Touch: left stick to move. Drag CAST to aim and fire.\nDrag the arena to look. Tap Target lock to follow\nan opponent. Tap the element name in Explore.\n\nDesktop: WASD, drag camera, LMB cast, Q/E/R abilities,\nSpace jump, Shift dodge, Tab target. Esc opens this menu.",16)
+	help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(help)
 	var sound_button:=_button("Sound: on",func(): sound.set_enabled(not sound.enabled))
 	sound_button.pressed.connect(func(): sound_button.text="Sound: on" if sound.enabled else "Sound: off")
 	menu_box.add_child(sound_button)
+	var frame_button:=_button("Target: 60 FPS",func(): target_fps=30 if target_fps==60 else 60; _refresh_budget(true))
+	frame_button.pressed.connect(func(): frame_button.text="Target: %d FPS"%target_fps)
+	menu_box.add_child(frame_button)
+	var diagnostics_button:=_button("Performance: hidden",func(): show_diagnostics=not show_diagnostics)
+	diagnostics_button.pressed.connect(func(): diagnostics_button.text="Performance: visible" if show_diagnostics else "Performance: hidden")
+	menu_box.add_child(diagnostics_button)
 	menu_box.add_child(_button("Return to the temple",_close_menu))
 	lobby_return=_button("Bring room back to lobby",func(): connection.send({"type":"lobby"}); _close_menu())
 	menu_box.add_child(lobby_return)
@@ -265,22 +285,38 @@ func _build_ui() -> void:
 	message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	message.offset_top=76
 	ui.add_child(message)
+	diagnostics_label=_label("",15)
+	diagnostics_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	diagnostics_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	diagnostics_label.offset_top=57
+	diagnostics_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ui.add_child(diagnostics_label)
 	feedback=CombatFeedback.new()
 	ui.add_child(feedback)
 	menu.hide()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	_refresh_budget(true)
 
 func _set_quality(index: int) -> void:
 	quality_high=index==1
 	arena.set_quality(quality_high)
 	effects.set_quality(quality_high)
+	_refresh_budget(true)
+
+func _refresh_budget(force: bool=false) -> void:
+	var pixels:=Vector2(get_window().size)
+	if not force and render_budget.native_size==pixels and render_budget.high_quality==quality_high and render_budget.target_fps==target_fps: return
+	render_budget.configure(pixels,quality_high,OS.has_feature("mobile"),target_fps)
+	get_viewport().scaling_3d_scale=render_budget.scale
+	Engine.max_fps=target_fps
 
 func _layout() -> void:
 	var dimensions:=get_viewport().get_visible_rect().size
 	home.position=Vector2(24,18)
 	home.custom_minimum_size.x=minf(430,dimensions.x-48)
 	menu.position=dimensions/2-Vector2(230,menu.get_combined_minimum_size().y/2)
+	_refresh_budget()
 	var safe:=DisplayServer.get_display_safe_area()
 	if OS.has_feature("mobile") and safe.size.x>0:
 		var screen:=DisplayServer.screen_get_size()
@@ -321,6 +357,8 @@ func _show_home() -> void:
 	practice=null
 	snapshot={}
 	my_id=""
+	camera_initialized=false
+	pending_actions.clear()
 	seen_event=0
 	_reset_input()
 	home.show()
@@ -342,7 +380,7 @@ func start_explore() -> void:
 	practice.select(selected)
 	my_id="explorer"
 	yaw=PI
-	pitch=0.38
+	pitch=0.28
 	locked=false
 	home.hide()
 	hud.show()
@@ -407,6 +445,7 @@ func _handle_events(events: Array) -> void:
 		seen_event=int(event.id)
 		if snapshot.get("phase")!="playing": continue
 		if event.type=="cast":
+			if event.owner==my_id: pending_actions.erase(event.action)
 			var actor: Node3D=actors.get(event.owner)
 			if actor:
 				actor.react_action(event.action)
@@ -428,6 +467,7 @@ func _update_actors() -> void:
 		if not actors.has(player.id):
 			var actor:=Bender.new()
 			actor.element=player.element
+			actor.is_local=player.id==my_id
 			add_child(actor)
 			actors[player.id]=actor
 		actors[player.id].update_player(player)
@@ -495,13 +535,25 @@ func _reset_input() -> void:
 
 func _action(action: String) -> void:
 	if menu.visible or snapshot.get("phase","")!="playing" or not _me().get("alive",false): return
+	if action not in ["primary","heavy","skill","ultimate","dash","jump"]: return
 	if practice:
 		practice.player.aim=yaw
 		if practice.action(action):
 			actors[my_id].react_action(action)
 			sound.play_effect(practice.element,action,Vector3(practice.player.x,practice.player.y,practice.player.z))
 	else:
+		var me:=_me()
+		if float(me.cooldowns.get(action,0))>0.01: return
+		if action=="ultimate" and float(me.charge)<100: return
+		if int(pending_actions.get(action,0))>Time.get_ticks_msec(): return
+		pending_actions[action]=Time.get_ticks_msec()+900
+		if actors.has(my_id) and float(me.energy)>=6: actors[my_id].anticipate(action)
 		connection.send({"type":"action","action":action,"aim":yaw})
+
+func _set_primary(held: bool) -> void:
+	var pressed: bool=held and not primary
+	primary=held
+	if pressed: _action("primary")
 
 func _cycle_target() -> void:
 	var candidates: Array=[]
@@ -517,7 +569,7 @@ func _cycle_target() -> void:
 func _look(relative: Vector2) -> void:
 	locked=false
 	yaw-=relative.x*0.005
-	pitch=clampf(pitch+relative.y*0.003,0.15,0.85)
+	pitch=clampf(pitch+relative.y*0.003,0.15,0.62)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouse and event.device==InputEvent.DEVICE_ID_EMULATION: return
@@ -534,7 +586,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode==KEY_TAB: _cycle_target()
 	if snapshot.is_empty() or snapshot.get("phase")=="lobby" or menu.visible: return
 	if event is InputEventMouseButton:
-		if event.button_index==MOUSE_BUTTON_LEFT: primary=event.pressed
+		if event.button_index==MOUSE_BUTTON_LEFT: _set_primary(event.pressed)
 		if event.button_index==MOUSE_BUTTON_RIGHT: guard=event.pressed
 		mouse_look=primary or guard
 	if event is InputEventMouseMotion and mouse_look:
@@ -548,6 +600,12 @@ func _movement() -> Vector2:
 
 func _process(delta: float) -> void:
 	home_time+=delta
+	if render_budget.step(delta): get_viewport().scaling_3d_scale=render_budget.scale
+	if diagnostics_label:
+		diagnostics_label.visible=show_diagnostics
+		var pixels: Vector2i=render_budget.internal_size()
+		var network: String="LOCAL" if practice else ("%d ms RTT"%connection.rtt_ms if connection.rtt_ms>=0 else "CONNECTING")
+		diagnostics_label.text="%.0f FPS · p95 %.1f ms · %d×%d · %s"%[render_budget.fps,render_budget.p95_ms,pixels.x,pixels.y,network]
 	if snapshot.is_empty() or snapshot.get("phase")=="lobby":
 		feedback.active=false
 		camera.position=Vector3(sin(home_time*0.04)*28,17,cos(home_time*0.04)*28)
@@ -573,18 +631,24 @@ func _process(delta: float) -> void:
 		effects.update_state(snapshot)
 	input_time+=delta
 	if input_time>=1.0/30:
-		input_time=0
+		input_time=fmod(input_time,1.0/30)
 		if not practice: connection.send({"type":"input","x":movement.x,"z":movement.y,"aim":yaw,"primary":primary and not menu.visible,"block":guard and not menu.visible})
 		_update_hud()
 	var at:=Vector3(me.x,me.get("y",0),me.z)
-	var distance: float=7
-	var desired:=at-Vector3(sin(yaw),0,cos(yaw))*distance+Vector3(0,3.0+pitch*3,0)
-	for i in 8:
-		var pillar:=Vector3(sin(i*TAU/8)*14.5,desired.y,cos(i*TAU/8)*14.5)
-		if desired.distance_to(pillar)<1.8:
-			desired=at-Vector3(sin(yaw),0,cos(yaw))*3.4+Vector3(0,3.5,0)
-	camera.position=camera.position.lerp(desired,1-exp(-delta*9))
-	camera.look_at(at+Vector3(0,1.0,0))
+	if actors.has(my_id):
+		at=actors[my_id].position
+		actors[my_id].rotation.y=lerp_angle(actors[my_id].rotation.y,yaw,1-exp(-delta*18))
+	var opponent: Variant=null
+	if locked:
+		for player in snapshot.players:
+			if player.id==target_id and player.alive: opponent=Vector3(player.x,player.get("y",0),player.z)
+	var framing: Dictionary=CombatCamera.solve(at,yaw,pitch,opponent,snapshot.get("walls",[]))
+	if not camera_initialized or framing.obstructed:
+		camera.position=framing.position
+		camera_initialized=true
+	else:
+		camera.position=camera.position.lerp(framing.position,1-exp(-delta*12))
+	camera.look_at(framing.look)
 	feedback.active=not menu.visible and snapshot.phase=="playing" and me.alive
 	feedback.locked=locked and not target_id.is_empty()
 	var aim_at: Vector3=at+Vector3(sin(yaw)*8,1.1,cos(yaw)*8)
@@ -596,7 +660,16 @@ func _process(delta: float) -> void:
 				feedback.target_text="%s · %d HP"%[player.name,player.health]
 	var canvas_to_screen: Transform2D=get_viewport().get_final_transform()*feedback.get_global_transform_with_canvas()
 	feedback.aim_point=canvas_to_screen.affine_inverse()*camera.unproject_position(aim_at)
+	feedback.targets.clear()
+	for player in snapshot.players:
+		if player.id==my_id or not player.alive or not player.connected: continue
+		var head:=Vector3(player.x,player.get("y",0)+2.25,player.z)
+		if camera.is_position_behind(head): continue
+		var point: Vector2=canvas_to_screen.affine_inverse()*camera.unproject_position(head)
+		if feedback.get_rect().has_point(point):
+			feedback.targets.append({"name":player.name,"health":float(player.health),"color":Bender.COLORS[player.element],"point":point})
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_reset_input()
+		if render_budget: render_budget.reset_samples()

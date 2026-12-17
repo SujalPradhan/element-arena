@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const target = new URL("../public/downloads/", import.meta.url);
 await mkdir(target, { recursive: true });
-const report = { build: "0.3.0-preview", engine: "4.8.stable.official.6b1d9928d", kind: "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.", artifacts: {} };
-for (const name of ["element-arena-android.apk", "element-arena-macos.zip"]) {
-  const source = new URL(`../godot/builds/${name}`, import.meta.url);
+const report = { build: "0.4.0-preview", engine: "4.8.stable.official.6b1d9928d", kind: "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.", artifacts: {} };
+for (const name of ["element-arena-android.apk", "element-arena-macos.zip", "godot-motion-0.4.mp4"]) {
+  const source = new URL(name.endsWith(".mp4") ? `../docs/evidence/${name}` : `../godot/builds/${name}`, import.meta.url);
   const bytes = await readFile(source);
-  assert(bytes.length > 1000000 && bytes.subarray(0, 2).toString() === "PK", `Missing or invalid native archive: ${name}`);
+  assert(bytes.length > 1000000 && (name.endsWith(".mp4") ? bytes.subarray(4, 8).toString() === "ftyp" : bytes.subarray(0, 2).toString() === "PK"), `Missing or invalid preview artifact: ${name}`);
   await copyFile(source, new URL(name, target));
   report.artifacts[name] = { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
 }

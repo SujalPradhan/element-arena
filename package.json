@@ -10,7 +10,8 @@
     "test": "node --test test/*.test.js",
     "probe:sculta": "node tools/probe-sculta.mjs",
     "assets": "node tools/build-assets.mjs",
-    "character": "node tools/build-character.mjs"
+    "character": "node tools/build-character.mjs",
+    "character:native": "node tools/build-native-character.mjs"
   },
   "dependencies": {
     "three": "0.187.0",

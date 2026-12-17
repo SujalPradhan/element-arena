@@ -1,6 +1,8 @@
 extends SceneTree
 
 const Practice=preload("res://scripts/practice.gd")
+const RenderBudget=preload("res://scripts/render_budget.gd")
+const CombatCamera=preload("res://scripts/combat_camera.gd")
 const Connection=preload("res://scripts/connection.gd")
 var failures: Array[String]=[]
 var checks: Dictionary={}
@@ -24,6 +26,31 @@ func _until(predicate: Callable, timeout: float=12.0) -> bool:
 
 func _run() -> void:
 	root.size=Vector2i(1440,648)
+	var budget:=RenderBudget.new()
+	budget.configure(Vector2(2400,1080),false,true)
+	require(budget.internal_size()==Vector2i(1280,576),"Poco Balanced pixel budget uses physical pixels")
+	for i in 240: budget.step(0.04)
+	require(budget.scale<budget.nominal_scale,"sustained slow frames lower internal resolution")
+	for i in 900: budget.step(0.04)
+	require(is_equal_approx(budget.scale,budget.minimum_scale),"adaptive scale has a lower bound")
+	var lower: float=budget.scale
+	budget.step(4.0)
+	require(budget.scale==lower and budget.warmup==0,"background pause does not lower resolution")
+	for i in 2400: budget.step(1.0/60)
+	require(budget.scale>lower and budget.scale<=budget.nominal_scale,"sustained recovery raises scale within its upper bound")
+	budget.configure(Vector2(2400,1080),true,true,30)
+	for i in 360: budget.step(1.0/30)
+	require(budget.internal_size()==Vector2i(1920,864),"High 30 FPS uses its own frame and pixel budget")
+	budget.configure(Vector2(2400,1080),false,false)
+	for i in 240: budget.step(0.04)
+	require(budget.scale==budget.nominal_scale,"desktop does not silently adapt resolution")
+	var camera_clear: Dictionary=CombatCamera.solve(Vector3.ZERO,0,0.28)
+	require(not camera_clear.obstructed and camera_clear.position.z<-5,"open camera keeps shoulder distance")
+	var camera_pillar: Dictionary=CombatCamera.solve(Vector3(0,0,17),0,0.28)
+	require(camera_pillar.obstructed and camera_pillar.position.z>15.5,"camera segment crossing a pillar is clipped before contact")
+	var camera_wall: Dictionary=CombatCamera.solve(Vector3.ZERO,0,0.28,null,[{"x":0,"z":-3,"radius":1}])
+	require(camera_wall.obstructed and camera_wall.position.z>-2,"earth wall prevents camera penetration")
+	require(not CombatCamera.solve(Vector3(0,8,17),0,0.28).obstructed,"camera can pass above a pillar")
 	var session:=Practice.new()
 	require(not session.action("missing"),"invalid practice action rejected")
 	var x: float=session.player.x
@@ -54,8 +81,38 @@ func _run() -> void:
 	var actor: Node3D=game.actors.explorer
 	require(actor.animator!=null,"character animation player imported")
 	var clips: PackedStringArray=actor.animator.get_animation_list()
-	for clip in ["idle","run","cast","cast_left","hit","jump","dodge","defeat"]:
+	for clip in ["idle","run","cast","cast_left","guard","hit","jump","dodge","defeat"]:
 		require(clips.has(clip),"character clip "+clip)
+	var skeleton: Skeleton3D=actor._find_type(actor.model,"Skeleton3D")
+	var arm: int=skeleton.find_bone("forearm_R")
+	actor.current_clip=""
+	actor.play("cast")
+	actor.animator.play("cast",0)
+	actor.animator.seek(0.02,true)
+	actor.animator.advance(0)
+	var first_rotation: Quaternion=skeleton.get_bone_pose_rotation(arm)
+	actor.animator.seek(0.18,true)
+	actor.animator.advance(0)
+	require(first_rotation.angle_to(skeleton.get_bone_pose_rotation(arm))>0.2,"Godot imported forearm actually rotates during a strike")
+	actor.anticipate("heavy")
+	actor.animator.seek(0.15,true)
+	actor._process(0.02)
+	require(actor.animator.speed_scale==0 and actor.animator.current_animation_position<0.081,"local windup holds before confirmation")
+	actor.react_action("heavy")
+	require(actor.animator.speed_scale==1 and actor.anticipation_time==0 and actor.animator.current_animation_position>0.2,"authoritative confirmation releases the same strike")
+	actor.anticipate("primary")
+	actor._process(0.8)
+	require(actor.current_clip=="idle" and actor.animator.speed_scale==1,"unconfirmed action returns to idle without an effect")
+	var defending: Dictionary=player.duplicate(true)
+	defending.blocking=true
+	actor.update_player(defending)
+	require(actor.current_clip=="guard" and actor.guard_visual.visible,"blocking uses a raised guard pose")
+	actor.anticipate("primary")
+	defending.alive=false
+	actor.update_player(defending)
+	require(actor.current_clip=="defeat" and actor.anticipation_time==0 and actor.animator.speed_scale==1,"defeat cancels a held windup")
+	actor.update_player(player)
+	require(game.render_budget.native_size==Vector2(root.size),"runtime budget uses actual window pixels")
 	require(game.arena.assets.pillar.get_surface_count()<12,"pillar surfaces merged by material")
 	game.touch.active=true
 	game.touch.size=Vector2(1600,720)
@@ -134,6 +191,7 @@ func _run() -> void:
 	if clients.size()==4 and not clients[3].identity.is_empty():
 		var joined: bool=await _until(func(): return states.has(0) and states[0].players.size()==4)
 		require(joined,"four native clients share room")
+		require(await _until(func(): return clients[0].rtt_ms>=0),"native RTT measures a real server pong")
 		clients[1].send({"type":"start"})
 		require(await _until(func(): return not errors.is_empty()),"non-host start rejected")
 		clients[0].send({"type":"start"})

@@ -10,7 +10,10 @@ assert.equal(health.status, "ok");
 const page = await request("/native.html");
 assert.equal(page.status, 200);
 assert.match(page.headers.get("content-type"), /text\/html/);
-assert.match(await page.text(), /Download Android APK/);
+const pageText = await page.text();
+assert.match(pageText, /Download Android APK/);
+assert(pageText.includes(`GODOT ${expected.build.split(".").slice(0, 2).join(".")} PREVIEW`));
+assert(pageText.includes("godot-motion-0.4.mp4"));
 assert.equal((await request("/downloads/not-a-game.apk")).status, 404);
 const actual = await (await request("/downloads/build.json")).json();
 assert.deepEqual(actual, expected);
@@ -18,7 +21,7 @@ const artifacts = {};
 for (const [name, info] of Object.entries(expected.artifacts)) {
   const response = await request(`/downloads/${name}`);
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("content-type"), name.endsWith(".apk") ? "application/vnd.android.package-archive" : "application/zip");
+  assert.equal(response.headers.get("content-type"), name.endsWith(".apk") ? "application/vnd.android.package-archive" : name.endsWith(".mp4") ? "video/mp4" : "application/zip");
   const hash = createHash("sha256");
   let bytes = 0;
   for await (const part of response.body) {

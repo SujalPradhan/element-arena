@@ -22,3 +22,8 @@ No creator was contacted or sent a keyword comment to obtain gated links. Offici
 - [Blender vs Sculta benchmark](https://github.com/SujalPradhan/blender-vs-sculta): user-owned comparison; readme inspected. Its results concern modeling tasks, not the frame rate or quality of a multiplayer game.
 - [Sculta format boundaries](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/language-and-formats.md): GLB, materials, axes, animation limitations.
 - [Sculta documentation](https://github.com/wrong-nebula/sculta): interface and companion tools.
+
+
+## Native 0.4 reference check, 18 December 2026
+
+The original Instagram URL could not be reopened in this session and an exact-ID search returned no accessible result. Work uses the earlier recorded visual review, not a new timing analysis. No exact choreography, attack speed or reel parity is claimed. The available Video Understanding tool accepts uploaded/local MP4/WebM, not Instagram pages. It was used to inspect our own recorded Godot MP4; that is evidence of this implementation, not of the reference. Native animation/art remains stylized and physical Poco acceptance is open.

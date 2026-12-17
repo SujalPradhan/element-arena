@@ -1,6 +1,6 @@
 # Current state and handoff
 
-Updated 17 December 2026. Current direction: Android-first Godot native game, iOS secondary. Target phone: Poco X5 Pro. User laptop: Apple M4 MacBook Air, 16 GB. Godot 4.8, GDScript and Mobile renderer were selected after the user explicitly approved an engine change and delegated the decision.
+Updated 18 December 2026. Current direction: Android-first Godot native game, iOS secondary. Target phone: Poco X5 Pro. User laptop: Apple M4 MacBook Air, 16 GB. Godot 4.8, GDScript and Mobile renderer were selected after the user explicitly approved an engine change and delegated the decision.
 
 Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
@@ -41,3 +41,10 @@ Give the user the Android download page. Install on the Poco and verify real con
 Version 0.3 adds corrected character materials, richer stone/water/clouds, a Sculta fractured boulder, distinct spell trails/flames/lightning, drag-to-aim CAST/GUARD, hit/guard feedback, animation reactions and original spatial audio with mute. Read GODOT.md for evidence and remaining physical-device checks. `tools/build-sfx.py` regenerates audio. Native tests cover duplicate event/finger release boundaries and bounded visual/audio pools. Multiplayer protocol/server rules are unchanged.
 
 0.3 is deployed on `element-arena-00003-z9m` at the same download URL. Source is `dd6da3b362bdc01b49ec25762b9cd5bfc0767c13`; hosted hashes and post-deployment protocol/native-client checks passed. See RELEASE.md. Source/ticket drafts remain local, not pushed.
+
+
+## 0.4 handoff
+
+The latest local work replaces the native masked figure with a Sculta human face/hands and shaped clothing. Custom hand trajectories/two-bone arm and leg solves bake idle/cast/guard motion into a separate native GLB. Build with `BONEDRY_BIN=... npm run character:native`; sync Sculta assets and run Godot import before render/export. Do not rely on strict export success to prove animation: the rejected IK probe had frozen forearms. Both JS and Godot now sample actual motion.
+
+`combat_camera.gd` checks the complete camera segment against pillars/walls. `render_budget.gd` caps physical pixels and adapts only on mobile with slow recovery; 30/60 FPS and diagnostics are in the scrollable menu. Camera follows the rendered actor; local online action anticipation only affects animation, never damage or spell simulation. The MP4 is scripted solo footage. The source browser body remains unchanged. Read RELEASE.md for built/deployed state and GITHUB-DRAFTS.md for the unpublished ticket update.

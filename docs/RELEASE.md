@@ -1,4 +1,16 @@
-# Godot native preview 0.3
+# Godot native preview 0.4
+
+18 December 2026. Built locally; deployment pending verification.
+
+Native 0.4 adds an original human face/hands, shaped clothing and custom idle/cast/guard motion with planted feet. Added interpolated-actor shoulder camera, pillar/wall avoidance, local cast anticipation, overhead name/health, physical-pixel limits, adaptive mobile resolution, 30/60 FPS and diagnostics. Server combat rules/protocol remain unchanged. A 15-second actual scripted Godot MP4 is included on the download page.
+
+Android debug-signed arm64 version code 3 / `0.4.0-preview` and unsigned Apple Silicon Mac archives are built. Node suite: 17 tests. Godot imported-motion/controls/camera/budget/live-WSS checks pass. APK integrity has a deliberately modified negative control. Render evidence is Metal Mobile on M4, not Poco performance. Final photoreal art, articulated face/fingers, real cloth and exact reel timing remain unfinished; Instagram is currently inaccessible. Physical Poco install, sustained play, heat and comfort are unverified. iOS remains unbuilt.
+
+Source and ticket drafts stay local under the user's latest GitHub instruction. GCP preview deployment is authorized. Native binaries are Git-ignored and staged with `tools/stage-native.mjs`.
+
+---
+
+# Previous Godot native preview 0.3
 
 Deployed and verified 17 December 2026.
 

@@ -17,16 +17,16 @@ func _run() -> void:
 		game._action("skill")
 		for i in 6: await process_frame
 		RenderingServer.force_draw()
-		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-"+game.selected+"-0.3.png"))
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-"+game.selected+"-0.4.png"))
 	game.start_explore()
 	for i in 70: await process_frame
 	game.set_process(false)
-	var player:=Vector3(game.practice.player.x,0,game.practice.player.z)
+	var player: Vector3=game.actors.explorer.position
 	game.camera.position=player+Vector3(0,1.6,-3.5)
 	game.camera.look_at(player+Vector3(0,1.15,0))
 	for i in 3: await process_frame
 	RenderingServer.force_draw()
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-character-0.3.png"))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-character-0.4.png"))
 	game.queue_free()
 	await process_frame
 	quit()

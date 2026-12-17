@@ -116,6 +116,11 @@ func _build_lighting() -> void:
 	sun.directional_shadow_max_distance = 55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
+	var fill:=DirectionalLight3D.new()
+	fill.rotation_degrees=Vector3(-28,145,0)
+	fill.light_color=Color("b7d0dc")
+	fill.light_energy=0.3
+	add_child(fill)
 	var reflection:=ReflectionProbe.new()
 	reflection.position=Vector3(0,4,0)
 	reflection.size=Vector3(38,18,38)
@@ -203,5 +208,4 @@ func _process(delta: float) -> void:
 func set_quality(high: bool) -> void:
 	sun.shadow_enabled = true
 	environment.glow_enabled = high
-	get_viewport().scaling_3d_scale = 1.0 if high else 0.75
 	get_viewport().msaa_3d = Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED

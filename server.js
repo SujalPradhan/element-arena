@@ -91,6 +91,7 @@ export async function createGameServer({
         ".jpg": "image/jpeg",
         ".apk": "application/vnd.android.package-archive",
         ".zip": "application/zip",
+        ".mp4": "video/mp4",
       }[path.extname(file)] ?? "application/octet-stream";
     if (!fs.existsSync(file)) {
       res.writeHead(503);

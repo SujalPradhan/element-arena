@@ -14,6 +14,9 @@ var attempts: int = 0
 var intentional: bool = true
 var was_open: bool = false
 var opening_at: int = 0
+var rtt_ms: float=-1
+var ping_wait: float=0
+var ping_sent_at: int=0
 
 func open(message: Dictionary) -> void:
 	leave()
@@ -29,6 +32,8 @@ func _connect_socket() -> void:
 	var error := socket.connect_to_url(endpoint)
 	opening_at=Time.get_ticks_msec()
 	was_open=false
+	ping_wait=0
+	rtt_ms=-1
 	status_changed.emit("Connecting to the temple…")
 	if error != OK:
 		status_changed.emit("Connection failed. Check your internet connection.")
@@ -66,11 +71,20 @@ func _process(delta: float) -> void:
 				send({"type":"join","code":identity.code,"token":identity.token})
 			else:
 				send(pending)
+		ping_wait-=delta
+		if ping_wait<=0:
+			ping_sent_at=Time.get_ticks_msec()
+			send({"type":"ping","time":ping_sent_at})
+			ping_wait=2
 		while socket and socket.get_available_packet_count()>0:
 			var message: Variant=JSON.parse_string(socket.get_packet().get_string_from_utf8())
 			if not message is Dictionary:
 				continue
 			match message.get("type",""):
+				"pong":
+					if int(message.get("time",-1))==ping_sent_at:
+						var measured: float=Time.get_ticks_msec()-ping_sent_at
+						rtt_ms=measured if rtt_ms<0 else lerpf(rtt_ms,measured,0.25)
 				"joined":
 					identity=message
 					attempts=0

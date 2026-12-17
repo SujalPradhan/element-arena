@@ -100,6 +100,31 @@
       "strict": true
     },
     {
+      "file": "native-outfit.glb",
+      "source": "assets/sculta/native-outfit.sculta",
+      "bytes": 594724,
+      "sha256": "d3beb34606deb63b09d987df45d73a283ef1ec9e8b29d4db066f808e14e6e237",
+      "parts": [
+        "belt",
+        "boot",
+        "bracer",
+        "brows",
+        "collar",
+        "ears",
+        "eyes",
+        "face",
+        "hair",
+        "hand",
+        "iris",
+        "lips",
+        "nose",
+        "shoulder",
+        "tabard",
+        "tunic"
+      ],
+      "strict": true
+    },
+    {
       "file": "pillar.glb",
       "source": "assets/sculta/pillar.sculta",
       "bytes": 242168,
