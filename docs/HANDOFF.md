@@ -27,10 +27,15 @@ Native Godot import/start, eight clips/attachments, solo/multitouch/menu checks 
 
 ## Not verified or finished
 
-No Android device is connected. The APK has not been installed on the Poco; touch comfort, install/start behavior, thermal performance and four physical devices remain open. SDK package parsing warnings are recorded in GODOT.md. No iOS build: full Xcode/signing is absent. Native art/VFX/audio parity and the requested final graphic fidelity are not complete. Native frame data comes from short, capped M4 runs, not from a phone.
+No Android device is connected. The APK has not been installed on the Poco; touch comfort, install/start behavior, thermal performance and four physical devices remain open. SDK package parsing warnings are recorded in GODOT.md. No iOS build: full Xcode/signing is absent. Native art/VFX parity and the requested final graphic fidelity are not complete. Basic spatial effects audio is now implemented, with physical speaker/headphone balance untested. Native frame data comes from short, capped M4 runs, not from a phone.
 
 Rooms are ephemeral on one Cloud Run instance. Deployment/restart loses rooms. Do not raise instance count without shared routing/state. Scaling or backend replacement is a separate structural choice. Do not modify Foundry or upstream engines. Keep Sculta sources and model provenance. The original tool assessment is historical; its initial access/implementation gaps have since been partly resolved.
 
 ## Next action
 
 Give the user the Android download page. Install on the Poco and verify real controls/performance before raising the fidelity budget. Compare phone and laptop enjoyment directly. Record physical evidence, then polish art/animation/VFX and add iOS once Xcode/signing are available. Ticket drafts are in `GITHUB-DRAFTS.md`.
+
+
+## Latest native update
+
+Version 0.3 adds corrected character materials, richer stone/water/clouds, a Sculta fractured boulder, distinct spell trails/flames/lightning, drag-to-aim CAST/GUARD, hit/guard feedback, animation reactions and original spatial audio with mute. Read GODOT.md for evidence and remaining physical-device checks. `tools/build-sfx.py` regenerates audio. Native tests cover duplicate event/finger release boundaries and bounded visual/audio pools. Multiplayer protocol/server rules are unchanged.

@@ -14,12 +14,12 @@ func _run() -> void:
 	game.touch.set_meta("force",true)
 	game.camera.position=Vector3(3,5,13)
 	for i in 120: await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	var output: String=ProjectSettings.globalize_path("res://../docs/evidence/godot-explore.png")
 	root.get_texture().get_image().save_png(output)
 	game._show_home()
 	for i in 40: await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-home.png"))
 	game.start_explore()
 	for i in 60: await process_frame
@@ -28,12 +28,20 @@ func _run() -> void:
 	game._select_element(3)
 	game._action("skill")
 	for i in 20: await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-effects.png"))
 	game._show_menu()
 	await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-menu.png"))
+	var quality: OptionButton=game.menu_box.get_child(2)
+	quality.select(1)
+	quality.item_selected.emit(1)
+	for i in 40: await process_frame
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-high-0.3.png"))
+	quality.select(0)
+	quality.item_selected.emit(0)
 	game._close_menu()
 	for i in 240:
 		var start: int=Time.get_ticks_usec()

@@ -12,7 +12,7 @@ func _ready() -> void:
 	stone = ShaderMaterial.new()
 	stone.shader = load("res://shaders/stone.gdshader")
 	_build_lighting()
-	for asset in ["island", "pillar", "gateway", "brazier", "earth-wall", "ice-lance"]:
+	for asset in ["island", "pillar", "gateway", "brazier", "boulder", "earth-wall", "ice-lance"]:
 		assets[asset] = _merge_asset(asset)
 	_build_temple()
 
@@ -36,8 +36,12 @@ func _merge_asset(asset: String) -> ArrayMesh:
 		var group: Dictionary = groups[key]
 		group.tool.commit(result)
 		var mat: Material = group.material
-		if str(key).contains("stone"):
-			mat = material(Color("667572"))
+		if str(key).contains("stone") or str(key)=="earth":
+			var rock_material:=stone.duplicate() as ShaderMaterial
+			rock_material.set_shader_parameter("tiling",1.3)
+			rock_material.set_shader_parameter("tint",Color("65716b") if str(key)!="earth" else Color("75654a"))
+			rock_material.set_shader_parameter("masonry",str(key)!="earth")
+			mat=rock_material
 		result.surface_set_material(result.get_surface_count()-1, mat)
 	source.free()
 	return result
@@ -87,20 +91,18 @@ func _build_lighting() -> void:
 	environment = Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("183e58")
-	sky_mat.sky_horizon_color = Color("b7ccc5")
-	sky_mat.ground_horizon_color = Color("b7ccc5")
-	sky_mat.ground_bottom_color = Color("496c76")
-	sky_mat.sky_curve = 0.22
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader=load("res://shaders/sky.gdshader")
 	sky.sky_material = sky_mat
+	sky.process_mode=Sky.PROCESS_MODE_QUALITY
+	sky.radiance_size=Sky.RADIANCE_SIZE_256
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.4
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.ambient_light_energy = 0.55
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("8fb4ba")
-	environment.fog_density = 0.0025
+	environment.fog_light_color = Color("7b969d")
+	environment.fog_density = 0.003
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.5
 	var world := WorldEnvironment.new()
@@ -167,7 +169,9 @@ func _build_temple() -> void:
 		var flame_mesh := SphereMesh.new()
 		flame_mesh.radius=0.18
 		flame_mesh.height=0.9
-		var flame := shape(flame_mesh,material(Color("ffb759"),0,3.0),at+Vector3(0,1.9,0))
+		var flame_material:=ShaderMaterial.new()
+		flame_material.shader=load("res://shaders/flame.gdshader")
+		var flame := shape(flame_mesh,flame_material,at+Vector3(0,1.9,0))
 		flames.append(flame)
 	for i in 18:
 		var angle: float = i*2.399

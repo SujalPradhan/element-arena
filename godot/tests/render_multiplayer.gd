@@ -44,7 +44,7 @@ func _run() -> void:
 		guests[i].send({"type":"action","action":"skill","aim":(i+1)*PI/2+PI})
 	game._action("heavy")
 	for i in 10: await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-multiplayer.png"))
 	var frames: Array[float]=[]
 	for i in 240:

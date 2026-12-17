@@ -23,6 +23,7 @@ func _until(predicate: Callable, timeout: float=12.0) -> bool:
 	return false
 
 func _run() -> void:
+	root.size=Vector2i(1440,648)
 	var session:=Practice.new()
 	require(not session.action("missing"),"invalid practice action rejected")
 	var x: float=session.player.x
@@ -45,6 +46,11 @@ func _run() -> void:
 	game.start_explore()
 	await process_frame
 	require(not game.home.visible and game.hud.visible and game.actors.size()==1,"solo starts without a server room")
+	var player: Dictionary=game._me()
+	var aim_at:=Vector3(player.x+sin(game.yaw)*8,player.y+1.1,player.z+cos(game.yaw)*8)
+	var screen_point: Vector2=game.camera.unproject_position(aim_at)
+	var hud_point: Vector2=root.get_final_transform()*game.feedback.aim_point
+	require(hud_point.distance_to(screen_point)<1,"aim marker aligns with stretched phone HUD")
 	var actor: Node3D=game.actors.explorer
 	require(actor.animator!=null,"character animation player imported")
 	var clips: PackedStringArray=actor.animator.get_animation_list()
@@ -64,9 +70,42 @@ func _run() -> void:
 	cast.pressed=true
 	game.touch._input(cast)
 	require(game.touch.movement.x>0.5 and game.primary,"two finger move and cast together")
+	var aim_before: float=game.yaw
+	var drag:=InputEventScreenDrag.new()
+	drag.index=1
+	drag.relative=Vector2(30,-5)
+	game.touch._input(drag)
+	require(game.yaw<aim_before and game.primary and game.touch.movement.x>0.5,"two thumbs move aim and cast together")
+	var second_cast:=InputEventScreenTouch.new()
+	second_cast.index=2
+	second_cast.pressed=true
+	second_cast.position=game.touch.action_center(0)
+	game.touch._input(second_cast)
+	cast.pressed=false
+	game.touch._input(cast)
+	require(game.primary,"one cast finger release preserves another held cast")
+	second_cast.pressed=false
+	game.touch._input(second_cast)
 	cast.pressed=false
 	game.touch._input(cast)
 	require(game.touch.movement.x>0.5 and not game.primary,"releasing cast preserves movement")
+	game._handle_events([{"id":901,"type":"hit","target":"explorer","owner":"rival","damage":12}])
+	require(game.feedback.hit_time>0 and actor.hit_time>0,"authoritative hit triggers visual feedback and reaction")
+	game.feedback.hit_time=0
+	game._handle_events([{"id":901,"type":"hit","target":"explorer","owner":"rival","damage":12}])
+	require(game.feedback.hit_time==0,"replayed hit event does not repeat feedback")
+	game.sound.set_enabled(false)
+	require(not game.sound.enabled and game.sound.voices.size()==8,"sound mute keeps the voice pool bounded")
+	var crowded: Array=[]
+	for i in 120: crowded.append({"id":1000+i,"kind":"rock","element":"earth","x":0,"y":1,"z":0,"vx":0,"vz":1,"life":1})
+	game.effects.update_state({"projectiles":crowded})
+	require(game.effects.objects.size()==64,"balanced VFX budget bounds simultaneous objects")
+	game._set_quality(1)
+	game.effects.update_state({"projectiles":crowded})
+	require(game.effects.objects.size()==96,"high VFX budget bounds simultaneous objects")
+	game._set_quality(0)
+	require(game.effects.objects.size()==64,"lowering quality releases excess effects immediately")
+	game.effects.clear()
 	game._show_menu()
 	require(game.touch.movement==Vector2.ZERO and not game.primary and game.menu.visible,"menu resets touch and held attacks")
 	game._close_menu()

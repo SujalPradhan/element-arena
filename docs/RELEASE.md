@@ -18,3 +18,8 @@ This is an early native port. Physical Android installation, sustained phone per
 Source changes and ticket drafts are committed locally, not pushed or posted to GitHub, following the latest global user instruction. The later release-evidence commit changes documentation and staging/verification helpers; runtime code remains the revision listed above. GCP deployment was explicitly authorized earlier.
 
 After a fresh checkout, export the native archives and run `node tools/stage-native.mjs` before deployment. Large native archives are Git-ignored. Run `node tools/verify-downloads.mjs https://SERVICE_URL` after deployment to catch missing or mismatched packages.
+
+
+## 0.3 update prepared
+
+The native 0.3 packages are rebuilt and signed/verified locally. New materials/sky/water/elemental effects, a Sculta boulder, two-thumb aim/cast, stretched-HUD alignment, hit reactions/feedback and spatial audio are implemented. Fifteen Node tests and the expanded native/live checks pass. Screenshots cover each element and both graphics tiers. Publishing the new packages and verifying the live hashes is the next release step. The previous live-deployment details above remain the 0.2 checkpoint until that verification completes.

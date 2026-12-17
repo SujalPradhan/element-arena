@@ -1,4 +1,6 @@
 {
+  "build": "0.3.0-preview",
+  "sha256": "00e2e40ab468668f4a77e3733a960bed528f1605e77101b3b7610d72a7b385f2",
   "original_signature_valid": true,
   "modified_apk_rejected": true,
   "kind": "APK integrity verification with a deliberately modified negative control. Not Android installation testing."

@@ -6,10 +6,15 @@ const Effects = preload("res://scripts/effects.gd")
 const Connection = preload("res://scripts/connection.gd")
 const Practice = preload("res://scripts/practice.gd")
 const TouchControls = preload("res://scripts/touch_controls.gd")
+const CombatFeedback = preload("res://scripts/combat_feedback.gd")
+const Sound = preload("res://scripts/sound.gd")
 const ELEMENTS := ["air","water","earth","fire"]
 var arena: Node3D
 var camera: Camera3D
 var effects: Node3D
+var sound: Node3D
+var feedback: Control
+var seen_event: int=0
 var connection: Node
 var practice: RefCounted
 var actors: Dictionary={}
@@ -61,6 +66,8 @@ func _ready() -> void:
 	effects=Effects.new()
 	effects.arena=arena
 	add_child(effects)
+	sound=Sound.new()
+	add_child(sound)
 	connection=Connection.new()
 	add_child(connection)
 	connection.joined.connect(func(identity: Dictionary): my_id=identity.id)
@@ -241,10 +248,13 @@ func _build_ui() -> void:
 	var quality:=OptionButton.new()
 	quality.add_item("Balanced · phone default")
 	quality.add_item("High · sharper shadows and glow")
-	quality.item_selected.connect(func(index: int): quality_high=index==1; arena.set_quality(quality_high))
+	quality.item_selected.connect(_set_quality)
 	menu_box.add_child(quality)
-	var help:=_label("Touch: left stick to move. Drag the right side to aim.\nHold CAST or GUARD while moving. Tap Target lock\nto follow an opponent. 1–4 switch elements in Explore.\n\nDesktop: WASD, drag camera, LMB cast, Q/E/R abilities,\nSpace jump, Shift dodge, Tab target. Esc opens this menu.",16)
+	var help:=_label("Touch: left stick to move. Drag CAST to aim and fire.\nDrag the arena to look. Tap Target lock to follow\nan opponent. Tap the element name in Explore.\n\nDesktop: WASD, drag camera, LMB cast, Q/E/R abilities,\nSpace jump, Shift dodge, Tab target. Esc opens this menu.",16)
 	menu_box.add_child(help)
+	var sound_button:=_button("Sound: on",func(): sound.set_enabled(not sound.enabled))
+	sound_button.pressed.connect(func(): sound_button.text="Sound: on" if sound.enabled else "Sound: off")
+	menu_box.add_child(sound_button)
 	menu_box.add_child(_button("Return to the temple",_close_menu))
 	lobby_return=_button("Bring room back to lobby",func(): connection.send({"type":"lobby"}); _close_menu())
 	menu_box.add_child(lobby_return)
@@ -255,9 +265,16 @@ func _build_ui() -> void:
 	message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	message.offset_top=76
 	ui.add_child(message)
+	feedback=CombatFeedback.new()
+	ui.add_child(feedback)
 	menu.hide()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+func _set_quality(index: int) -> void:
+	quality_high=index==1
+	arena.set_quality(quality_high)
+	effects.set_quality(quality_high)
 
 func _layout() -> void:
 	var dimensions:=get_viewport().get_visible_rect().size
@@ -304,6 +321,7 @@ func _show_home() -> void:
 	practice=null
 	snapshot={}
 	my_id=""
+	seen_event=0
 	_reset_input()
 	home.show()
 	lobby.hide()
@@ -313,6 +331,7 @@ func _show_home() -> void:
 	touch.queue_redraw()
 	message.text=""
 	effects.clear()
+	feedback.reset()
 	for actor in actors.values(): actor.queue_free()
 	actors.clear()
 	lobby_signature=""
@@ -370,6 +389,7 @@ func _received(value: Dictionary) -> void:
 		message.text=""
 		_update_actors()
 		effects.update_state(snapshot)
+		_handle_events(snapshot.get("events",[]))
 		if previous in ["","lobby"]:
 			var me:=_me()
 			if not me.is_empty(): yaw=float(me.aim)
@@ -380,6 +400,23 @@ func _me() -> Dictionary:
 	for player in snapshot.get("players",[]):
 		if player.id==my_id: return player
 	return {}
+
+func _handle_events(events: Array) -> void:
+	for event in events:
+		if int(event.id)<=seen_event: continue
+		seen_event=int(event.id)
+		if snapshot.get("phase")!="playing": continue
+		if event.type=="cast":
+			var actor: Node3D=actors.get(event.owner)
+			if actor:
+				actor.react_action(event.action)
+				sound.play_effect(event.element,event.action,actor.position)
+		elif event.type=="hit":
+			var victim: Node3D=actors.get(event.target)
+			if victim:
+				victim.react_hit()
+				sound.play_effect("hit","hit",victim.position)
+			feedback.hit(event.target==my_id,event.owner==my_id)
 
 func _update_actors() -> void:
 	var keep: Dictionary={}
@@ -460,7 +497,9 @@ func _action(action: String) -> void:
 	if menu.visible or snapshot.get("phase","")!="playing" or not _me().get("alive",false): return
 	if practice:
 		practice.player.aim=yaw
-		practice.action(action)
+		if practice.action(action):
+			actors[my_id].react_action(action)
+			sound.play_effect(practice.element,action,Vector3(practice.player.x,practice.player.y,practice.player.z))
 	else:
 		connection.send({"type":"action","action":action,"aim":yaw})
 
@@ -510,6 +549,7 @@ func _movement() -> Vector2:
 func _process(delta: float) -> void:
 	home_time+=delta
 	if snapshot.is_empty() or snapshot.get("phase")=="lobby":
+		feedback.active=false
 		camera.position=Vector3(sin(home_time*0.04)*28,17,cos(home_time*0.04)*28)
 		camera.look_at(Vector3(0,1,0))
 		return
@@ -523,7 +563,11 @@ func _process(delta: float) -> void:
 		else: yaw=lerp_angle(yaw,atan2(target.x-me.x,target.z-me.z),1-exp(-delta*7))
 	var movement:=_movement()
 	if practice:
+		var previous_primary: float=practice.player.cooldowns.primary
 		practice.step(delta,movement,yaw,primary and not menu.visible,guard and not menu.visible)
+		if float(practice.player.cooldowns.primary)>previous_primary and primary:
+			actors[my_id].react_action("primary")
+			sound.play_effect(practice.element,"primary",Vector3(practice.player.x,practice.player.y,practice.player.z))
 		snapshot=practice.snapshot()
 		_update_actors()
 		effects.update_state(snapshot)
@@ -541,6 +585,17 @@ func _process(delta: float) -> void:
 			desired=at-Vector3(sin(yaw),0,cos(yaw))*3.4+Vector3(0,3.5,0)
 	camera.position=camera.position.lerp(desired,1-exp(-delta*9))
 	camera.look_at(at+Vector3(0,1.0,0))
+	feedback.active=not menu.visible and snapshot.phase=="playing" and me.alive
+	feedback.locked=locked and not target_id.is_empty()
+	var aim_at: Vector3=at+Vector3(sin(yaw)*8,1.1,cos(yaw)*8)
+	feedback.target_text=""
+	if feedback.locked:
+		for player in snapshot.players:
+			if player.id==target_id:
+				aim_at=Vector3(player.x,player.get("y",0)+1.1,player.z)
+				feedback.target_text="%s · %d HP"%[player.name,player.health]
+	var canvas_to_screen: Transform2D=get_viewport().get_final_transform()*feedback.get_global_transform_with_canvas()
+	feedback.aim_point=canvas_to_screen.affine_inverse()*camera.unproject_position(aim_at)
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:

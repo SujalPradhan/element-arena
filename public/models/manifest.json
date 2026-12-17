@@ -27,6 +27,17 @@
       "strict": true
     },
     {
+      "file": "boulder.glb",
+      "source": "assets/sculta/boulder.sculta",
+      "bytes": 52048,
+      "sha256": "fa0683ed9f7c8fefb3fd4b8e11485b9fa9cb490670535b7cd4b01d6e36191b65",
+      "parts": [
+        "chips",
+        "rock"
+      ],
+      "strict": true
+    },
+    {
       "file": "brazier.glb",
       "source": "assets/sculta/brazier.sculta",
       "bytes": 84912,

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const target = new URL("../public/downloads/", import.meta.url);
 await mkdir(target, { recursive: true });
-const report = { build: "0.2.0-preview", engine: "4.8.stable.official.6b1d9928d", kind: "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.", artifacts: {} };
+const report = { build: "0.3.0-preview", engine: "4.8.stable.official.6b1d9928d", kind: "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.", artifacts: {} };
 for (const name of ["element-arena-android.apk", "element-arena-macos.zip"]) {
   const source = new URL(`../godot/builds/${name}`, import.meta.url);
   const bytes = await readFile(source);

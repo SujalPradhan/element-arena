@@ -2,12 +2,13 @@ extends Node3D
 
 const COLORS := {"air":Color("a7ffdf"),"water":Color("53c6ee"),"earth":Color("aa9d72"),"fire":Color("ff7c36")}
 var arena: Node3D
-var objects: Dictionary = {}
-var seen_event: int = 0
-var elapsed: float = 0.0
+var objects: Dictionary={}
+var elapsed: float=0.0
+var high_quality: bool=false
+var max_objects: int=64
 
-func _mat(color: Color, glow: float = 1.0) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
+func _mat(color: Color, glow: float=1.0) -> StandardMaterial3D:
+	var mat:=StandardMaterial3D.new()
 	mat.albedo_color=color
 	mat.emission_enabled=glow>0
 	mat.emission=color
@@ -15,98 +16,171 @@ func _mat(color: Color, glow: float = 1.0) -> StandardMaterial3D:
 	mat.roughness=0.3
 	return mat
 
-func _mesh(root: Node3D, mesh: Mesh, mat: Material, at: Vector3 = Vector3.ZERO, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
-	var visual := MeshInstance3D.new()
+func _mesh(root: Node3D, mesh: Mesh, mat: Material, at: Vector3=Vector3.ZERO, scale_value: Vector3=Vector3.ONE) -> MeshInstance3D:
+	var visual:=MeshInstance3D.new()
 	visual.mesh=mesh
 	visual.material_override=mat
 	visual.position=at
 	visual.scale=scale_value
+	visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(visual)
 	return visual
 
-func _ring(root: Node3D, radius: float, mat: Material, at: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var torus := TorusMesh.new()
-	torus.inner_radius=maxf(0.02,radius-0.04)
-	torus.outer_radius=radius+0.04
-	torus.rings=40
+func _ring(root: Node3D, radius: float, mat: Material, at: Vector3=Vector3.ZERO) -> MeshInstance3D:
+	var torus:=TorusMesh.new()
+	torus.inner_radius=maxf(0.02,radius-0.035)
+	torus.outer_radius=radius+0.035
+	torus.rings=48
 	torus.ring_segments=6
 	return _mesh(root,torus,mat,at)
 
-func _particles(root: Node3D, color: Color) -> void:
-	if DisplayServer.get_name()=="headless":
-		return
-	var particles := GPUParticles3D.new()
-	particles.amount=36
-	particles.lifetime=0.45
-	particles.visibility_aabb=AABB(Vector3(-4,-4,-4),Vector3(8,8,8))
-	var process := ParticleProcessMaterial.new()
-	process.direction=Vector3(0,1,0)
-	process.spread=100
-	process.initial_velocity_min=0.4
-	process.initial_velocity_max=1.8
-	process.gravity=Vector3(0,0.6,0)
-	process.scale_min=0.02
-	process.scale_max=0.08
-	process.color=color
+func _ribbon(root: Node3D, radius: float, height: float, turns: float, color: Color, phase: float=0) -> void:
+	var tool:=SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 65:
+		var t: float=i/64.0
+		var angle: float=t*TAU*turns+phase
+		var r: float=radius*(0.5+t*0.5)
+		for side in 2:
+			tool.set_uv(Vector2(t,side))
+			tool.set_normal(Vector3.UP)
+			var offset: float=(side-0.5)*0.13
+			tool.add_vertex(Vector3(sin(angle)*(r+offset),height*(t-0.5),cos(angle)*(r+offset)))
+	var mat:=ShaderMaterial.new()
+	mat.shader=load("res://shaders/wind.gdshader")
+	mat.set_shader_parameter("tint",color)
+	_mesh(root,tool.commit(),mat)
+
+func _flame(root: Node3D, at: Vector3, size_value: float=1) -> void:
+	var sphere:=SphereMesh.new()
+	sphere.radius=0.35
+	sphere.height=0.9
+	sphere.radial_segments=12
+	sphere.rings=8
+	var mat:=ShaderMaterial.new()
+	mat.shader=load("res://shaders/flame.gdshader")
+	_mesh(root,sphere,mat,at,Vector3(0.8,2.2,0.8)*size_value)
+
+func _particles(root: Node3D, color: Color, smoke: bool=false, burst: bool=false) -> void:
+	if DisplayServer.get_name()=="headless": return
+	var particles:=GPUParticles3D.new()
+	particles.amount=32 if high_quality else 16
+	particles.lifetime=0.75 if smoke else 0.4
+	particles.one_shot=burst
+	particles.explosiveness=0.9 if burst else 0.0
+	particles.visibility_aabb=AABB(Vector3(-12,-8,-12),Vector3(24,20,24))
+	var process:=ParticleProcessMaterial.new()
+	process.direction=Vector3.UP
+	process.spread=100 if burst else 35
+	process.initial_velocity_min=1.2 if burst else 0.3
+	process.initial_velocity_max=3.0 if burst else 1.4
+	process.gravity=Vector3(0,0.5 if smoke else -0.6,0)
+	process.scale_min=0.12 if smoke else 0.025
+	process.scale_max=0.3 if smoke else 0.07
+	var gradient:=Gradient.new()
+	gradient.set_color(0,Color(color,0.3 if smoke else 1.0))
+	gradient.set_color(1,Color(color,0))
+	var ramp:=GradientTexture1D.new()
+	ramp.gradient=gradient
+	process.color_ramp=ramp
 	particles.process_material=process
-	var quad := SphereMesh.new()
-	quad.radius=0.6
-	quad.height=1.2
-	quad.radial_segments=5
-	quad.rings=3
-	quad.material=_mat(color,2.0)
+	var quad:=QuadMesh.new()
+	quad.size=Vector2.ONE
+	var mat:=_mat(color,0 if smoke else 1.4)
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo=true
+	mat.albedo_color=Color.WHITE
+	mat.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	var fade:=Gradient.new()
+	fade.set_color(0,Color.WHITE)
+	fade.set_color(1,Color(1,1,1,0))
+	var soft:=GradientTexture2D.new()
+	soft.gradient=fade
+	soft.fill=GradientTexture2D.FILL_RADIAL
+	soft.fill_from=Vector2(0.5,0.5)
+	soft.fill_to=Vector2(1,0.5)
+	soft.width=32
+	soft.height=32
+	mat.albedo_texture=soft
+	quad.material=mat
 	particles.draw_pass_1=quad
 	root.add_child(particles)
 
+func _bolt(root: Node3D, start: Vector3, finish: Vector3, radius: float=0.03) -> void:
+	var previous:=start
+	for i in range(1,13):
+		var point: Vector3=start.lerp(finish,i/12.0)
+		if i<12: point+=Vector3(sin(i*17.3)*0.24,cos(i*8.2)*0.24,sin(i*9.7)*0.2)
+		var segment:=CylinderMesh.new()
+		segment.top_radius=radius
+		segment.bottom_radius=radius
+		segment.radial_segments=5
+		segment.height=point.distance_to(previous)
+		var beam:=_mesh(root,segment,_mat(Color("ccdfff"),3),(previous+point)/2)
+		beam.quaternion=Quaternion(Vector3.UP,(point-previous).normalized())
+		previous=point
+
 func _create(kind: String, element: String, data: Dictionary) -> Node3D:
-	var root := Node3D.new()
+	var root:=Node3D.new()
 	add_child(root)
 	var color: Color=COLORS.get(element,Color.WHITE)
-	var mat := _mat(color,1.4)
+	var mat:=_mat(color,0.6)
 	if kind=="wall":
 		_mesh(root,arena.assets["earth-wall"],null)
+		_particles(root,Color("867b63"),true,true)
 	elif kind=="ice":
-		_mesh(root,arena.assets["ice-lance"],_mat(color,0.7))
+		var ice:=_mat(Color("65acc3"),0.2)
+		ice.metallic=0.25
+		ice.roughness=0.12
+		_mesh(root,arena.assets["ice-lance"],ice)
+		_particles(root,Color("c6f2ff"))
 	elif element=="earth" and kind in ["primary","rock"]:
-		var rock := SphereMesh.new()
-		rock.radial_segments=6
-		rock.rings=4
-		_mesh(root,rock,_mat(color.darkened(0.3),0),Vector3.ZERO,Vector3.ONE*0.7)
+		_mesh(root,arena.assets.boulder,null)
+		_particles(root,Color("75634d"),true)
 	elif kind=="lightning":
-		var finish:=Vector3(data.get("tx",data.x),1.1,data.get("tz",data.z))
-		var start:=Vector3(data.x,1.2,data.z)
-		var previous:=Vector3.ZERO
-		for i in range(1,15):
-			var point: Vector3=(finish-start)*i/14.0
-			if i<14: point+=Vector3(sin(i*17.3)*0.35,cos(i*8.2)*0.32,sin(i*9.7)*0.3)
-			var segment:=CylinderMesh.new()
-			segment.top_radius=0.035
-			segment.bottom_radius=0.035
-			segment.height=point.distance_to(previous)
-			var beam:=_mesh(root,segment,_mat(Color("cbd9ff"),5),(previous+point)/2)
-			var direction: Vector3=(point-previous).normalized()
-			beam.quaternion=Quaternion(Vector3.UP,direction)
-			previous=point
+		var finish:=Vector3(data.get("tx",data.x)-data.x,1.1,data.get("tz",data.z)-data.z)
+		_bolt(root,Vector3(0,1.2,0),finish)
+		for i in 2:
+			var branch: Vector3=finish*(0.3+i*0.25)
+			_bolt(root,branch+Vector3(0,1.2,0),branch+Vector3(2.0-i*4.0,2.5,-1.5),0.016)
+		var light:=OmniLight3D.new()
+		light.light_color=Color("b8d2ff")
+		light.light_energy=2.0
+		light.omni_range=5
+		light.position.y=1.5
+		root.add_child(light)
 	elif kind in ["nova","ultimate","zone","flame","eruption"]:
 		var radius: float=data.get("radius",4)
-		for i in 3:
-			_ring(root,radius*(0.5+i*0.25),mat,Vector3(0,0.12+i*0.13,0))
-		_particles(root,color)
+		_ring(root,radius,mat,Vector3(0,0.1,0))
+		if element=="fire":
+			for i in 8:
+				var angle: float=i*TAU/8
+				_flame(root,Vector3(sin(angle)*radius,0.6,cos(angle)*radius),0.8)
+			_particles(root,Color("ffad53"))
+		elif element=="air":
+			for i in 3: _ribbon(root,radius*(0.45+i*0.15),2.5,1.4,color,i*TAU/3)
+		elif element=="earth":
+			_particles(root,Color("a69775"),true,true)
+		else:
+			for i in 3: _ribbon(root,radius*(0.5+i*0.2),0.5,0.85,color,i*TAU/3)
+	elif kind in ["hit","block","defeat"]:
+		_ring(root,0.35,mat,Vector3(0,1,0))
+		_particles(root,color,false,true)
 	elif kind=="cyclone" or element=="air":
-		for i in 5:
-			var ribbon:=_ring(root,0.3+i*0.18,mat,Vector3(0,i*0.35-0.6,0))
-			ribbon.rotation_degrees.z=12+i*8
+		for i in 3: _ribbon(root,0.9 if kind=="cyclone" else 0.45,2.6 if kind=="cyclone" else 0.45,1.8,color,i*TAU/3)
+	elif element=="fire":
+		_flame(root,Vector3.ZERO,0.8)
+		_particles(root,Color("ff9b39"))
+		if high_quality: _particles(root,Color("423e3b"),true)
 	else:
-		var sphere:=SphereMesh.new()
-		sphere.radius=0.32
-		sphere.height=0.64
-		_mesh(root,sphere,mat,Vector3.ZERO,Vector3(1,1.4,1))
+		for i in 2: _ribbon(root,0.65,0.35,0.9,color,i*PI)
 		_particles(root,color)
 	return root
 
 func update_state(state: Dictionary) -> void:
 	var keep: Dictionary={}
-	for category in ["projectiles","walls","zones","effects"]:
+	for category in ["walls","zones","effects","projectiles"]:
 		for data in state.get(category,[]):
 			var key: String=category+str(data.id)
 			keep[key]=true
@@ -114,11 +188,11 @@ func update_state(state: Dictionary) -> void:
 			if category=="walls": kind="wall"
 			if category=="zones": kind="zone"
 			if not objects.has(key):
+				if objects.size()>=max_objects: continue
 				objects[key]=_create(kind,data.get("element","earth"),data)
 			var root: Node3D=objects[key]
 			root.position=Vector3(data.x,data.get("y",0.0),data.z)
-			if category=="projectiles":
-				root.rotation.y=atan2(float(data.get("vx",0)),float(data.get("vz",1)))
+			if category=="projectiles": root.rotation.y=atan2(float(data.get("vx",0)),float(data.get("vz",1)))
 			elif category=="walls":
 				root.rotation.y=data.get("aim",0)
 				root.scale.y=clampf((float(data.get("maxLife",6))-float(data.life))*5,0.02,1)
@@ -131,9 +205,19 @@ func update_state(state: Dictionary) -> void:
 			objects.erase(key)
 
 func clear() -> void:
-	for key in objects:
-		objects[key].queue_free()
+	for key in objects: objects[key].queue_free()
 	objects.clear()
+
+func set_quality(high: bool) -> void:
+	high_quality=high
+	max_objects=96 if high else 64
+	while objects.size()>max_objects:
+		var key: String=objects.keys().back()
+		objects[key].queue_free()
+		objects.erase(key)
+	for root in objects.values():
+		for child in root.get_children():
+			if child is GPUParticles3D: child.amount=32 if high else 16
 
 func _process(delta: float) -> void:
 	elapsed+=delta
@@ -141,5 +225,4 @@ func _process(delta: float) -> void:
 		var root: Node3D=objects[key]
 		if str(key).begins_with("projectiles"):
 			for child in root.get_children():
-				if child is MeshInstance3D:
-					child.rotation.y+=delta*2.4
+				if child is MeshInstance3D: child.rotation.y+=delta*2.4

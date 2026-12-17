@@ -65,14 +65,14 @@ func _input(event: InputEvent) -> void:
 				look_finger=-1
 			var action: String=held_fingers.get(event.index,"")
 			held_fingers.erase(event.index)
-			if action=="primary": primary_changed.emit(false)
-			if action=="guard": guard_changed.emit(false)
+			if action=="primary": primary_changed.emit(held_fingers.values().has("primary"))
+			if action=="guard": guard_changed.emit(held_fingers.values().has("guard"))
 		queue_redraw()
 	if event is InputEventScreenDrag:
 		if event.index==stick_finger:
 			movement=((event.position-stick_center())/64).limit_length()
 			queue_redraw()
-		if event.index==look_finger:
+		if event.index==look_finger or held_fingers.get(event.index,"") in ["primary","guard"]:
 			look_dragged.emit(event.relative)
 
 func _draw() -> void:

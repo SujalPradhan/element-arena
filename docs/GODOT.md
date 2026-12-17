@@ -49,7 +49,7 @@ The Android APK is a test build, not a Play Store AAB. The Mac archive is unsign
 - Four actual Godot WebSocket clients connected to the public GCP endpoint: room join, host restriction/start, authoritative damage and same-identity reconnect. Forced reconnect can print an mbedTLS close warning; recovery and identity checks passed.
 - Actual Metal Mobile render on M4, one explorer, 240 measured frames after warm-up: approximately 16.7 ms median. A separate four-client live render also showed approximately 16.7 ms median at a 1280×720 logical viewport, 0.75 3D scale. The solo phone-layout check uses a 1600×720 logical viewport to match the Poco aspect ratio. This is capped frame pacing from short Mac runs, not a GPU capacity claim or a phone benchmark. See the raw JSON for p95 and draw calls.
 - Exported Mac app launched directly from the generated app bundle. Android APK signature verified. A deliberately modified copy was rejected by the same verifier. `aapt2` parsed the package, landscape orientation, internet permission and Mobile renderer metadata. Its template reports a dangling unused themed-icon resource warning; legacy `aapt` also rejects a feature attribute type while `aapt2` parses it. These do not substitute for installing the APK on a phone.
-- Existing Node suite: 14 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
+- Existing Node suite: 15 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
 
 Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidence/godot-render.json), [four-client rendered frame data](evidence/godot-multiplayer.json), [build hashes](evidence/godot-build.json), [APK verifier negative control](evidence/godot-apk-integrity.json), [public protocol](evidence/live-protocol.json), [hosted download hashes](evidence/godot-downloads-live.json).
 
@@ -59,4 +59,22 @@ Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidenc
 
 Install and launch the APK on the Poco X5 Pro. Exercise move/look/cast simultaneously, menu/background/resume, edge respawn, graphics changes and a full four-person match over separate internet connections. Compare enjoyment and camera comfort against the laptop build using the same map and abilities. Run a sustained 10–15 minute fight and record frame time, temperature, battery and device/OS version. Current automated touch checks cannot establish comfort or thermal stability.
 
-The port does not yet reproduce the browser's complete shader/post-processing art or audio, nor the original reel's unknown animation/combat tuning. Real cloth, ragdolls, finger articulation, persistent/scaled rooms and final high-fidelity art remain unfinished. Do not call this final parity or mobile performance validated.
+The port does not yet reproduce the browser's complete shader/post-processing art, nor the original reel's unknown animation/combat tuning. Real cloth, ragdolls, finger articulation, persistent/scaled rooms and final high-fidelity art remain unfinished. Do not call this final parity or mobile performance validated.
+
+
+## 0.3 visual and control update
+
+- Corrected material mapping: ceramic mask, metal armor, gold trim and leather retain distinct materials; element-coloured fabric uses a separate woven shader.
+- Added stone relief, wear/moss variation, reflective caustic water and a static cloud sky/radiance capture. The cloud cube is cached rather than recalculated each frame.
+- Authored `assets/sculta/boulder.sculta`; strict Sculta export/import and hashes pass. The Godot runtime uses the new fractured rock rather than a generic sphere.
+- Replaced generic spell balls/rings with wind ribbons, layered shader flames, ice, earth/dust, water trails and branching lightning. Lightning begins at hand height. Balanced is capped at 64 simultaneous visual objects, High at 96. Quality changes release excess visuals. These are rendering limits; combat timing/damage remains authoritative on the existing server.
+- Dragging CAST or GUARD aims while the button remains held. Independent finger ownership supports movement, aiming and casting with two thumbs, and releasing one of two held cast fingers preserves the remaining hold.
+- Added target/aim markers, hit confirmation, damage-edge feedback, hit/dodge/cast animation reactions and a guard cue. Repeated server events do not replay feedback.
+- Added original procedural mono effects audio, an eight-voice spatial pool and an in-game mute control. Rebuild with `python3 tools/build-sfx.py`. PCM checks reject silence and malformed WAV files; waveform checks are not a listening test or proof of good speaker balance. Render verification uses the Dummy audio driver to avoid playing sounds during automation.
+- Aligned local Explore water/ultimate visual forms with the authoritative snapshot renderer. Explore remains a visual preview and does not implement multiplayer damage rules.
+
+New source is scoped to native graphics, feedback, controls and their assets/tests. The server protocol and multiplayer damage/round simulation are unchanged. Node checks now include six original audio assets and negative controls. Native checks add two-thumb aiming, duplicate event rejection and effect/voice limits. Actual native frames are saved for every element and the corrected character materials. Physical Poco install, sustained performance, comfort and speaker/headphone checks remain open.
+
+![Before 0.3](evidence/godot-before-0.3.png)
+![Updated fire effects](evidence/godot-fire-0.3.png)
+![Corrected character materials](evidence/godot-character-0.3.png)

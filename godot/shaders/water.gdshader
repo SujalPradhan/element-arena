@@ -1,10 +1,18 @@
 shader_type spatial;
-render_mode blend_mix,depth_draw_opaque;
 varying vec3 world_pos;
-void vertex() { world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; VERTEX.y += sin(VERTEX.x*3.0+TIME)*0.018+cos(VERTEX.z*2.5-TIME*0.8)*0.014; }
+void vertex() {
+ world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+ VERTEX.y+=sin(VERTEX.x*2.5+TIME*0.8)*0.012+cos(VERTEX.z*3.1-TIME*0.7)*0.01;
+}
 void fragment() {
- float wave=sin(world_pos.x*3.0+TIME)+cos(world_pos.z*2.5-TIME*0.8);
- ALBEDO=mix(vec3(0.025,0.16,0.19),vec3(0.12,0.36,0.36),0.5+wave*0.15);
- METALLIC=0.45; ROUGHNESS=0.14;
- NORMAL_MAP=vec3(0.5+sin(world_pos.x*6.0+TIME)*0.12,0.5+cos(world_pos.z*5.0-TIME)*0.12,1.0);
+ vec2 p=world_pos.xz;
+ float wave=sin(p.x*4.0+p.y*2.4+TIME*0.8)*0.5+cos(p.y*5.2-p.x*1.2-TIME*0.7)*0.5;
+ float fine=sin(p.x*11.2-p.y*7.6+TIME*1.3);
+ float shore=smoothstep(3.25,3.67,length(p));
+ float caustic=pow(max(0.0,1.0-abs(wave+fine*0.12)),14.0);
+ ALBEDO=mix(vec3(0.008,0.055,0.062),vec3(0.055,0.13,0.12),shore);
+ ALBEDO+=vec3(0.035,0.07,0.058)*caustic;
+ EMISSION=vec3(0.02,0.04,0.03)*caustic;
+ METALLIC=0.58; ROUGHNESS=0.11; SPECULAR=0.8;
+ NORMAL_MAP=normalize(vec3(sin(p.x*4.0+p.y*2.4+TIME)*0.11,cos(p.y*5.2-p.x+TIME*0.8)*0.11,1.0))*0.5+0.5;
 }

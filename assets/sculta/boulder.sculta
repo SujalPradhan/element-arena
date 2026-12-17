@@ -1,0 +1,3 @@
+units("m")
+rock = icosphere(0.57,subdiv=2) | scale(1,0.84,1.08) | cut(box(1.4,0.035,1.3) | rot(18,0,32),at=(0.12,0,0.14)) | mat("earth",color=(0.29,0.27,0.2),roughness=0.96)
+chips = [icosphere(0.19,subdiv=1) | scale(1,0.65,1.3) | rot(i*21,0,i*36) | move(0.38*cos(i*2.1),0.33*sin(i*2.1),0.26) for i in range(3)] | mat("earth",color=(0.29,0.27,0.2),roughness=0.96)

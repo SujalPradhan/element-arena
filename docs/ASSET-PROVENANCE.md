@@ -18,3 +18,8 @@ Stone albedo/normal/roughness, woven cloth and embroidered flags are original pr
 Air, fire/smoke/embers and lightning use original shaders, ribbons and GPU point particles. Water uses Three.js Water with an original generated normal texture. Ice and earth effect meshes come from Sculta. Effekseer is not integrated in this preview.
 
 Third-party tools/libraries retain their own licenses. Original game source and authored project assets are MIT licensed as stated in LICENSE. The tool binaries and third-party engine sources are not vendored into this repository.
+
+
+## Native 0.3 additions
+
+`assets/sculta/boulder.sculta` is original project geometry authored with Sculta 0.4.7. It exports to `public/models/boulder.glb` and is hash-checked when copied to `godot/assets`. Native sky, stone, water, cloth, wind and flame shaders are original project source. Six short sound effects in `godot/assets/audio` are generated reproducibly by `tools/build-sfx.py` using seeded noise/synthesis, not external recordings. These additions use the project MIT license.

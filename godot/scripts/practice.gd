@@ -52,16 +52,14 @@ func action(value: String) -> bool:
 		if element=="earth":
 			walls.append({"id":_id(),"element":"earth","x":player.x+dir.x*3,"z":player.z+dir.y*3,"aim":player.aim,"life":6.0,"maxLife":6.0})
 		elif element=="water":
-			for i in range(-3,4): _projectile("ice",dir.rotated(i*0.18))
+			for i in range(-2,3): _projectile("wave",dir.rotated(i*0.2))
 		elif element=="air":
 			vertical_velocity=10
 			_effect("nova",{"radius":5,"life":0.9,"maxLife":0.9})
 		else:
-			_effect("flame",{"radius":4,"life":2.5,"maxLife":2.5})
+			zones.append({"id":_id(),"kind":"flame","element":"fire","x":player.x,"z":player.z,"radius":4,"life":4.0})
 	else:
-		_effect("ultimate",{"radius":8,"life":2.0,"maxLife":2.0})
-		for i in 12:
-			_projectile("rock" if element=="earth" else "primary",Vector2(sin(i*TAU/12),cos(i*TAU/12)))
+		_effect("nova",{"radius":10,"life":1.4,"maxLife":1.4})
 	return true
 
 func _id() -> int:
