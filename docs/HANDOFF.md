@@ -23,7 +23,7 @@ The latest global user instructions say not to post, push or comment on GitHub/S
 
 ## Verified
 
-Native Godot import/start, eight clips/attachments, solo/multitouch/menu checks and four native WSS clients passed. Public damage/reconnect and a rendered four-player Mac viewport were exercised. Android APK exported and signatures verified against a deliberately corrupted negative control. Mac archive exported and its generated app launched. Node suite and web production build passed. Raw checks, screenshots and build hashes are in `docs/evidence`.
+Native Godot import/start, nine clips/attachments, solo/multitouch/menu checks and four native WSS clients passed. Public damage/reconnect and a rendered four-player Mac viewport were exercised. Android APK exported and signatures verified against a deliberately corrupted negative control. Mac archive exported and its generated app launched. Node suite and web production build passed. Raw checks, screenshots and build hashes are in `docs/evidence`.
 
 ## Not verified or finished
 
@@ -40,7 +40,7 @@ Give the user the Android download page. Install on the Poco and verify real con
 
 Version 0.3 adds corrected character materials, richer stone/water/clouds, a Sculta fractured boulder, distinct spell trails/flames/lightning, drag-to-aim CAST/GUARD, hit/guard feedback, animation reactions and original spatial audio with mute. Read GODOT.md for evidence and remaining physical-device checks. `tools/build-sfx.py` regenerates audio. Native tests cover duplicate event/finger release boundaries and bounded visual/audio pools. Multiplayer protocol/server rules are unchanged.
 
-0.3 is deployed on `element-arena-00003-z9m` at the same download URL. Source is `dd6da3b362bdc01b49ec25762b9cd5bfc0767c13`; hosted hashes and post-deployment protocol/native-client checks passed. See RELEASE.md. Source/ticket drafts remain local, not pushed.
+Previous 0.3 checkpoint: `element-arena-00003-z9m`, source `dd6da3b362bdc01b49ec25762b9cd5bfc0767c13`.
 
 
 ## 0.4 handoff
@@ -48,3 +48,5 @@ Version 0.3 adds corrected character materials, richer stone/water/clouds, a Scu
 The latest local work replaces the native masked figure with a Sculta human face/hands and shaped clothing. Custom hand trajectories/two-bone arm and leg solves bake idle/cast/guard motion into a separate native GLB. Build with `BONEDRY_BIN=... npm run character:native`; sync Sculta assets and run Godot import before render/export. Do not rely on strict export success to prove animation: the rejected IK probe had frozen forearms. Both JS and Godot now sample actual motion.
 
 `combat_camera.gd` checks the complete camera segment against pillars/walls. `render_budget.gd` caps physical pixels and adapts only on mobile with slow recovery; 30/60 FPS and diagnostics are in the scrollable menu. Camera follows the rendered actor; local online action anticipation only affects animation, never damage or spell simulation. The MP4 is scripted solo footage. The source browser body remains unchanged. Read RELEASE.md for built/deployed state and GITHUB-DRAFTS.md for the unpublished ticket update.
+
+0.4 is deployed on `element-arena-00004-kkw`, source `bbcffb794fc8497015d0d758555a17f4724ca57f`. Hosted APK/Mac/MP4 hashes, 68 post-deployment native checks and the full public match protocol passed. Source and ticket drafts remain local, not pushed or posted. The evidence-only commit after deployment does not change the runtime.

@@ -1,6 +1,13 @@
 # Godot native preview 0.4
 
-18 December 2026. Built locally; deployment pending verification.
+Deployed and verified 18 December 2026.
+
+- Download page: https://element-arena-1028298736805.us-central1.run.app/native.html
+- Motion preview: https://element-arena-1028298736805.us-central1.run.app/downloads/godot-motion-0.4.mp4
+- Cloud Run revision: `element-arena-00004-kkw`, us-central1, 100% traffic.
+- Deployed source: `bbcffb794fc8497015d0d758555a17f4724ca57f`, confirmed by public health/protocol responses.
+- APK, Mac archive and MP4 byte counts/SHA-256 match the verified local files; HTTP MIME types and missing-APK 404 pass. See [hosted hashes](evidence/godot-downloads-live.json).
+- Post-deployment 68 Godot checks pass, including four actual Godot WSS clients, damage, same-identity reconnect and real RTT. Separate public protocol clients completed three rounds, shared champion, host migration, lobby and rematch. See [native checks](evidence/godot-checks.json) and [public match](evidence/live-protocol.json). These are automated clients, not four physical devices.
 
 Native 0.4 adds an original human face/hands, shaped clothing and custom idle/cast/guard motion with planted feet. Added interpolated-actor shoulder camera, pillar/wall avoidance, local cast anticipation, overhead name/health, physical-pixel limits, adaptive mobile resolution, 30/60 FPS and diagnostics. Server combat rules/protocol remain unchanged. A 15-second actual scripted Godot MP4 is included on the download page.
 

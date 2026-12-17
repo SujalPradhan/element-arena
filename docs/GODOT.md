@@ -45,12 +45,12 @@ The Android APK is a test build, not a Play Store AAB. The Mac archive is unsign
 
 ## Checks performed
 
-- Godot asset import and runtime start; all eight character clips and costume attachments imported. The body has no UVs, so tangent generation is disabled for that GLB; no tangent-dependent body material is used.
+- Godot asset import and runtime start; all nine native character clips and costume attachments imported. The body has no UVs, so tangent generation is disabled for that GLB; no tangent-dependent body material is used.
 - Headless native tests: invalid actions/elements, movement, all element skills/heavies, respawn, home/explore/exit, real skin/clips, material merging, simulated two-finger movement/cast, independent release, menu input reset, element changes.
 - Four actual Godot WebSocket clients connected to the public GCP endpoint: room join, host restriction/start, authoritative damage and same-identity reconnect. Forced reconnect can print an mbedTLS close warning; recovery and identity checks passed.
 - Actual Metal Mobile render on M4, one explorer, 240 measured frames after warm-up: approximately 16.7 ms median. A separate four-client live render also showed approximately 16.7 ms median at a 1280×720 logical viewport, 0.75 3D scale. The solo phone-layout check uses a 1600×720 logical viewport to match the Poco aspect ratio. This is capped frame pacing from short Mac runs, not a GPU capacity claim or a phone benchmark. See the raw JSON for p95 and draw calls.
 - Exported Mac app launched directly from the generated app bundle. Android APK signature verified. A deliberately modified copy was rejected by the same verifier. `aapt2` parsed the package, landscape orientation, internet permission and Mobile renderer metadata. Its template reports a dangling unused themed-icon resource warning; legacy `aapt` also rejects a feature attribute type while `aapt2` parses it. These do not substitute for installing the APK on a phone.
-- Existing Node suite: 15 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
+- Existing Node suite: 17 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
 
 Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidence/godot-render.json), [four-client rendered frame data](evidence/godot-multiplayer.json), [build hashes](evidence/godot-build.json), [APK verifier negative control](evidence/godot-apk-integrity.json), [public protocol](evidence/live-protocol.json), [hosted download hashes](evidence/godot-downloads-live.json).
 

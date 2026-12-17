@@ -1,19 +1,24 @@
 {
-  "checkedAt": "2026-12-17T17:39:07.342Z",
+  "checkedAt": "2026-12-17T18:36:09.804Z",
   "kind": "Public HTTP download and SHA-256 checks against the locally verified native packages. Not Android installation or browser UI testing.",
   "origin": "https://element-arena-1028298736805.us-central1.run.app",
-  "revision": "dd6da3b362bdc01b49ec25762b9cd5bfc0767c13",
+  "revision": "bbcffb794fc8497015d0d758555a17f4724ca57f",
   "missingApkRejected": true,
   "artifacts": {
     "element-arena-android.apk": {
-      "bytes": 28411325,
-      "sha256": "00e2e40ab468668f4a77e3733a960bed528f1605e77101b3b7610d72a7b385f2",
+      "bytes": 28944541,
+      "sha256": "6054a5edf6bc11c72988a83c38456f3ed034a795052b06865f8c0cbda6b26415",
       "contentType": "application/vnd.android.package-archive"
     },
     "element-arena-macos.zip": {
-      "bytes": 29910584,
-      "sha256": "896650f441de77cf47b3bc80306699ef37a8c3a9cfcfd3d7c898ffe9454d9ace",
+      "bytes": 30439368,
+      "sha256": "10f30e0edbd21208c65ae38230269272e0a77790b57b347af851fe00783c2f30",
       "contentType": "application/zip"
+    },
+    "godot-motion-0.4.mp4": {
+      "bytes": 6069438,
+      "sha256": "7b992e3c7163f2e92821db00c5158cc3bc3f0361e4d8dae4e24aba2ad37863c3",
+      "contentType": "video/mp4"
     }
   },
   "result": "passed"

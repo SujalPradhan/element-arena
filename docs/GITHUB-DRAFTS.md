@@ -37,3 +37,5 @@ Implemented locally: original Sculta human face/hands/tapered tunic, nine skinne
 Evidence: `docs/evidence/godot-motion-0.4.mp4`, per-element/character PNGs, Node motion tests and Godot report. Strict BoneDry IK export was initially motionless and rejected, rather than accepted as successful animation. Mobile scale adaptation has synthetic timing tests; real Poco performance/heat/comfort is still pending. Art is procedural/stylized, not photoreal; face/fingers/cloth lack dedicated simulation. Original reel cannot currently be reopened, so exact choreography/timing parity is unverified.
 
 Release stage and live hashes are in RELEASE.md. Keep this as a draft until the user publishes it. Next: install version 0.4 on the Poco, enable Performance in the menu, run a 10–15 minute four-person fight and compare camera/controls to the Mac build. Record sustained frame time, heat and touch comfort before increasing graphics budgets.
+
+0.4 deployment verified: `element-arena-00004-kkw`, source `bbcffb794fc8497015d0d758555a17f4724ca57f`. Public package/video hashes and post-deployment native/full-match protocol checks pass. This update remains an unpublished draft.
