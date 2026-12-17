@@ -1,5 +1,7 @@
 # Godot native preview
 
+Public downloads: https://element-arena-1028298736805.us-central1.run.app/native.html
+
 Updated 17 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
 
 ## Decision
@@ -33,6 +35,7 @@ node tools/sync-godot-assets.mjs
 "$GODOT_BIN" --path godot --rendering-method mobile --rendering-driver metal --script res://tests/render_multiplayer.gd
 "$GODOT_BIN" --headless --path godot --export-debug Android builds/element-arena-android.apk
 "$GODOT_BIN" --headless --path godot --export-debug macOS builds/element-arena-macos.zip
+node tools/stage-native.mjs
 ```
 
 Set `GODOT_BIN` to the editor executable before using these commands. Android export requires matching Godot templates, Java 17, Android platform 36, build tools 36.1.0 and command-line tools. Existing Java/Android SDK installations were reused; missing official SDK packages were checksum verified and installed. Godot's Android SDK/Java settings point to those local installations. No Play Store release key or Apple credentials were created. Build archives, caches and export credentials are Git-ignored. The downloadable artifacts are copied to `public/downloads` for the authorized GCP preview deployment, not committed as large Git binaries.
@@ -48,7 +51,7 @@ The Android APK is a test build, not a Play Store AAB. The Mac archive is unsign
 - Exported Mac app launched directly from the generated app bundle. Android APK signature verified. A deliberately modified copy was rejected by the same verifier. `aapt2` parsed the package, landscape orientation, internet permission and Mobile renderer metadata. Its template reports a dangling unused themed-icon resource warning; legacy `aapt` also rejects a feature attribute type while `aapt2` parses it. These do not substitute for installing the APK on a phone.
 - Existing Node suite: 14 tests pass, production web build passes. Separate public protocol check completed a three-round match, shared champion, host migration, lobby and rematch.
 
-Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidence/godot-render.json), [four-client rendered frame data](evidence/godot-multiplayer.json), [build hashes](evidence/godot-build.json), [APK verifier negative control](evidence/godot-apk-integrity.json), [public protocol](evidence/live-protocol.json).
+Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidence/godot-render.json), [four-client rendered frame data](evidence/godot-multiplayer.json), [build hashes](evidence/godot-build.json), [APK verifier negative control](evidence/godot-apk-integrity.json), [public protocol](evidence/live-protocol.json), [hosted download hashes](evidence/godot-downloads-live.json).
 
 ![Native Godot exploration](evidence/godot-explore.png)
 

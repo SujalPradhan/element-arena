@@ -4,6 +4,8 @@ The preview uses a separate Cloud Run service named `element-arena`. The browser
 
 ## Deployment command
 
+For the native preview, first export both Godot archives and run `node tools/stage-native.mjs`. Native archives are Git-ignored and must be staged before a source deployment. The live release/download verification record is in RELEASE.md.
+
 Run from this repository after tests, asset validation and a production build pass:
 
 ```sh
