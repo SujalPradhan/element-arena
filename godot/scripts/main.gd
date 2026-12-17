@@ -1,0 +1,547 @@
+extends Node3D
+
+const Arena = preload("res://scripts/arena.gd")
+const Bender = preload("res://scripts/bender.gd")
+const Effects = preload("res://scripts/effects.gd")
+const Connection = preload("res://scripts/connection.gd")
+const Practice = preload("res://scripts/practice.gd")
+const TouchControls = preload("res://scripts/touch_controls.gd")
+const ELEMENTS := ["air","water","earth","fire"]
+var arena: Node3D
+var camera: Camera3D
+var effects: Node3D
+var connection: Node
+var practice: RefCounted
+var actors: Dictionary={}
+var snapshot: Dictionary={}
+var my_id: String=""
+var selected: String="air"
+var yaw: float=PI
+var pitch: float=0.38
+var primary: bool=false
+var guard: bool=false
+var mouse_look: bool=false
+var locked: bool=true
+var target_id: String=""
+var input_time: float=0
+var home_time: float=0
+var clock_offset: float=0
+var quality_high: bool=false
+var touch: Control
+var ui: Control
+var home: PanelContainer
+var home_box: VBoxContainer
+var hud: Control
+var lobby: PanelContainer
+var lobby_box: VBoxContainer
+var menu: PanelContainer
+var menu_box: VBoxContainer
+var message: Label
+var roster: Label
+var round_label: Label
+var vitality: Label
+var announcement: Label
+var name_input: LineEdit
+var room_input: LineEdit
+var element_choice: OptionButton
+var lobby_roster: Label
+var start_button: Button
+var lobby_title: Label
+var status_label: Label
+var ability_hint: Label
+var element_switch: Button
+var lobby_return: Button
+var lobby_signature: String=""
+
+func _ready() -> void:
+	Engine.max_fps=60
+	arena=Arena.new()
+	add_child(arena)
+	arena.set_quality(false)
+	effects=Effects.new()
+	effects.arena=arena
+	add_child(effects)
+	connection=Connection.new()
+	add_child(connection)
+	connection.joined.connect(func(identity: Dictionary): my_id=identity.id)
+	connection.snapshot_received.connect(_received)
+	connection.status_changed.connect(_status)
+	connection.rejected.connect(_rejected)
+	camera=Camera3D.new()
+	camera.fov=62
+	camera.far=250
+	add_child(camera)
+	camera.current=true
+	_build_ui()
+	_show_home()
+	for arg in OS.get_cmdline_user_args():
+		if arg=="--explore": start_explore()
+		if arg=="--touch": touch.set_meta("force",true)
+
+func _theme() -> Theme:
+	var theme:=Theme.new()
+	theme.default_font_size=20
+	theme.set_color("font_color","Label",Color("e3e9da"))
+	theme.set_color("font_shadow_color","Label",Color(0.01,0.03,0.04,0.8))
+	theme.set_constant("shadow_offset_y","Label",1)
+	var normal:=StyleBoxFlat.new()
+	normal.bg_color=Color("20444a")
+	normal.border_color=Color("a7b98b")
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(12)
+	normal.content_margin_left=20
+	normal.content_margin_right=20
+	normal.content_margin_top=13
+	normal.content_margin_bottom=13
+	var hover:=normal.duplicate() as StyleBoxFlat
+	hover.bg_color=Color("386569")
+	theme.set_stylebox("normal","Button",normal)
+	theme.set_stylebox("hover","Button",hover)
+	theme.set_stylebox("pressed","Button",hover)
+	theme.set_stylebox("normal","OptionButton",normal)
+	theme.set_stylebox("normal","LineEdit",normal)
+	theme.set_color("font_color","LineEdit",Color("eef0de"))
+	var panel:=StyleBoxFlat.new()
+	panel.bg_color=Color(0.025,0.075,0.09,0.94)
+	panel.set_corner_radius_all(18)
+	panel.content_margin_left=26
+	panel.content_margin_right=26
+	panel.content_margin_top=22
+	panel.content_margin_bottom=22
+	theme.set_stylebox("panel","PanelContainer",panel)
+	return theme
+
+func _label(text: String, size_value: int=20) -> Label:
+	var label:=Label.new()
+	label.text=text
+	label.add_theme_font_size_override("font_size",size_value)
+	return label
+
+func _button(text: String, callback: Callable) -> Button:
+	var button:=Button.new()
+	button.text=text
+	button.custom_minimum_size.y=48
+	button.pressed.connect(callback)
+	return button
+
+func _panel(at: Vector2, dimensions: Vector2) -> PanelContainer:
+	var panel:=PanelContainer.new()
+	panel.position=at
+	panel.custom_minimum_size=dimensions
+	ui.add_child(panel)
+	return panel
+
+func _build_ui() -> void:
+	var canvas:=CanvasLayer.new()
+	add_child(canvas)
+	ui=Control.new()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ui.theme=_theme()
+	canvas.add_child(ui)
+	home=_panel(Vector2(30,24),Vector2(430,0))
+	home_box=VBoxContainer.new()
+	home_box.add_theme_constant_override("separation",10)
+	home.add_child(home_box)
+	home_box.add_child(_label("ELEMENT ARENA  /  GODOT",15))
+	home_box.add_child(_label("Four elements.\nOne arena.",40))
+	home_box.add_child(_label("THE SKY TEMPLE",16))
+	element_choice=OptionButton.new()
+	for element in ELEMENTS: element_choice.add_item(element.capitalize())
+	element_choice.item_selected.connect(_select_element)
+	home_box.add_child(element_choice)
+	home_box.add_child(_button("Explore the temple",start_explore))
+	name_input=LineEdit.new()
+	name_input.placeholder_text="Your name"
+	name_input.max_length=18
+	name_input.text="Bender"
+	home_box.add_child(name_input)
+	home_box.add_child(_button("Create a four-player room",_create_room))
+	var join_row:=HBoxContainer.new()
+	room_input=LineEdit.new()
+	room_input.placeholder_text="Room code"
+	room_input.max_length=6
+	room_input.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	join_row.add_child(room_input)
+	join_row.add_child(_button("Join",_join_room))
+	home_box.add_child(join_row)
+	status_label=_label("Explore solo or invite up to three friends.",15)
+	status_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	home_box.add_child(status_label)
+	home_box.add_child(_button("Graphics and controls",_show_menu))
+	lobby=_panel(Vector2(30,50),Vector2(430,0))
+	lobby_box=VBoxContainer.new()
+	lobby_box.add_theme_constant_override("separation",16)
+	lobby.add_child(lobby_box)
+	lobby_title=_label("THE TEMPLE",28)
+	lobby_box.add_child(lobby_title)
+	lobby_roster=_label("",23)
+	lobby_box.add_child(lobby_roster)
+	lobby_box.add_child(_button("Copy invite",_copy_invite))
+	var choice:=OptionButton.new()
+	for element in ELEMENTS: choice.add_item(element.capitalize())
+	choice.item_selected.connect(_select_element)
+	lobby_box.add_child(choice)
+	start_button=_button("Start match",func(): connection.send({"type":"start"}))
+	lobby_box.add_child(start_button)
+	lobby_box.add_child(_button("Leave room",_show_home))
+	hud=Control.new()
+	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(hud)
+	roster=_label("",17)
+	roster.position=Vector2(28,20)
+	hud.add_child(roster)
+	element_switch=_button("Next element ⇄",func(): _select_element((ELEMENTS.find(selected)+1)%4))
+	element_switch.position=Vector2(28,110)
+	hud.add_child(element_switch)
+	round_label=_label("THE SKY TEMPLE",18)
+	round_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	round_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	round_label.offset_top=22
+	hud.add_child(round_label)
+	var pause_button:=_button("Ⅱ",_show_menu)
+	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	pause_button.position=Vector2(-82,20)
+	pause_button.custom_minimum_size=Vector2(54,48)
+	hud.add_child(pause_button)
+	var lock_button:=_button("Target lock",_cycle_target)
+	lock_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	lock_button.position=Vector2(-232,20)
+	hud.add_child(lock_button)
+	vitality=_label("",20)
+	vitality.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	vitality.position=Vector2(28,-45)
+	hud.add_child(vitality)
+	announcement=_label("",32)
+	announcement.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	announcement.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	announcement.position=Vector2(-300,-80)
+	announcement.custom_minimum_size=Vector2(600,70)
+	hud.add_child(announcement)
+	ability_hint=_label("WASD move   Drag look   LMB cast   Q heavy   E skill   R ultimate   Space jump   Shift dodge   Tab target",14)
+	ability_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	ability_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	ability_hint.offset_top=-25
+	hud.add_child(ability_hint)
+	touch=TouchControls.new()
+	ui.add_child(touch)
+	touch.ability.connect(_action)
+	touch.look_dragged.connect(_look)
+	touch.primary_changed.connect(func(held: bool): primary=held)
+	touch.guard_changed.connect(func(held: bool): guard=held)
+	menu=_panel(Vector2.ZERO,Vector2(460,0))
+	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	menu.position=Vector2(-230,-250)
+	menu_box=VBoxContainer.new()
+	menu_box.add_theme_constant_override("separation",12)
+	menu.add_child(menu_box)
+	menu_box.add_child(_label("Take a breath.",34))
+	menu_box.add_child(_label("Graphics",18))
+	var quality:=OptionButton.new()
+	quality.add_item("Balanced · phone default")
+	quality.add_item("High · sharper shadows and glow")
+	quality.item_selected.connect(func(index: int): quality_high=index==1; arena.set_quality(quality_high))
+	menu_box.add_child(quality)
+	var help:=_label("Touch: left stick to move. Drag the right side to aim.\nHold CAST or GUARD while moving. Tap Target lock\nto follow an opponent. 1–4 switch elements in Explore.\n\nDesktop: WASD, drag camera, LMB cast, Q/E/R abilities,\nSpace jump, Shift dodge, Tab target. Esc opens this menu.",16)
+	menu_box.add_child(help)
+	menu_box.add_child(_button("Return to the temple",_close_menu))
+	lobby_return=_button("Bring room back to lobby",func(): connection.send({"type":"lobby"}); _close_menu())
+	menu_box.add_child(lobby_return)
+	menu_box.add_child(_button("Exit to home",_show_home))
+	menu_box.add_child(_button("Credits and licenses",_show_licenses))
+	message=_label("",17)
+	message.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	message.offset_top=76
+	ui.add_child(message)
+	menu.hide()
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+func _layout() -> void:
+	var dimensions:=get_viewport().get_visible_rect().size
+	home.position=Vector2(24,18)
+	home.custom_minimum_size.x=minf(430,dimensions.x-48)
+	menu.position=dimensions/2-Vector2(230,menu.get_combined_minimum_size().y/2)
+	var safe:=DisplayServer.get_display_safe_area()
+	if OS.has_feature("mobile") and safe.size.x>0:
+		var screen:=DisplayServer.screen_get_size()
+		var inset: float=float(safe.position.x)/maxf(1,screen.x)*dimensions.x
+		home.position.x=maxf(24,inset+16)
+		roster.position.x=home.position.x
+
+func _show_licenses() -> void:
+	var dialog:=AcceptDialog.new()
+	dialog.title="Element Arena · licenses"
+	var text:=RichTextLabel.new()
+	text.custom_minimum_size=Vector2(580,330)
+	text.text="Element Arena\nCopyright (c) 2026 Sujal Raj Pradhan\nSculta geometry and BoneDry character authored for this project.\n\n"+Engine.get_license_text()+"\n\nThird-party engine components:\n"+JSON.stringify(Engine.get_license_info(),"  ")
+	dialog.add_child(text)
+	ui.add_child(dialog)
+	dialog.popup_centered(Vector2i(620,410))
+	dialog.confirmed.connect(dialog.queue_free)
+
+func _select_element(index: int) -> void:
+	selected=ELEMENTS[index]
+	if practice:
+		practice.select(selected)
+	elif not snapshot.is_empty() and snapshot.get("phase")=="lobby":
+		connection.send({"type":"select","element":selected})
+
+func _status(value: String) -> void:
+	message.text=value
+	status_label.text=value
+
+func _rejected(error: Dictionary) -> void:
+	if error.get("code") in ["not_found","token"] or (error.get("code") in ["full","started"] and not connection.identity.is_empty()):
+		var detail: String=error.get("message","Room expired")
+		_show_home()
+		_status(detail)
+
+func _show_home() -> void:
+	connection.leave()
+	practice=null
+	snapshot={}
+	my_id=""
+	_reset_input()
+	home.show()
+	lobby.hide()
+	hud.hide()
+	menu.hide()
+	touch.active=false
+	touch.queue_redraw()
+	message.text=""
+	effects.clear()
+	for actor in actors.values(): actor.queue_free()
+	actors.clear()
+	lobby_signature=""
+
+func start_explore() -> void:
+	_show_home()
+	practice=Practice.new()
+	practice.select(selected)
+	my_id="explorer"
+	yaw=PI
+	pitch=0.38
+	locked=false
+	home.hide()
+	hud.show()
+	_received(practice.snapshot())
+
+func _create_room() -> void:
+	connection.open({"type":"create","name":name_input.text.strip_edges(),"element":selected})
+
+func _join_room() -> void:
+	var code:=room_input.text.strip_edges().to_upper()
+	if code.length()!=6 or not code.is_valid_hex_number(false):
+		_status("Enter the six-character room code from your friend.")
+		return
+	connection.open({"type":"join","code":code,"name":name_input.text.strip_edges(),"element":selected})
+
+func _copy_invite() -> void:
+	var code: String=snapshot.get("code","")
+	var invite: String="Element Arena room: "+code+"\nGodot app: https://element-arena-1028298736805.us-central1.run.app/native.html\nBrowser: https://element-arena-1028298736805.us-central1.run.app/?room="+code
+	DisplayServer.clipboard_set(invite)
+	_status("Invite copied. Friends with the app can enter room "+code+".")
+
+func _received(value: Dictionary) -> void:
+	var previous: String=snapshot.get("phase","")
+	snapshot=value
+	if not practice:
+		clock_offset=float(value.now)-Time.get_unix_time_from_system()*1000
+	var phase: String=snapshot.phase
+	home.hide()
+	lobby.visible=phase=="lobby"
+	hud.visible=phase!="lobby"
+	if phase=="lobby":
+		var signature: String=JSON.stringify([snapshot.players,snapshot.host])
+		if signature!=lobby_signature:
+			lobby_signature=signature
+			lobby_title.text="ROOM "+str(snapshot.code)
+			var names: PackedStringArray=[]
+			for player in snapshot.players:
+				names.append("%s  ·  %s%s"%[player.name,str(player.element).to_upper(),"  YOU" if player.id==my_id else ""])
+			lobby_roster.text="\n\n".join(names)
+			start_button.disabled=snapshot.host!=my_id or snapshot.players.size()<2
+			start_button.text="Start match" if snapshot.host==my_id else "Waiting for host"
+		message.text="Share the room code with up to three friends."
+	else:
+		message.text=""
+		_update_actors()
+		effects.update_state(snapshot)
+		if previous in ["","lobby"]:
+			var me:=_me()
+			if not me.is_empty(): yaw=float(me.aim)
+			_reset_input()
+	_update_hud()
+
+func _me() -> Dictionary:
+	for player in snapshot.get("players",[]):
+		if player.id==my_id: return player
+	return {}
+
+func _update_actors() -> void:
+	var keep: Dictionary={}
+	for player in snapshot.get("players",[]):
+		keep[player.id]=true
+		if actors.has(player.id) and actors[player.id].element!=player.element:
+			actors[player.id].queue_free()
+			actors.erase(player.id)
+		if not actors.has(player.id):
+			var actor:=Bender.new()
+			actor.element=player.element
+			add_child(actor)
+			actors[player.id]=actor
+		actors[player.id].update_player(player)
+	for id in actors.keys():
+		if not keep.has(id):
+			actors[id].queue_free()
+			actors.erase(id)
+
+func _update_hud() -> void:
+	var me:=_me()
+	if me.is_empty(): return
+	var rows: PackedStringArray=[]
+	for player in snapshot.players:
+		rows.append("%s  %d HP  ·  %d wins%s"%[player.name,player.health,player.wins,"  YOU" if player.id==my_id else ""])
+	roster.text="\n".join(rows)
+	vitality.text="%s  ·  %d HP  /  %d CHI"%[str(me.element).to_upper(),me.health,me.energy]
+	var phase: String=snapshot.phase
+	var remaining: float=maxf(0,(float(snapshot.get("deadline",0))-Time.get_unix_time_from_system()*1000-clock_offset)/1000)
+	if practice:
+		round_label.text="EXPLORE  ·  1 AIR  /  2 WATER  /  3 EARTH  /  4 FIRE"
+		announcement.text=""
+	else:
+		round_label.text="ROUND %d  ·  %d:%02d  ·  ROOM %s"%[snapshot.round,int(remaining)/60,int(remaining)%60,snapshot.code]
+		if phase=="countdown": announcement.text=str(ceili(remaining))
+		elif phase=="roundEnd": announcement.text=_player_name(snapshot.get("winner",""))+" wins the round"
+		elif phase=="finished": announcement.text=_player_name(snapshot.get("champion",""))+" wins!\nOpen Ⅱ to return to the lobby."
+		elif not me.alive: announcement.text="You fell. Watching the remaining benders."
+		else: announcement.text=""
+	element_switch.visible=practice!=null
+	element_switch.text=str(me.element).capitalize()+" ⇄"
+	var show_touch: bool=OS.has_feature("mobile") or touch.get_meta("force",false)
+	touch.active=show_touch and phase=="playing" and menu.visible==false and me.alive
+	touch.visible=show_touch
+	ability_hint.visible=not show_touch
+	touch.element=me.element
+	touch.color=Bender.COLORS.get(me.element,Color.WHITE)
+	touch.cooldowns=me.cooldowns
+	touch.charge=me.charge
+	touch.queue_redraw()
+
+func _player_name(id: Variant) -> String:
+	for player in snapshot.get("players",[]):
+		if player.id==id: return player.name
+	return "Nobody"
+
+func _show_menu() -> void:
+	_reset_input()
+	lobby_return.visible=not snapshot.is_empty() and not practice and snapshot.get("host","")==my_id
+	menu.show()
+	_layout()
+	touch.active=false
+	touch.queue_redraw()
+
+func _close_menu() -> void:
+	menu.hide()
+	_reset_input()
+	if not snapshot.is_empty(): _update_hud()
+
+func _reset_input() -> void:
+	primary=false
+	guard=false
+	mouse_look=false
+	if touch: touch.reset()
+	if connection: connection.send({"type":"input","x":0,"z":0,"aim":yaw,"primary":false,"block":false})
+
+func _action(action: String) -> void:
+	if menu.visible or snapshot.get("phase","")!="playing" or not _me().get("alive",false): return
+	if practice:
+		practice.player.aim=yaw
+		practice.action(action)
+	else:
+		connection.send({"type":"action","action":action,"aim":yaw})
+
+func _cycle_target() -> void:
+	var candidates: Array=[]
+	for player in snapshot.get("players",[]):
+		if player.id!=my_id and player.alive and player.connected: candidates.append(player.id)
+	if candidates.is_empty():
+		locked=false
+		return
+	var index: int=candidates.find(target_id)
+	target_id=candidates[(index+1)%candidates.size()]
+	locked=true
+
+func _look(relative: Vector2) -> void:
+	locked=false
+	yaw-=relative.x*0.005
+	pitch=clampf(pitch+relative.y*0.003,0.15,0.85)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouse and event.device==InputEvent.DEVICE_ID_EMULATION: return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode==KEY_ESCAPE:
+			if menu.visible: _close_menu()
+			else: _show_menu()
+			return
+		if menu.visible: return
+		if practice and event.physical_keycode>=KEY_1 and event.physical_keycode<=KEY_4:
+			_select_element(event.physical_keycode-KEY_1)
+		var actions: Dictionary={KEY_Q:"heavy",KEY_E:"skill",KEY_R:"ultimate",KEY_SPACE:"jump",KEY_SHIFT:"dash"}
+		if actions.has(event.physical_keycode): _action(actions[event.physical_keycode])
+		if event.physical_keycode==KEY_TAB: _cycle_target()
+	if snapshot.is_empty() or snapshot.get("phase")=="lobby" or menu.visible: return
+	if event is InputEventMouseButton:
+		if event.button_index==MOUSE_BUTTON_LEFT: primary=event.pressed
+		if event.button_index==MOUSE_BUTTON_RIGHT: guard=event.pressed
+		mouse_look=primary or guard
+	if event is InputEventMouseMotion and mouse_look:
+		_look(event.relative)
+
+func _movement() -> Vector2:
+	if menu.visible or not _me().get("alive",false): return Vector2.ZERO
+	var x: float=float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))+touch.movement.x
+	var forward: float=float(Input.is_physical_key_pressed(KEY_W))-float(Input.is_physical_key_pressed(KEY_S))-touch.movement.y
+	return Vector2(sin(yaw)*forward+cos(yaw)*x,cos(yaw)*forward-sin(yaw)*x).limit_length()
+
+func _process(delta: float) -> void:
+	home_time+=delta
+	if snapshot.is_empty() or snapshot.get("phase")=="lobby":
+		camera.position=Vector3(sin(home_time*0.04)*28,17,cos(home_time*0.04)*28)
+		camera.look_at(Vector3(0,1,0))
+		return
+	var me:=_me()
+	if me.is_empty(): return
+	if locked:
+		var target: Dictionary={}
+		for player in snapshot.players:
+			if player.id==target_id and player.alive and player.connected: target=player
+		if target.is_empty(): _cycle_target()
+		else: yaw=lerp_angle(yaw,atan2(target.x-me.x,target.z-me.z),1-exp(-delta*7))
+	var movement:=_movement()
+	if practice:
+		practice.step(delta,movement,yaw,primary and not menu.visible,guard and not menu.visible)
+		snapshot=practice.snapshot()
+		_update_actors()
+		effects.update_state(snapshot)
+	input_time+=delta
+	if input_time>=1.0/30:
+		input_time=0
+		if not practice: connection.send({"type":"input","x":movement.x,"z":movement.y,"aim":yaw,"primary":primary and not menu.visible,"block":guard and not menu.visible})
+		_update_hud()
+	var at:=Vector3(me.x,me.get("y",0),me.z)
+	var distance: float=7
+	var desired:=at-Vector3(sin(yaw),0,cos(yaw))*distance+Vector3(0,3.0+pitch*3,0)
+	for i in 8:
+		var pillar:=Vector3(sin(i*TAU/8)*14.5,desired.y,cos(i*TAU/8)*14.5)
+		if desired.distance_to(pillar)<1.8:
+			desired=at-Vector3(sin(yaw),0,cos(yaw))*3.4+Vector3(0,3.5,0)
+	camera.position=camera.position.lerp(desired,1-exp(-delta*9))
+	camera.look_at(at+Vector3(0,1.0,0))
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_reset_input()

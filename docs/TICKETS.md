@@ -12,3 +12,5 @@ The repository issues are the source of work status. Each issue includes scope, 
 | [[P0 Multiplayer] Validate remote four-player authority, reconnects and complete match journeys](https://github.com/SujalPradhan/element-arena/issues/6) | open |
 | [[P0 Deployment] Establish isolated GCP preview, room routing, verification and rollback](https://github.com/SujalPradhan/element-arena/issues/7) | open |
 | [[P1 Quality] Set graphics tiers and verify loading, accessibility, touch and GPU budgets](https://github.com/SujalPradhan/element-arena/issues/8) | open |
+
+The latest Android-first Godot work is tracked locally in [GITHUB-DRAFTS.md](GITHUB-DRAFTS.md), ready for the user to publish. Existing issue states above were read without posting updates. See [GODOT.md](GODOT.md) for implementation and remaining physical-device acceptance.

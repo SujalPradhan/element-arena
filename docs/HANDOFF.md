@@ -1,66 +1,36 @@
 # Current state and handoff
 
-Updated 17 December 2026. Current stage: Sculta-authored visual multiplayer preview implemented; GCP deployment/live verification in progress. See RELEASE.md for the latest public status.
+Updated 17 December 2026. Current direction: Android-first Godot native game, iOS secondary. Target phone: Poco X5 Pro. User laptop: Apple M4 MacBook Air, 16 GB. Godot 4.8, GDScript and Mobile renderer were selected after the user explicitly approved an engine change and delegated the decision.
 
-## User direction
+Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
-Build a game resembling the original elemental-combat reel. Friends should join easily in the browser and play together, with a target of four players. Use Sculta instead of Blender; inspect Foundry for existing work. The first iteration is a tools/engine assessment before further implementation. Graphics should be intensive and visually rich. The user explicitly authorized GitHub updates, tickets, pushes and deployments for continuity.
+## Files
 
-## What exists
+- `godot/scripts/main.gd`: native home, lobby, HUD, camera, desktop input, quality/menu and room flow.
+- `godot/scripts/arena.gd`: merged Sculta assets, temple and Mobile renderer environment.
+- `godot/scripts/bender.gd`: imported skin, clips, costume bone attachments and actor updates.
+- `godot/scripts/practice.gd`: local visual-only exploration mode.
+- `godot/scripts/touch_controls.gd`: independent finger ownership for movement, aim and held abilities.
+- `godot/scripts/connection.gd`: WSS transport, room identity and bounded reconnect.
+- `godot/scripts/effects.gd`: native elemental visuals from authoritative snapshots or solo practice.
+- `godot/tests`: headless behavior/live protocol checks and native screenshot/frame harnesses.
+- `public/native.html`, `public/downloads`: shareable download page and generated APK/Mac archives. Large binaries are ignored by Git and must be rebuilt/copied before redeployment.
+- `shared/explore.js`, `src/main.js`: browser solo preview with `?explore=1`; original multiplayer remains available.
 
-The root now contains an upgraded Three.js + Node/WebSocket preview. The source has moved beyond the assessment checkpoint: Sculta modules, downstream BoneDry skin/clips, procedural materials, water and post effects are integrated. It has room creation/joining, up to four human players, element selection, authoritative movement/projectiles/health, a floating stone arena, simple procedural humanoids/effects, rounds and touch controls. It retains Three.js WebGL2 and the existing room architecture; no unapproved renderer replacement was made.
+## Publishing
 
-Files:
+The latest global user instructions say not to post, push or comment on GitHub/Slack. Keep changes and ticket drafts local; the user publishes them. Earlier explicit GCP preview deployment authorization still applies. Source and draft tickets must clearly distinguish built, committed, pushed and deployed stages. See RELEASE.md for the live record.
 
-- `server.js`: HTTP/Vite/static serving, WebSocket rooms, reconnect tokens, phase/round management.
-- `shared/game.js`: combat configuration, simulation, hit/guard/projectile/zone/wall behavior and public player serialization.
-- `src/main.js`: joining/lobby/HUD, network client, input and camera targeting.
-- `src/scene.js`: the existing primitive art, animated actors, scene and effect rendering.
-- `src/style.css`, `index.html`: home/lobby/HUD and touch layouts.
-- `tools/probe-sculta.mjs`: isolated authoring/export/import check, not a game asset pipeline.
-- `docs/evidence/`: real probe outputs and repository metadata.
+## Verified
 
-The original prototype health, cooldowns, ability names, free-for-all and first-to-three format were implementation choices. They are not verified values or rules from the original game.
+Native Godot import/start, eight clips/attachments, solo/multitouch/menu checks and four native WSS clients passed. Public damage/reconnect and a rendered four-player Mac viewport were exercised. Android APK exported and signatures verified against a deliberately corrupted negative control. Mac archive exported and its generated app launched. Node suite and web production build passed. Raw checks, screenshots and build hashes are in `docs/evidence`.
 
-## Checks actually performed
+## Not verified or finished
 
-On 16 December, before the tools assessment:
+No Android device is connected. The APK has not been installed on the Poco; touch comfort, install/start behavior, thermal performance and four physical devices remain open. SDK package parsing warnings are recorded in GODOT.md. No iOS build: full Xcode/signing is absent. Native art/VFX/audio parity and the requested final graphic fidelity are not complete. Native frame data comes from short, capped M4 runs, not from a phone.
 
-- Opened and visually checked the rendered home and lobby in the connected desktop browser.
-- Joined one room through the UI in four separate tabs, with air, water, earth and fire selections. Confirmed all four appeared in the host's lobby.
-- Started the match from the host. Checked synchronized round HUDs in multiple tabs.
-- Held the air primary attack and read the water player's own health drop to 30. Triggered the earth wall and fire lightning through ability buttons and observed their chi/cooldown changes. These establish some networked interactions, not full combat correctness.
-- Production Vite build passed.
-- Dependency audit initially found vulnerable Vite/ws versions. They were updated to Vite 6.4.6 and ws 8.23.3; the subsequent install audit reported zero vulnerabilities.
-
-On 17 December:
-
-- Inspected Foundry source and the additional tool-reference captions/representative frames.
-- Verified Sculta MCP availability without mutating its empty shared scene.
-- Installed Sculta 0.4.7 as a development authoring dependency and exercised the isolated strict-session GLB/PNG probe.
-- Independently parsed the GLB container and positions, checked expected bounds, challenged bounds checking with an intentionally swapped axis, rejected a bad operation, verified rollback, and imported all four meshes via Three.js GLTFLoader.
-- Verified GitHub and GCP read access. Cloudflare's new CLI reports not logged in.
-
-## Limits and known concerns
-
-- No exact match to the reel's gameplay or requested final graphics is claimed. The current visuals are placeholders for the high-fidelity slice.
-- No remote four-person/device test, physical-phone test, browser compatibility matrix, GPU benchmark, stress test or deployed-game check has been performed.
-- `npm test` now runs twelve meaningful asset, simulation and protocol checks. The separate Sculta probe checks its own stated properties.
-- The renderer no longer uses the deprecated Clock or PCFSoftShadowMap. A particle shader reserved-name error was found in the browser and corrected; subsequent checks showed no new shader errors.
-- HUD gradients and labels now have stronger contrast. Recheck all quality/mobile surfaces after further lighting changes.
-- The two-player reconnect grace-period bug is fixed and tested. Invalid inherited action names are rejected instead of corrupting energy. Ultimates cannot charge themselves from their own damage. Result-modal timing and expired-room recovery were corrected; deployed journeys still need their recorded checks.
-- The current simulation has simple collision approximations; visual walls, terrain, vertical aiming and high-speed effects need acceptance tests.
-- The prototype is an in-memory single-server app. Naively increasing Cloud Run instance count will split rooms. No persistent room state, cross-instance routing or production scaling is implemented.
-- Node's global installation is 22.12.0. The current Cloudflare CLI needs a newer patch and has a separate login. GCP is the verified deployment access route.
-- Sculta GLB round trips do not preserve skeleton/animation data. Build assets before rigging; do not run finished animated characters back through its mesh importer.
-- BoneDry npm availability is unresolved. GitHub release binaries exist; pin/check the release and validate character output rather than assuming an npm install works.
+Rooms are ephemeral on one Cloud Run instance. Deployment/restart loses rooms. Do not raise instance count without shared routing/state. Scaling or backend replacement is a separate structural choice. Do not modify Foundry or upstream engines. Keep Sculta sources and model provenance. The original tool assessment is historical; its initial access/implementation gaps have since been partly resolved.
 
 ## Next action
 
-The rendering and character proofs are integrated. Deploy and verify the public four-player journey, then use measured gaps in the graphics target to plan the next visual iteration. Keep the experiment isolated from multiplayer behavior. Present concrete screenshots and frame data before deciding on a renderer migration. Then build one complete visual/combat slice and run four-device internet play after deployment.
-
-Start with [#2: rendering proof](https://github.com/SujalPradhan/element-arena/issues/2) and [#3: rigging proof](https://github.com/SujalPradhan/element-arena/issues/3). [All tickets](TICKETS.md) have acceptance criteria.
-
-The final assessment checkpoint also passed the production build, Node syntax checks for server/simulation/client/scene, and dependency audit with zero reported vulnerabilities. The build reports a bundle-size warning; this is not a tested loading or GPU budget.
-
-Track work in the repository's GitHub issues. Keep the assessment separate from completed implementation and update this file when verification or deployment status changes.
+Give the user the Android download page. Install on the Poco and verify real controls/performance before raising the fidelity budget. Compare phone and laptop enjoyment directly. Record physical evidence, then polish art/animation/VFX and add iOS once Xcode/signing are available. Ticket drafts are in `GITHUB-DRAFTS.md`.

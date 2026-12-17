@@ -2,8 +2,11 @@
 
 A four-player elemental arena game for the browser. The intended visual target is a detailed, effects-heavy 3D game based on the supplied combat reference.
 
-**Current milestone: a shareable Sculta-authored visual preview.** The game now includes a modeled temple, skinned animated wardens, reflective water, contact shadows, layered clouds, elemental effects and graphics settings. Combat tuning remains original to this preview; it is not an exact reproduction of the reference.
+**Current milestone: Android-first Godot native preview, with iOS secondary.** The user selected the Poco X5 Pro as the first device target and approved the engine change. See [Godot builds, controls and checks](docs/GODOT.md).
 
+**Browser checkpoint:** The game now includes a modeled temple, skinned animated wardens, reflective water, contact shadows, layered clouds, elemental effects and graphics settings. Combat tuning remains original to this preview; it is not an exact reproduction of the reference.
+
+- [Godot native preview](docs/GODOT.md)
 - [Tools and engine assessment](docs/TOOLCHAIN-ASSESSMENT.md)
 - [Reference inventory](docs/REFERENCES.md)
 - [Graphics acceptance criteria](docs/GRAPHICS-TARGET.md)

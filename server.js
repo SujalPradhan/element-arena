@@ -89,6 +89,8 @@ export async function createGameServer({
         ".glb": "model/gltf-binary",
         ".json": "application/json",
         ".jpg": "image/jpeg",
+        ".apk": "application/vnd.android.package-archive",
+        ".zip": "application/zip",
       }[path.extname(file)] ?? "application/octet-stream";
     if (!fs.existsSync(file)) {
       res.writeHead(503);

@@ -6,3 +6,8 @@ dist/
 .DS_Store
 *.log
 coverage/
+godot/.godot/
+godot/builds/
+godot/export_credentials.cfg
+public/downloads/*.apk
+public/downloads/*.zip

@@ -1,5 +1,6 @@
 import "./style.css";
 import { ArenaScene } from "./scene.js";
+import { createExploreSession } from "../shared/explore.js";
 import { ELEMENTS, clamp } from "../shared/game.js";
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -59,6 +60,7 @@ let socket = null,
   lastTick = 0,
   ping = 0;
 let resultsShown = false;
+let exploration = null;
 const touch = matchMedia("(pointer:coarse)").matches;
 document.body.classList.toggle("touch-device", touch);
 const roomQuery = new URLSearchParams(location.search).get("room");
@@ -163,6 +165,10 @@ fetch("/api/network")
   .then((data) => (localUrl = data.local))
   .catch(() => {});
 function send(data) {
+  if (exploration) {
+    exploration.input(data);
+    return;
+  }
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
 }
 function setBusy(value) {
@@ -353,6 +359,7 @@ function goHome(notify = true) {
   clearTimeout(reconnectTimer);
   socket?.close();
   socket = null;
+  exploration = null;
   state = null;
   myId = null;
   roomCode = null;
@@ -550,7 +557,10 @@ function renderState() {
   $("health-fill").style.width = `${me.health}%`;
   $("energy-fill").style.width = `${me.energy}%`;
   $("energy-number").textContent = Math.floor(me.energy);
-  $("round-number").textContent = `ROUND ${state.round} · FIRST TO 3`;
+  $("round-number").textContent = exploration
+    ? "1 AIR · 2 WATER · 3 EARTH · 4 FIRE"
+    : `ROUND ${state.round} · FIRST TO 3`;
+  $("copy-match-invite").hidden = !!exploration;
   $("spectator").hidden = me.alive || state.phase !== "playing";
   for (const b of $("abilities").children) {
     const key = b.dataset.ability,
@@ -641,6 +651,11 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyQ") action("heavy");
   if (e.code === "KeyE") action("skill");
   if (e.code === "KeyR") action("ultimate");
+  if (exploration && /^Digit[1-4]$/.test(e.code)) {
+    selected = ["air", "water", "earth", "fire"][Number(e.code.slice(-1)) - 1];
+    exploration.input({ type: "select", element: selected });
+    updateElements();
+  }
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
 window.addEventListener("blur", resetControls);
@@ -765,12 +780,12 @@ function showHelp() {
 function showMenu() {
   if (!state) return;
   showModal(
-    `<span class="eyebrow">THE ARENA IS STILL LIVE</span><h2>Take a <em>breath.</em></h2><p>Multiplayer matches keep playing while this menu is open.</p><button class="button primary" id="resume-game">Return to the fight <span>→</span></button><label class="quality-label">Graphics<select id="menu-quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><button class="button subtle" id="menu-sound">${sound ? "Mute sound" : "Enable sound"}</button><button class="button subtle" id="menu-help">How to play</button>${state.host === myId ? '<button class="button subtle" id="return-lobby">Bring everyone to the lobby</button>' : ""}<button class="button subtle" id="leave-game">Leave room</button>`,
+    `<span class="eyebrow">${exploration ? "SOLO EXPLORATION" : "THE ARENA IS STILL LIVE"}</span><h2>Take a <em>breath.</em></h2><p>${exploration ? "Walk the temple and try every element. Keys 1–4 switch your element." : "Multiplayer matches keep playing while this menu is open."}</p><button class="button primary" id="resume-game">Return to the arena <span>→</span></button><label class="quality-label">Graphics<select id="menu-quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><button class="button subtle" id="menu-sound">${sound ? "Mute sound" : "Enable sound"}</button><button class="button subtle" id="menu-help">How to play</button>${state.host === myId ? '<button class="button subtle" id="return-lobby">Bring everyone to the lobby</button>' : ""}<button class="button subtle" id="leave-game">${exploration ? "Exit exploration" : "Leave room"}</button>`,
   );
   $("resume-game").onclick = closeModal;
   $("menu-help").onclick = showHelp;
   $("menu-quality").value = scene.quality;
-  $("menu-quality").onchange = (e) => scene.setQuality(e.target.value);
+  $("menu-quality").onchange = (e) => applyQuality(e.target.value);
   $("menu-sound").onclick = () => {
     setSound(!sound);
     $("menu-sound").textContent = sound ? "Mute sound" : "Enable sound";
@@ -811,6 +826,12 @@ function showResults() {
 }
 let lastCountdown = null;
 scene.onFrame = (dt, t) => {
+  if (exploration) {
+    exploration.step(dt);
+    state = exploration.snapshot();
+    scene.setState(state, myId);
+    handleEvents(state.events);
+  }
   if (!state || state.phase === "lobby") return;
   const me = state.players.find((p) => p.id === myId);
   if (!me) return;
@@ -840,11 +861,14 @@ scene.onFrame = (dt, t) => {
     (state.deadline - Date.now() - serverOffset) / 1000,
   );
   $("timer").textContent =
-    state.phase === "playing"
+    state.phase === "playing" && !exploration
       ? `${Math.floor(remaining / 60)}:${String(Math.floor(remaining % 60)).padStart(2, "0")}`
       : "";
   const ann = $("announcement");
-  if (state.phase === "countdown") {
+  if (exploration) {
+    ann.innerHTML = "";
+    $("target-label").textContent = "EXPLORE · DRAG TO LOOK · 1–4 ELEMENTS";
+  } else if (state.phase === "countdown") {
     const value = Math.ceil(remaining);
     ann.innerHTML = `${value > 0 ? value : "Fight"}<small>LET THE ELEMENTS SPEAK</small>`;
     if (value !== lastCountdown) {
@@ -869,6 +893,7 @@ scene.onFrame = (dt, t) => {
   }
   if (t - lastTick > 1 / 30) {
     lastTick = t;
+    if (exploration) renderState();
     const forward =
       (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
       (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) +
@@ -900,9 +925,34 @@ setInterval(() => {
     send({ type: "ping", time: Date.now() });
 }, 5000);
 $("quality-select").value = scene.quality;
-$("quality-select").onchange = (e) => scene.setQuality(e.target.value);
+$("quality-select").onchange = (e) => applyQuality(e.target.value);
+function applyQuality(name) {
+  scene.setQuality(name);
+  $("quality-select").value = name;
+  if ($("menu-quality")) $("menu-quality").value = name;
+}
+function startExplore() {
+  goHome();
+  exploration = createExploreSession(
+    selected,
+    $("player-name").value.trim() || "Explorer",
+  );
+  myId = exploration.player.id;
+  state = exploration.snapshot();
+  previousPhase = "playing";
+  phaseBegan = 0;
+  yaw = exploration.player.aim;
+  pitch = 0.38;
+  lockEnabled = false;
+  scene.setState(state, myId);
+  renderState();
+  history.replaceState(null, "", "?explore=1");
+  toast("Explore freely · WASD move · drag to look · 1–4 change element");
+}
+$("explore-button").onclick = () => scene.ready.then(startExplore);
 scene.ready
   .then(() => {
+    if (new URLSearchParams(location.search).has("explore")) startExplore();
     $("loading").style.opacity = "0";
     setTimeout(() => ($("loading").hidden = true), 450);
   })

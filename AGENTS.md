@@ -6,9 +6,9 @@ The goal is a visually rich four-player elemental combat game that friends can j
 
 Use Sculta for geometry authoring. Do not introduce Blender. Foundry is a read-only reference for this project, not a repository to modify. Retain `.sculta` sources and generated assets with their provenance. Verify rigging, material preservation, coordinate systems and runtime compatibility separately.
 
-The current milestone is a playable Sculta-authored visual upgrade and a public GCP preview. The user authorized this next phase after reviewing the assessment. Retain the existing Three.js runtime and authoritative Node server; deploy a separate bounded single-instance Cloud Run preview. Discuss any larger renderer/hosting replacement before rebuilding around it.
+The current milestone is an Android-first native Godot port, with iOS secondary. The user explicitly approved changing engines and delegated the final engine choice. Use Godot 4.8, GDScript, the Mobile renderer and the Sculta/BoneDry GLBs. Target the Poco X5 Pro in landscape; retain the authoritative Node/GCP room server and existing browser preview for cross-play. See docs/GODOT.md for the native build and verification record.
 
-The user explicitly authorized GitHub updates, issues/tickets, pushes and deployments in this conversation. Do not add routine approval gates for those actions. Do not expose credentials. Do not change unrelated projects, cloud services or account settings. Use a separate preview service when deployment work starts.
+The latest global user instructions prohibit posting, pushing or commenting on GitHub/Slack. Prepare code and ticket drafts locally for the user to publish. GCP preview deployments remain authorized by the earlier explicit request. Do not expose credentials or change unrelated services/account settings.
 
 Record each issue's acceptance criteria, dependencies, changed files, verification, known failures and next action. Link relevant commits and deployment URLs. Distinguish local/simulated/browser/physical-device/live checks and built/pushed/deployed states. Never call an unrun check passed.
 
