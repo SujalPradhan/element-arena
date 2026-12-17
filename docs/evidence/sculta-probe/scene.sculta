@@ -1,0 +1,5 @@
+units("m")
+base = box(2.4, 2.4, 0.35, z0=0) | bevel(vertical, 0.1) | mat("sandstone", color=(0.6,0.57,0.44), roughness=0.85)
+shaft = cyl(0.65, 3.2, segs=16, z0=0.35) | mat("stone", color=(0.7,0.68,0.55), roughness=0.8)
+capital = box(1.8,1.8,0.3,z0=3.55) | bevel(vertical,0.07) | mat("bronze",color=(0.7,0.53,0.27),metallic=0.65,roughness=0.4)
+wall = box(3,0.5,2.5,at=(4,0,1.25)) | cut(cyl(0.4,1,axis=y,at=(4,0,1.5))) | mat("wall_stone",color=(0.56,0.58,0.48),roughness=0.9)

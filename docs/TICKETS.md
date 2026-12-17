@@ -1,0 +1,14 @@
+# Work tickets
+
+The repository issues are the source of work status. Each issue includes scope, acceptance evidence and a next action.
+
+| Ticket | State at this checkpoint |
+| --- | --- |
+| [[Iteration 1] Assess engines, Sculta/Foundry reuse, and available deployment tools](https://github.com/SujalPradhan/element-arena/issues/1) | closed |
+| [[P0 Graphics] Prove a high-fidelity browser render pipeline before selecting the final renderer](https://github.com/SujalPradhan/element-arena/issues/2) | open |
+| [[P0 Animation] Verify a Blender-free character rig and martial-arts animation workflow](https://github.com/SujalPradhan/element-arena/issues/3) | open |
+| [[P0 Assets] Establish reproducible Sculta geometry, materials, LOD and collider exports](https://github.com/SujalPradhan/element-arena/issues/4) | open |
+| [[P0 VFX] Prototype convincing air, water/ice, earth, fire and lightning effects](https://github.com/SujalPradhan/element-arena/issues/5) | open |
+| [[P0 Multiplayer] Validate remote four-player authority, reconnects and complete match journeys](https://github.com/SujalPradhan/element-arena/issues/6) | open |
+| [[P0 Deployment] Establish isolated GCP preview, room routing, verification and rollback](https://github.com/SujalPradhan/element-arena/issues/7) | open |
+| [[P1 Quality] Set graphics tiers and verify loading, accessibility, touch and GPU budgets](https://github.com/SujalPradhan/element-arena/issues/8) | open |

@@ -1,0 +1,275 @@
+{
+  "checkedAt": "2026-12-17T05:05:28.841Z",
+  "repositories": [
+    {
+      "repository": "wrong-nebula/sculta",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
+      "license": "GPL-3.0",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-14T15:15:39Z"
+    },
+    {
+      "repository": "SujalPradhan/foundry",
+      "url": "https://github.com/SujalPradhan/foundry",
+      "description": null,
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-16T09:43:43Z"
+    },
+    {
+      "repository": "wrong-nebula/bonedry",
+      "url": "https://github.com/wrong-nebula/bonedry",
+      "description": "Pure-Rust (Native + WASM) headless rigging, kinematics & procedural animation engine for AI agents, game engines, and robotics",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-14T15:12:49Z"
+    },
+    {
+      "repository": "wrong-nebula/hullyeah",
+      "url": "https://github.com/wrong-nebula/hullyeah",
+      "description": "Zero-dependency pure-Rust/WASM headless 3D scan & GenAI mesh conditioner, QEM decimator, UV atlas, LOD & CoACD-style convex collision hull engine for AI agents",
+      "license": "NOASSERTION",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-09T06:50:33Z"
+    },
+    {
+      "repository": "wrong-nebula/jolteon",
+      "url": "https://github.com/wrong-nebula/jolteon",
+      "description": "Pure-Rust/WASM zero-dependency headless 3D renderer with opt-in Apple Metal 3 HW-BVH + MetalSR/MetalRR",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-10T16:38:55Z"
+    },
+    {
+      "repository": "mrdoob/three.js",
+      "url": "https://github.com/mrdoob/three.js",
+      "description": "JavaScript 3D Library.",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "dev",
+      "pushedAt": "2026-12-17T04:21:07Z"
+    },
+    {
+      "repository": "BabylonJS/Babylon.js",
+      "url": "https://github.com/BabylonJS/Babylon.js",
+      "description": "Babylon.js is a powerful, beautiful, simple, and open game and rendering engine packed into a friendly JavaScript framework.",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-16T23:48:35Z"
+    },
+    {
+      "repository": "playcanvas/engine",
+      "url": "https://github.com/playcanvas/engine",
+      "description": "Open-source web graphics engine built on WebGPU and WebGL2",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-17T02:13:17Z"
+    },
+    {
+      "repository": "godotengine/godot",
+      "url": "https://github.com/godotengine/godot",
+      "description": "Godot Engine – Multi-platform 2D and 3D game engine",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-17T03:40:38Z"
+    },
+    {
+      "repository": "turanszkij/WickedEngine",
+      "url": "https://github.com/turanszkij/WickedEngine",
+      "description": "3D engine with modern graphics",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-16T13:07:11Z"
+    },
+    {
+      "repository": "jrouwe/JoltPhysics",
+      "url": "https://github.com/jrouwe/JoltPhysics",
+      "description": "A multi core friendly rigid body physics and collision detection library. Written in C++. Suitable for games and VR applications. Used by Horizon Forbidden West and Death Stranding 2.",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-16T10:21:49Z"
+    },
+    {
+      "repository": "dimforge/rapier",
+      "url": "https://github.com/dimforge/rapier",
+      "description": "2D and 3D physics engines focused on performance.",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-11-01T21:48:29Z"
+    },
+    {
+      "repository": "effekseer/Effekseer",
+      "url": "https://github.com/effekseer/Effekseer",
+      "description": null,
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-30T14:06:47Z"
+    },
+    {
+      "repository": "effekseer/EffekseerForWeb",
+      "url": "https://github.com/effekseer/EffekseerForWeb",
+      "description": null,
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-10-30T12:54:03Z"
+    },
+    {
+      "repository": "effekseer/EffekseerForWebGL",
+      "url": "https://github.com/effekseer/EffekseerForWebGL",
+      "description": null,
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-30T13:48:05Z"
+    },
+    {
+      "repository": "TokisanGames/Terrain3D",
+      "url": "https://github.com/TokisanGames/Terrain3D",
+      "description": "A high performance, editable terrain system for Godot 4.",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-14T18:51:13Z"
+    },
+    {
+      "repository": "Zylann/godot_voxel",
+      "url": "https://github.com/Zylann/godot_voxel",
+      "description": "Voxel module for Godot Engine",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-11T14:30:24Z"
+    },
+    {
+      "repository": "RodZill4/material-maker",
+      "url": "https://github.com/RodZill4/material-maker",
+      "description": "A procedural textures authoring and 3D model painting tool based on the Godot game engine",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-05T16:45:21Z"
+    },
+    {
+      "repository": "recastnavigation/recastnavigation",
+      "url": "https://github.com/recastnavigation/recastnavigation",
+      "description": "Industry-standard navigation-mesh toolset for games",
+      "license": "Zlib",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-02-27T07:17:13Z"
+    },
+    {
+      "repository": "guillaumeblanc/ozz-animation",
+      "url": "https://github.com/guillaumeblanc/ozz-animation",
+      "description": "Open source c++ skeletal animation library and toolset",
+      "license": "NOASSERTION",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-08-01T21:34:54Z"
+    },
+    {
+      "repository": "zeux/meshoptimizer",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "description": "Mesh optimization library that makes meshes smaller and faster to render",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-12-13T06:57:00Z"
+    },
+    {
+      "repository": "Auburn/FastNoiseLite",
+      "url": "https://github.com/Auburn/FastNoiseLite",
+      "description": "Fast Portable Noise Library - C# C++ C Java HLSL GLSL JavaScript Rust Go ",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-17T21:55:56Z"
+    },
+    {
+      "repository": "pmndrs/postprocessing",
+      "url": "https://github.com/pmndrs/postprocessing",
+      "description": "A post processing library for three.js.",
+      "license": "Zlib",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-16T00:27:46Z"
+    },
+    {
+      "repository": "huggingface/transformers.js",
+      "url": "https://github.com/huggingface/transformers.js",
+      "description": "State-of-the-art Machine Learning for the web. Run 🤗 Transformers directly in your browser, with no need for a server!",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-17T05:03:31Z"
+    },
+    {
+      "repository": "vitejs/vite",
+      "url": "https://github.com/vitejs/vite",
+      "description": "Next generation frontend tooling. It's fast!",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-17T04:54:52Z"
+    },
+    {
+      "repository": "microsoft/playwright",
+      "url": "https://github.com/microsoft/playwright",
+      "description": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. ",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-17T04:55:34Z"
+    },
+    {
+      "repository": "facebookresearch/map-anything",
+      "url": "https://github.com/facebookresearch/map-anything",
+      "description": "MapAnything: Universal Feed-Forward Metric 3D Reconstruction",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-12T03:02:30Z"
+    },
+    {
+      "repository": "Tencent-Hunyuan/Hunyuan3D-2.1",
+      "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+      "description": "From Images to High-Fidelity 3D Assets with Production-Ready PBR Material",
+      "license": "NOASSERTION",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2025-10-17T10:10:07Z"
+    },
+    {
+      "repository": "VAST-AI-Research/UniRig",
+      "url": "https://github.com/VAST-AI-Research/UniRig",
+      "description": "[SIGGRAPH 2025] One Model to Rig Them All: Diverse Skeleton Rigging with UniRig",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-06-04T07:15:34Z"
+    },
+    {
+      "repository": "Wan-Video/Wan2.2",
+      "url": "https://github.com/Wan-Video/Wan2.2",
+      "description": "Wan: Open and Advanced Large-Scale Video Generative Models",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-09-21T06:16:22Z"
+    }
+  ]
+}

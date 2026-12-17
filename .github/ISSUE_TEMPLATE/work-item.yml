@@ -1,0 +1,31 @@
+name: Work item
+description: Track a change with observable completion criteria
+title: "[Area] "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Intended outcome
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and dependencies
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Observable acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification and evidence
+      description: Distinguish local, simulated, browser, physical-device and deployed checks.
+  - type: textarea
+    id: handoff
+    attributes:
+      label: Status and next action
