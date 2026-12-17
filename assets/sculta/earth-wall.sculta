@@ -1,0 +1,3 @@
+units("m")
+wall = [icosphere(1,subdiv=1) | scale(0.5,0.55,1.6+0.2*cos(i)) | move((i-2)*0.75,0,1.4) for i in range(5)] | mat("earth",color=(0.4,0.37,0.29),roughness=0.96)
+shards = [cone(0.4,0.14,1.6+0.3*sin(i),at=((i-3)*0.56,0.5,0.8),segs=5) | rot(0,10*cos(i),0) for i in range(7)] | mat("earth",color=(0.4,0.37,0.29),roughness=0.96)

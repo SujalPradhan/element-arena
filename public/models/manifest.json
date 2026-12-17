@@ -1,0 +1,110 @@
+{
+  "generator": "sculta-3d 0.4.7",
+  "units": "metres",
+  "exportAxes": "Y-up",
+  "assets": [
+    {
+      "file": "bender-costume.glb",
+      "source": "assets/sculta/bender-costume.sculta",
+      "bytes": 235252,
+      "sha256": "7b4855e6ae36c5b2440423f0277cf63694f6b5de30126d85e7a80048dba9c486",
+      "parts": [
+        "belt",
+        "bracer",
+        "bracer_rings",
+        "buckle",
+        "crest",
+        "eyes",
+        "greave",
+        "greave_trim",
+        "hood",
+        "mask",
+        "shoulder",
+        "shoulder_trim",
+        "tabard",
+        "tabard_trim"
+      ],
+      "strict": true
+    },
+    {
+      "file": "brazier.glb",
+      "source": "assets/sculta/brazier.sculta",
+      "bytes": 84912,
+      "sha256": "81a005837c1a159c0767c0cb7ab4ad17337a28d8f95a4fa587aee93617f54ca2",
+      "parts": [
+        "base",
+        "body",
+        "claws",
+        "ring"
+      ],
+      "strict": true
+    },
+    {
+      "file": "earth-wall.glb",
+      "source": "assets/sculta/earth-wall.sculta",
+      "bytes": 64028,
+      "sha256": "f8c2f8383aee5d89a7c2e05aeb7d47e00da77866297d037d41dc56671da88ed8",
+      "parts": [
+        "shards",
+        "wall"
+      ],
+      "strict": true
+    },
+    {
+      "file": "gateway.glb",
+      "source": "assets/sculta/gateway.sculta",
+      "bytes": 85448,
+      "sha256": "31308829d28de6cc2f3874e447478bc7398f57e9f3f6cdd456a4b40268576071",
+      "parts": [
+        "arch",
+        "capitals",
+        "feet",
+        "finial",
+        "inner_ring",
+        "piers"
+      ],
+      "strict": true
+    },
+    {
+      "file": "ice-lance.glb",
+      "source": "assets/sculta/ice-lance.sculta",
+      "bytes": 13664,
+      "sha256": "afb6cc583fce4f46466e1acf5b1ddb406fbd400f34e04829240f51c11d308e6f",
+      "parts": [
+        "core",
+        "spikes"
+      ],
+      "strict": true
+    },
+    {
+      "file": "island.glb",
+      "source": "assets/sculta/island.sculta",
+      "bytes": 500840,
+      "sha256": "a52e1a19a8fa60d094cdfca17f0fd13a460a62cfd959659022507c01280d86fb",
+      "parts": [
+        "edge_bands",
+        "foundation",
+        "keystone"
+      ],
+      "strict": true
+    },
+    {
+      "file": "pillar.glb",
+      "source": "assets/sculta/pillar.sculta",
+      "bytes": 242168,
+      "sha256": "e1f28c3cd8864a4715b3ba39cc8cbb7459920017bbfbb786fc106549794a77f8",
+      "parts": [
+        "capital",
+        "collars",
+        "foot",
+        "neck",
+        "plinth",
+        "seal",
+        "seal_cross",
+        "shaft",
+        "step"
+      ],
+      "strict": true
+    }
+  ]
+}

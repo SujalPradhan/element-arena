@@ -1,6 +1,6 @@
 # Current state and handoff
 
-Updated 17 December 2026. Current stage: tools assessment, preserved prototype, no production deployment.
+Updated 17 December 2026. Current stage: Sculta-authored visual multiplayer preview implemented; GCP deployment/live verification in progress. See RELEASE.md for the latest public status.
 
 ## User direction
 
@@ -8,7 +8,7 @@ Build a game resembling the original elemental-combat reel. Friends should join 
 
 ## What exists
 
-The root contains an early Three.js + Node/WebSocket prototype created before the assessment request. It has room creation/joining, up to four human players, element selection, authoritative movement/projectiles/health, a floating stone arena, simple procedural humanoids/effects, rounds and touch controls. It has not been refactored into the proposed high-fidelity stack.
+The root now contains an upgraded Three.js + Node/WebSocket preview. The source has moved beyond the assessment checkpoint: Sculta modules, downstream BoneDry skin/clips, procedural materials, water and post effects are integrated. It has room creation/joining, up to four human players, element selection, authoritative movement/projectiles/health, a floating stone arena, simple procedural humanoids/effects, rounds and touch controls. It retains Three.js WebGL2 and the existing room architecture; no unapproved renderer replacement was made.
 
 Files:
 
@@ -45,10 +45,10 @@ On 17 December:
 
 - No exact match to the reel's gameplay or requested final graphics is claimed. The current visuals are placeholders for the high-fidelity slice.
 - No remote four-person/device test, physical-phone test, browser compatibility matrix, GPU benchmark, stress test or deployed-game check has been performed.
-- `npm test` points at a game test directory with no implemented suite. Do not report an automated game suite as passed. Use the explicit Sculta probe for the checks it actually performs.
-- Three.js logged deprecated Clock/PCFSoftShadowMap warnings during prototype review. Address them when editing the renderer, not as unrelated assessment changes.
-- The prototype HUD needs stronger contrast against the bright arena, based on the screenshots.
-- Review reconnect behavior particularly for a two-player match: server round logic can finish when connected count falls below two despite a reserved reconnect slot. Verify host migration and final-score modal behavior as well.
+- `npm test` now runs twelve meaningful asset, simulation and protocol checks. The separate Sculta probe checks its own stated properties.
+- The renderer no longer uses the deprecated Clock or PCFSoftShadowMap. A particle shader reserved-name error was found in the browser and corrected; subsequent checks showed no new shader errors.
+- HUD gradients and labels now have stronger contrast. Recheck all quality/mobile surfaces after further lighting changes.
+- The two-player reconnect grace-period bug is fixed and tested. Invalid inherited action names are rejected instead of corrupting energy. Ultimates cannot charge themselves from their own damage. Result-modal timing and expired-room recovery were corrected; deployed journeys still need their recorded checks.
 - The current simulation has simple collision approximations; visual walls, terrain, vertical aiming and high-speed effects need acceptance tests.
 - The prototype is an in-memory single-server app. Naively increasing Cloud Run instance count will split rooms. No persistent room state, cross-instance routing or production scaling is implemented.
 - Node's global installation is 22.12.0. The current Cloudflare CLI needs a newer patch and has a separate login. GCP is the verified deployment access route.
@@ -57,7 +57,7 @@ On 17 December:
 
 ## Next action
 
-Start with the rendering/graphics experiment and the character rigging proof, using the graphics target as the acceptance standard. Keep the experiment isolated from multiplayer behavior. Present concrete screenshots and frame data before deciding on a renderer migration. Then build one complete visual/combat slice and run four-device internet play after deployment.
+The rendering and character proofs are integrated. Deploy and verify the public four-player journey, then use measured gaps in the graphics target to plan the next visual iteration. Keep the experiment isolated from multiplayer behavior. Present concrete screenshots and frame data before deciding on a renderer migration. Then build one complete visual/combat slice and run four-device internet play after deployment.
 
 Start with [#2: rendering proof](https://github.com/SujalPradhan/element-arena/issues/2) and [#3: rigging proof](https://github.com/SujalPradhan/element-arena/issues/3). [All tickets](TICKETS.md) have acceptance criteria.
 

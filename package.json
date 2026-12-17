@@ -6,19 +6,21 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "vite build",
+    "build": "npm run assets && vite build && node tools/compress.mjs",
     "test": "node --test test/*.test.js",
-    "probe:sculta": "node tools/probe-sculta.mjs"
+    "probe:sculta": "node tools/probe-sculta.mjs",
+    "assets": "node tools/build-assets.mjs",
+    "character": "node tools/build-character.mjs"
   },
   "dependencies": {
     "three": "0.187.0",
-    "vite": "6.4.6",
     "ws": "8.23.3"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
-    "sculta-3d": "0.4.7"
+    "sculta-3d": "0.4.7",
+    "vite": "6.4.6"
   }
 }

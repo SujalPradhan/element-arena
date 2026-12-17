@@ -1,0 +1,20 @@
+# Preview asset provenance
+
+The temple architecture, costume attachments, earth wall and ice lance are original parametric assets authored in `assets/sculta/`. `npm run assets` evaluates them with Sculta 0.4.7 in strict isolated sessions, creates UVs and exports Y-up GLBs. `public/models/manifest.json` records source files, part names, exact sizes and SHA-256 hashes. The game serves the exported models; Sculta WASM is not part of the browser bundle.
+
+The bender body, skinning, cloth mesh and eight animation clips were exported from BoneDry v0.2.0 using `assets/animation/bender.bd`. The release archive was downloaded from the official repository and its SHA-256 matched the release's published SHA256SUMS:
+
+- Source: https://github.com/wrong-nebula/bonedry/releases/tag/v0.2.0
+- Archive: `bonedry-macos-arm64.tar.gz`
+- SHA-256: `a64a8d33d5f58f57ccd9494118a68a4513de6dca96f087d3a5d81e0e9380d2fc`
+- Rebuild: set `BONEDRY_BIN` to the checksum-verified executable, then run `npm run character`.
+
+BoneDry's native tool resolves relative output paths beside the input script. The build wrapper supplies absolute output paths. Its ragdoll operator rejected the attempted defeat pipeline; the preview deliberately uses a hit-react clip plus a runtime fall pose for defeat. It is not represented as a physically simulated ragdoll.
+
+The character has an actual exported skin with normalized weights and eight glTF clips: idle, run, cast, cast_left, hit, jump, dodge and defeat. Sculta-authored hood, ceramic mask, glowing eyes, shoulder armor, bracers, belt, tabard and greaves attach downstream to named bones. Guard is a runtime upper-body pose. Cloth playback uses the exported mesh; real-time XPBD garment simulation and articulated fingers are not implemented.
+
+Stone albedo/normal/roughness, woven cloth and embroidered flags are original procedural textures in `src/assets.js` and `src/scene.js`. Poly Haven's API returned HTTP 403 during asset acquisition; no Poly Haven image, model or texture is included. Three.js RoomEnvironment supplies the small generated reflection environment.
+
+Air, fire/smoke/embers and lightning use original shaders, ribbons and GPU point particles. Water uses Three.js Water with an original generated normal texture. Ice and earth effect meshes come from Sculta. Effekseer is not integrated in this preview.
+
+Third-party tools/libraries retain their own licenses. Original game source and authored project assets are MIT licensed as stated in LICENSE. The tool binaries and third-party engine sources are not vendored into this repository.

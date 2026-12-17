@@ -2,13 +2,15 @@
 
 A four-player elemental arena game for the browser. The intended visual target is a detailed, effects-heavy 3D game based on the supplied combat reference.
 
-**Current milestone: tools and engine assessment.** The existing game is an early networking and controls prototype. Its procedural characters, lighting, effects, and invented combat tuning do not establish the requested visual fidelity or an exact reproduction of the reference.
+**Current milestone: a shareable Sculta-authored visual preview.** The game now includes a modeled temple, skinned animated wardens, reflective water, contact shadows, layered clouds, elemental effects and graphics settings. Combat tuning remains original to this preview; it is not an exact reproduction of the reference.
 
 - [Tools and engine assessment](docs/TOOLCHAIN-ASSESSMENT.md)
 - [Reference inventory](docs/REFERENCES.md)
 - [Graphics acceptance criteria](docs/GRAPHICS-TARGET.md)
 - [Current state and handoff](docs/HANDOFF.md)
 - [Sculta probe results](docs/evidence/sculta-probe/result.json)
+- [Asset provenance](docs/ASSET-PROVENANCE.md)
+- [GCP deployment](docs/DEPLOYMENT.md)
 - [Work tickets](https://github.com/SujalPradhan/element-arena/issues)
 
 ## Run the prototype locally
@@ -26,6 +28,14 @@ A room holds two to four human players. Only the host starts a match. The protot
 
 Controls: WASD to move, hold left mouse to cast, Q for heavy attack, E for the element skill, right mouse to guard, Shift to dodge, Space to jump, R for the charged ultimate, Tab to select a target. Drag the arena to aim freely. Touch controls are implemented but have not been checked on a physical phone.
 
+## Verify
+
+```sh
+npm test
+```
+
+The suite checks model imports/UVs/skins/clips and authoritative combat/network behavior, including malformed actions, host control, room limits and reconnects.
+
 ## Verify the Sculta toolchain
 
 ```sh
@@ -41,10 +51,10 @@ npm run build
 NODE_ENV=production npm start
 ```
 
-The web bundle and WebSocket server must be hosted together or routed consistently. A static GitHub Pages deployment alone cannot run multiplayer rooms. No public deployment exists yet.
+The web bundle and WebSocket server must be hosted together or routed consistently. A static GitHub Pages deployment alone cannot run multiplayer rooms. The deployment record and public URL are maintained in docs/RELEASE.md once the live checks pass.
 
 ## Asset workflow
 
-Use Sculta for authored geometry. Foundry demonstrates a compatible Sculta + Three.js workflow. Keep source `.sculta` files and generated GLBs together. Character rigs and animation need a separate verified pipeline. Blender is excluded by the project direction.
+Use Sculta for authored geometry. Foundry demonstrates a compatible Sculta + Three.js workflow. Keep source `.sculta` files and generated GLBs together. BoneDry v0.2.0 produces the skinned body and eight clips; Sculta costume pieces attach to named bones downstream. See the provenance document for build commands and preview limitations. Blender is excluded by the project direction.
 
 The project source is MIT licensed. Third-party tools and assets retain their own licenses. Sculta is currently a development dependency used for the isolated export probe; it is not imported into the game client.
