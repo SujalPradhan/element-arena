@@ -1,6 +1,16 @@
 # Godot native preview 0.5
 
-18 December 2026. Native packages built; deployment verification pending.
+Deployed and verified 18 December 2026.
+
+- Download page: https://element-arena-1028298736805.us-central1.run.app/native.html
+- Motion preview: https://element-arena-1028298736805.us-central1.run.app/downloads/godot-motion-0.5.mp4
+- Cloud Run revision: `element-arena-00005-f67`, us-central1, 100% traffic.
+- Runtime source: `6bac831f0ff8a455fca598266e5a9556ddd4c7e4`, confirmed by public health/protocol responses.
+- Public APK, Mac archive and MP4 byte counts and SHA-256 match the verified local artifacts. MIME types, current download-page version and missing-APK 404 pass. See [hosted verification](evidence/godot-downloads-live.json) and [local hashes](evidence/godot-build.json).
+- Post-deployment 79 native checks pass, including four real Godot WSS clients, authoritative damage, same-identity reconnect and RTT. Separate automated protocol clients completed three rounds, shared champion, host migration, lobby and rematch against this exact source. See [native report](evidence/godot-checks.json) and [public match](evidence/live-protocol.json).
+- A short four-client native Metal Mobile render on M4 recorded 16.673 ms median / 17.487 ms p95 at the 60 FPS cap, 1280×720 and scale 1.0. This is one rendered Mac viewport with automated clients, not four physical phones or a Poco performance claim. See [raw render report](evidence/godot-multiplayer.json).
+
+The evidence commit after deployment changes documentation/reports only; runtime remains the source above. No GitHub push or issue post was made.
 
 This update replaces primitive face/hands with anatomical CC0 source geometry prepared through Sculta, fits the clothing more naturally and refines skin/fabric shading. Alternating palm casts preserve a continuous independent leg gait. Stable arm frames remove an abrupt wrist roll, while confirmed spell events enter the release pose. A short ability buffer accepts near-ready taps without changing server cooldowns or combat rules.
 
