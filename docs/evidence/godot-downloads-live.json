@@ -1,25 +1,39 @@
 {
-  "checkedAt": "2026-12-18T02:58:42.110Z",
-  "kind": "Public HTTP download and SHA-256 checks against the locally verified native packages. Not Android installation or browser UI testing.",
+  "checkedAt": "2026-12-18T15:41:21.464Z",
   "origin": "https://element-arena-1028298736805.us-central1.run.app",
-  "revision": "6bac831f0ff8a455fca598266e5a9556ddd4c7e4",
-  "missingApkRejected": true,
+  "revision": "60344ed2ee9a4721dceb1f7e50bcb4bcbe0d7eae",
+  "kind": "Full public media download hashes; package GET failures recorded separately. Not Android installation or browser UI testing.",
   "artifacts": {
     "element-arena-android.apk": {
-      "bytes": 29350398,
-      "sha256": "aac8d0e3c089540fec1632f30a207be5698cb10da6bf3185bacfd300bb559983",
-      "contentType": "application/vnd.android.package-archive"
+      "status": 500,
+      "result": "failed"
     },
     "element-arena-macos.zip": {
-      "bytes": 30832353,
-      "sha256": "a75fc6f1b14fce003f1cd1ce7e7d868f6d9528bcc2612a87bb80f765e1528855",
-      "contentType": "application/zip"
+      "status": 500,
+      "result": "failed"
     },
-    "godot-motion-0.5.mp4": {
-      "bytes": 8320893,
-      "sha256": "57aff17c4565e8a6ad682ff1be4a4c93cc821dd0b0090fe8ff1bd121bc7368ed",
-      "contentType": "video/mp4"
+    "godot-motion-0.6.mp4": {
+      "status": 200,
+      "bytes": 8053323,
+      "sha256": "296b6ac151a9da88f3bfb96c6173b08b1514d2a131a4cfd85ead18037db33528",
+      "contentType": "video/mp4",
+      "result": "passed"
+    },
+    "godot-character-comparison-0.6.png": {
+      "status": 200,
+      "bytes": 1096524,
+      "sha256": "5292c60c48eba17acb441d34f0067134446a863e6870e58454255fc4b0380a68",
+      "contentType": "image/png",
+      "result": "passed"
+    },
+    "godot-character-detail-0.6.png": {
+      "status": 200,
+      "bytes": 735006,
+      "sha256": "80c279ba8f66a7e7b35241a6d3f1a6106d0b1bec70ad854f0486abb2ef8e3b1f",
+      "contentType": "image/png",
+      "result": "passed"
     }
   },
-  "result": "passed"
+  "result": "partial",
+  "blocker": "APK and Mac package GETs return HTTP 500. Both exceed the documented 32 MiB non-streamed HTTP/1 response limit. Server streaming fix awaits user approval under scope instructions."
 }

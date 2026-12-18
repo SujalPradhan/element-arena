@@ -1,6 +1,11 @@
 # Godot native preview 0.6
 
-Built locally, deployment pending. 18 December 2026.
+Deployed 18 December 2026 to `element-arena-00006-8fq`, us-central1, 100% traffic. Runtime source `60344ed2ee9a4721dceb1f7e50bcb4bcbe0d7eae`, confirmed by public health and match checks.
+
+- [Current graphics video](https://element-arena-1028298736805.us-central1.run.app/downloads/godot-motion-0.6.mp4), [comparison](https://element-arena-1028298736805.us-central1.run.app/downloads/godot-character-comparison-0.6.png) and [close-up](https://element-arena-1028298736805.us-central1.run.app/downloads/godot-character-detail-0.6.png) are live.
+- The download page is live, but **APK and Mac GET downloads return HTTP 500**. Both packages now exceed Cloud Run's [32 MiB non-streamed HTTP/1 response limit](https://docs.cloud.google.com/run/quotas). HEAD succeeds and is insufficient validation. The full-download verifier caught this. Do not call package delivery passed.
+- A minimal large-file streaming fix in server.js is proposed in DOWNLOAD-STREAMING-PROPOSAL.md. User approval was requested under the explicit scope rule before modifying another component.
+- Post-deployment all 81 native assertions pass, including four real Godot WSS clients, authoritative damage and same-identity reconnect. Independent public protocol clients complete a three-round match, shared champion, host migration, lobby and rematch against this exact source. See evidence/godot-checks.json and evidence/live-protocol.json.
 
 Graphics-only replacement of the native figure with a complete Ara/MakeHuman textured human, skinned clothing and fingers. Revised poses and continuous upper/leg animation, render-rate facing, closer camera, balanced ambient light, 2x MSAA and textured distant rocks. Controls, authoritative combat and browser art are unchanged. [Actual comparison and source research](GRAPHICS-RESEARCH-0.6.md).
 

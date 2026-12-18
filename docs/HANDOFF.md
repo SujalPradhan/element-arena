@@ -10,7 +10,7 @@ The user rejected 0.5 as childish and requested graphics only. Complete Ara/Make
 
 Current checks: 20 Node tests, 81 native assertions, actual per-element/close-up/comparison Metal renders, four actual Godot WSS clients, exported Mac launch, Android code 5 signature with corrupted negative control. Four-client M4 median 16.658 ms / p95 17.377 ms at a 60 FPS cap, 1280×720. No physical Poco test or iOS build. The 15-second 0.6 MP4 uses frame-post-draw capture, not force_draw, which caused recording-only particle artifacts.
 
-Source and ticket drafts are local only. Authorized GCP release status is in RELEASE.md. Next: show the new comparison/video to the user, install on Poco, measure sustained performance before increasing the art budget. User visual acceptance and reel parity remain open.
+Source and ticket drafts are local only. Runtime 60344ed is deployed as element-arena-00006-8fq. The public comparison/video/close-up work; APK and Mac GETs return 500 because their larger files cross Cloud Run's non-streamed response limit. HEAD alone misleadingly succeeds. User approval is pending for the minimal server.js streaming fix in DOWNLOAD-STREAMING-PROPOSAL.md, required by the user's scope rule. Do not modify server.js until that answer arrives. All 81 post-deployment native assertions and the independent complete public match pass. Next: finish download delivery after approval, then physical Poco sustained testing. User visual acceptance and reel parity remain open.
 
 ## Files
 
