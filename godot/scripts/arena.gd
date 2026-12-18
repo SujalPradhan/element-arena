@@ -98,7 +98,7 @@ func _build_lighting() -> void:
 	sky.radiance_size=Sky.RADIANCE_SIZE_256
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.55
+	environment.ambient_light_energy = 0.4
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("7b969d")
@@ -179,24 +179,10 @@ func _build_temple() -> void:
 		var flame := shape(flame_mesh,flame_material,at+Vector3(0,1.9,0))
 		flames.append(flame)
 	for i in 18:
-		var angle: float = i*2.399
-		var radius: float = 65+(i%5)*14
-		var rock := SphereMesh.new()
-		rock.radial_segments=5
-		rock.rings=3
-		var mountain := shape(rock,material(Color("3a656c")),Vector3(sin(angle)*radius,-18,cos(angle)*radius),Vector3(9,22+i%7,8))
-		mountain.rotation.z = sin(angle)*0.3
-	for at in [Vector3(-12,0,-10),Vector3(11,0,-10),Vector3(-5,0,-25),Vector3(7,0,-26)]:
-		var trunk := CylinderMesh.new()
-		trunk.top_radius=0.12
-		trunk.bottom_radius=0.35
-		trunk.height=3.3
-		shape(trunk,material(Color("4a4234")),at+Vector3(0,1.65,0))
-		for i in 5:
-			var leaf := SphereMesh.new()
-			leaf.radial_segments=7
-			leaf.rings=4
-			shape(leaf,material(Color("467664")),at+Vector3(sin(i*2.4)*1.2,3+i*0.22,cos(i*2.4)),Vector3(2.5,0.7,1.8))
+		var angle: float=i*2.399
+		var radius: float=65+(i%5)*14
+		var mountain:=model("boulder",Vector3(sin(angle)*radius,-18,cos(angle)*radius),Vector3(9,22+i%7,8))
+		mountain.rotation=Vector3(0,angle,sin(angle)*0.3)
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -208,4 +194,4 @@ func _process(delta: float) -> void:
 func set_quality(high: bool) -> void:
 	sun.shadow_enabled = true
 	environment.glow_enabled = high
-	get_viewport().msaa_3d = Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED
+	get_viewport().msaa_3d = Viewport.MSAA_2X

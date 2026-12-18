@@ -331,7 +331,7 @@ func _show_licenses() -> void:
 	dialog.title="Element Arena · licenses"
 	var text:=RichTextLabel.new()
 	text.custom_minimum_size=Vector2(580,330)
-	text.text="Element Arena\nCopyright (c) 2026 Sujal Raj Pradhan\nSculta geometry and BoneDry rig/motion authored for this project.\nHuman face and hands adapted from MakeHuman core assets (CC0).\n\n"+Engine.get_license_text()+"\n\nThird-party engine components:\n"+JSON.stringify(Engine.get_license_info(),"  ")
+	text.text="Element Arena\nCopyright (c) 2026 Sujal Raj Pradhan\nSculta temple geometry authored for this project.\nCharacter generated with Ara 3D Gen (MIT) from MakeHuman core assets (CC0).\n\n"+Engine.get_license_text()+"\n\nThird-party engine components:\n"+JSON.stringify(Engine.get_license_info(),"  ")
 	dialog.add_child(text)
 	ui.add_child(dialog)
 	dialog.popup_centered(Vector2i(620,410))

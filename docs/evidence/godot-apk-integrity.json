@@ -1,6 +1,6 @@
 {
-  "build": "0.5.0-preview",
-  "sha256": "aac8d0e3c089540fec1632f30a207be5698cb10da6bf3185bacfd300bb559983",
+  "build": "0.6.0-preview",
+  "sha256": "385051ae74bf1dfce527d50b34df6902dd7aaa7dc361181bfae8560735693965",
   "original_signature_valid": true,
   "modified_apk_rejected": true,
   "kind": "APK integrity verification with a deliberately modified negative control. Not Android installation testing."

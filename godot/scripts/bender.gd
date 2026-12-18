@@ -1,11 +1,12 @@
 extends Node3D
 
+const FIGHTER=preload("res://assets/fighter.glb")
 const COLORS := {"air":Color("9ee8d5"),"water":Color("53c6ee"),"earth":Color("c0b57c"),"fire":Color("f28d60")}
-const CLOTH := {"air":Color("315353"),"water":Color("244e70"),"earth":Color("4d5837"),"fire":Color("7d3235")}
 var element: String = "air"
 var animator: AnimationPlayer
 var model: Node3D
 var destination := Vector3.ZERO
+var destination_yaw: float=0
 var current_clip: String = ""
 var initialized: bool = false
 var data: Dictionary = {}
@@ -20,35 +21,12 @@ var leg_animator: AnimationPlayer
 var leg_clip: String=""
 var alternate_cast: bool=false
 var motion_speed: float=0
-var garment: Node3D
-var garment_sway:=Vector2.ZERO
 
 func _ready() -> void:
-	model = load("res://assets/bender-combat.glb").instantiate()
-	model.rotation.y = -PI/2
-	model.scale = Vector3.ONE*1.2
+	model=FIGHTER.instantiate()
 	add_child(model)
-	animator = _find_type(model,"AnimationPlayer") as AnimationPlayer
-	var skeleton := _find_type(model,"Skeleton3D") as Skeleton3D
-	var costume: Node3D = load("res://assets/native-outfit.glb").instantiate()
-	if skeleton:
-		var anatomy: Node3D=load("res://assets/native-anatomy.glb").instantiate()
-		for part in ["face","eyes","iris","hair","bun"]:
-			_attach(anatomy,skeleton,part,"head")
-		for side in ["L","R"]:
-			_attach(anatomy,skeleton,"hand_"+side,"forearm_"+side)
-		anatomy.free()
-		for part in ["collar","tunic"]:
-			_attach(costume,skeleton,part,"chest")
-		for part in ["belt","tabard"]:
-			_attach(costume,skeleton,part,"pelvis")
-		for side in ["L","R"]:
-			_attach(costume,skeleton,"shoulder","upper_arm_"+side)
-			for part in ["bracer"]:
-				_attach(costume,skeleton,part,"forearm_"+side)
-			_attach(costume,skeleton,"boot","foot_"+side)
-	costume.free()
-	_recolor(model)
+	animator=_find_type(model,"AnimationPlayer") as AnimationPlayer
+	_style_model(model)
 	guard_visual=MeshInstance3D.new()
 	var guard_mesh:=TorusMesh.new()
 	guard_mesh.inner_radius=0.67
@@ -57,10 +35,11 @@ func _ready() -> void:
 	guard_mesh.ring_segments=6
 	guard_visual.mesh=guard_mesh
 	var guard_material:=StandardMaterial3D.new()
-	guard_material.albedo_color=COLORS[element]
+	guard_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	guard_material.albedo_color=Color(COLORS[element],0.28)
 	guard_material.emission_enabled=true
 	guard_material.emission=COLORS[element]
-	guard_material.emission_energy_multiplier=0.5
+	guard_material.emission_energy_multiplier=0.2
 	guard_visual.material_override=guard_material
 	guard_visual.rotation.x=PI/2
 	guard_visual.position=Vector3(0,1,1.1)
@@ -83,81 +62,37 @@ func _find_type(root: Node, type_name: String) -> Node:
 			return found
 	return null
 
-func _find_part(root: Node, part: String) -> Node:
-	if str(root.name).to_lower() == part.to_lower():
-		return root
-	for child in root.get_children():
-		var found := _find_part(child,part)
-		if found:
-			return found
-	return null
-
-func _attach(costume: Node3D, skeleton: Skeleton3D, part: String, bone: String) -> void:
-	var original := _find_part(costume,part)
-	var bone_index: int = skeleton.find_bone(bone)
-	if not original or bone_index < 0:
-		push_error("Missing costume attachment: "+part+"/"+bone)
-		return
-	var attachment := BoneAttachment3D.new()
-	attachment.bone_name=bone
-	skeleton.add_child(attachment)
-	var duplicate: Node3D=original.duplicate()
-	attachment.add_child(duplicate)
-	if part=="tabard": garment=duplicate
-
-func _recolor(node: Node) -> void:
-	if str(node.name).contains("cloth_mantle"):
-		node.visible=false
+func _style_model(node: Node) -> void:
 	if node is MeshInstance3D:
 		for i in node.mesh.get_surface_count():
-			var original: Material = node.get_active_material(i)
-			var key: String = original.resource_name if original else "cloth"
-			if key in ["skin","eye_white","iris","hair","lips","wrap","trim","sash"]:
-				var natural: StandardMaterial3D=original.duplicate()
-				if key=="skin":
-					var skin:=ShaderMaterial.new()
-					skin.shader=load("res://shaders/skin.gdshader")
-					skin.set_shader_parameter("tint",Color("b78767"))
-					node.set_surface_override_material(i,skin)
-					continue
-				if key=="sash": natural.albedo_color=COLORS[element].darkened(0.4)
-				if key in ["wrap","trim"]: natural.albedo_color=Color("c4b797")
-				node.set_surface_override_material(i,natural)
-				continue
-			if not key in ["armor","gold","ceramic","eye_glow","leather"]:
-				var fabric:=ShaderMaterial.new()
-				fabric.shader=load("res://shaders/cloth.gdshader")
-				fabric.set_shader_parameter("tint",CLOTH[element])
-				node.set_surface_override_material(i,fabric)
-				continue
-			var mat := StandardMaterial3D.new()
-			mat.albedo_color=COLORS[element].darkened(0.62)
-			mat.roughness=0.45
-			if key=="armor": mat.metallic=0.65
-			if key=="gold":
-				mat.albedo_color=Color("b58c43")
-				mat.metallic=0.82
-				mat.roughness=0.3
-			if key=="ceramic": mat.albedo_color=Color("c9ccba")
-			if key=="leather":
-				mat.albedo_color=Color("241d18")
-				mat.roughness=0.82
-				mat.metallic_specular=0.25
-			if key == "eye_glow":
-				mat.albedo_color=COLORS[element]
-				mat.emission_enabled=true
-				mat.emission=COLORS[element]
-				mat.emission_energy_multiplier=2
-			mat.cull_mode=BaseMaterial3D.CULL_DISABLED if str(node.name).contains("mantle") else BaseMaterial3D.CULL_BACK
-			node.set_surface_override_material(i,mat)
-	for child in node.get_children():
-		_recolor(child)
+			var source: StandardMaterial3D=node.get_active_material(i)
+			if not source: continue
+			var material: StandardMaterial3D=source.duplicate()
+			var key: String=source.resource_name.to_lower().replace("_"," ")
+			material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			if "tunic" in key:
+				material.albedo_color={"air":Color("b9c4b9"),"water":Color("889fb4"),"earth":Color("aaa17e"),"fire":Color("b78b76")}[element]
+			if "sash" in key: material.albedo_color=COLORS[element].darkened(0.25)
+			if "tunic" in key or "trousers" in key or "wrap" in key or "sash" in key:
+				material.normal_scale=0.12
+				material.roughness=0.91
+				material.metallic_specular=0.22
+			if "skin" in key:
+				material.roughness=0.65
+				material.metallic_specular=0.3
+			if "hair" in key:
+				material.roughness=0.85
+				material.metallic_specular=0.2
+			if material.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+				material.alpha_antialiasing_mode=BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+			node.set_surface_override_material(i,material)
+	for child in node.get_children(): _style_model(child)
 
 func _is_leg_track(animation: Animation, index: int) -> bool:
 	var path: String=str(animation.track_get_path(index))
-	for bone in ["thigh_L","thigh_R","shin_L","shin_R","foot_L","foot_R"]:
+	for bone in ["LeftUpLeg","RightUpLeg","LeftLeg","RightLeg","LeftFoot","RightFoot","LeftToeBase","RightToeBase"]:
 		if path.ends_with(":"+bone): return true
-	return false
+	return path.ends_with(":Hips") and animation.track_get_type(index)==Animation.TYPE_POSITION_3D
 
 func _build_leg_layer() -> void:
 	var owned: AnimationLibrary=animator.get_animation_library("").duplicate(true)
@@ -191,7 +126,7 @@ func _update_legs() -> void:
 	if desired!=leg_clip:
 		leg_animator.play(desired,0.12)
 		leg_clip=desired
-	leg_animator.speed_scale=clampf(motion_speed/4.0,0.7,1.8) if desired=="run" else 1.0
+	leg_animator.speed_scale=clampf(motion_speed/3.6,0.7,1.9) if desired=="run" else 1.0
 
 func _choose_cast(action: String) -> String:
 	if action in ["skill","heavy","ultimate"]: return "cast_left"
@@ -216,7 +151,7 @@ func update_player(snapshot: Dictionary) -> void:
 	if not initialized or position.distance_to(destination)>5:
 		position=destination
 		initialized=true
-	if not is_local: rotation.y=lerp_angle(rotation.y,float(snapshot.aim),0.4)
+	destination_yaw=float(snapshot.aim)
 	if not snapshot.get("alive",true):
 		anticipation_time=0
 		animator.speed_scale=1
@@ -281,11 +216,7 @@ func _process(delta: float) -> void:
 	var before:=position
 	position=position.lerp(destination,1-exp(-delta*18))
 	var velocity: Vector3=(position-before)/maxf(delta,0.0001)
+	if not is_local: rotation.y=lerp_angle(rotation.y,destination_yaw,1-exp(-delta*18))
 	motion_speed=lerpf(motion_speed,Vector2(velocity.x,velocity.z).length(),1-exp(-delta*12))
 	_update_legs()
-	if garment:
-		var local_velocity: Vector3=velocity.rotated(Vector3.UP,-rotation.y)
-		var sway:=Vector2(clampf(local_velocity.z*0.025,-0.16,0.16),clampf(local_velocity.x*0.018,-0.12,0.12))
-		garment_sway=garment_sway.lerp(sway,1-exp(-delta*7))
-		garment.rotation=Vector3(garment_sway.y,0,garment_sway.x)
-	rotation.z=lerp(rotation.z,0.0 if data.get("alive",true) else PI/2,1-exp(-delta*6))
+	rotation.z=0

@@ -1,19 +1,27 @@
 {
-  "build": "0.5.0-preview",
+  "build": "0.6.0-preview",
   "engine": "4.8.stable.official.6b1d9928d",
   "kind": "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.",
   "artifacts": {
     "element-arena-android.apk": {
-      "bytes": 29350398,
-      "sha256": "aac8d0e3c089540fec1632f30a207be5698cb10da6bf3185bacfd300bb559983"
+      "bytes": 36299608,
+      "sha256": "385051ae74bf1dfce527d50b34df6902dd7aaa7dc361181bfae8560735693965"
     },
     "element-arena-macos.zip": {
-      "bytes": 30832353,
-      "sha256": "a75fc6f1b14fce003f1cd1ce7e7d868f6d9528bcc2612a87bb80f765e1528855"
+      "bytes": 37657186,
+      "sha256": "b68b3c5153f3a59fadd885252e317509f1ec4432493a0afae945501a77b2533d"
     },
-    "godot-motion-0.5.mp4": {
-      "bytes": 8320893,
-      "sha256": "57aff17c4565e8a6ad682ff1be4a4c93cc821dd0b0090fe8ff1bd121bc7368ed"
+    "godot-motion-0.6.mp4": {
+      "bytes": 8053323,
+      "sha256": "296b6ac151a9da88f3bfb96c6173b08b1514d2a131a4cfd85ead18037db33528"
+    },
+    "godot-character-comparison-0.6.png": {
+      "bytes": 1096524,
+      "sha256": "5292c60c48eba17acb441d34f0067134446a863e6870e58454255fc4b0380a68"
+    },
+    "godot-character-detail-0.6.png": {
+      "bytes": 735006,
+      "sha256": "80c279ba8f66a7e7b35241a6d3f1a6106d0b1bec70ad854f0486abb2ef8e3b1f"
     }
   }
 }

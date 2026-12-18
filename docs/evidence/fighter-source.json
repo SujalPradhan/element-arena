@@ -1,0 +1,157 @@
+{
+  "generator": "Ara 3D Gen",
+  "source": "https://github.com/TuriaArt/3d-gen-TU",
+  "revision": "3d78dcad462feeeb64db7fe667a7c34105a10a45",
+  "assetLicense": "CC0-1.0",
+  "codeLicense": "MIT",
+  "makehumanRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "params": {
+    "name": "Element fighter",
+    "seed": 1,
+    "gender": 1,
+    "age": 0.67,
+    "muscle": 0.77,
+    "weight": 0.43,
+    "height": 0.55,
+    "proportions": 0.85,
+    "african": 0.05,
+    "asian": 0.85,
+    "caucasian": 0.1,
+    "breastSize": 0.5,
+    "breastFirmness": 0.5,
+    "modifiers": {
+      "chin/chin-width": 0.45,
+      "chin/chin-prominent": 0.28,
+      "head/head-square": 0.25,
+      "head/head-age": 0.35,
+      "cheek/cheek-bones": 0.25
+    },
+    "skin": "middleage_asian_male",
+    "skinTint": "#ffffff",
+    "eyes": "brownlight",
+    "eyebrows": "eyebrow001",
+    "eyelashes": "eyelashes01",
+    "hair": "none",
+    "hairTint": "#35302a",
+    "hairColor": "#2a1e16",
+    "facialHair": "none",
+    "beardColor": "#241a13",
+    "tattoos": [],
+    "tattooInk": "#1c2128",
+    "earrings": "none",
+    "earringMetal": "gold",
+    "outfit": "none",
+    "top": "long_tunic",
+    "bottom": "trousers",
+    "underwear": true,
+    "accessories": [
+      "waist_sash",
+      "arm_wraps"
+    ],
+    "garmentStyles": {
+      "long_tunic": {
+        "pattern": "solid",
+        "color": "#a5a298",
+        "color2": "#807e70"
+      },
+      "trousers": {
+        "pattern": "solid",
+        "color": "#424840"
+      },
+      "waist_sash": {
+        "pattern": "solid",
+        "color": "#827052"
+      },
+      "arm_wraps": {
+        "pattern": "solid",
+        "color": "#a19b89"
+      }
+    },
+    "shoes": "sandals",
+    "hat": "none",
+    "outfitTint": "#ffffff",
+    "detail": "medium",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "A",
+    "animations": true,
+    "weapon": "none"
+  },
+  "inputs": {
+    "catalog.json": {
+      "bytes": 65770,
+      "sha256": "4253d72cbdf25518d1ee344a3e0549020068fdcac6f8eae628ff665dcfdbf980"
+    },
+    "base.pack": {
+      "bytes": 615072,
+      "sha256": "2ddae56d0937e3a672126caedb55cb1a189e2c8330ccf50886a93f657853667d"
+    },
+    "targets.pack": {
+      "bytes": 6455755,
+      "sha256": "f5e2427700fc84acf6d42b2020d4f74fe0141ced8a5f52e5be20460f1a11f897"
+    },
+    "proxies/eyebrows_eyebrow001.pack": {
+      "bytes": 4874,
+      "sha256": "dfc702bcfbd25aa7e368a6a60f993aa54bca6387b07152ea5382579bd6aabcc8"
+    },
+    "proxies/eyelashes_eyelashes01.pack": {
+      "bytes": 5311,
+      "sha256": "8032fa5b449a859a71d29d8548035da9c811adfbadd813783a70085c0a65558a"
+    },
+    "proxies/eyes_high-poly.pack": {
+      "bytes": 34811,
+      "sha256": "af218e6030628e0372831a3563b918439ea1c85e7ef7f883789bc9383acedb1d"
+    },
+    "textures/skin_middleage_asian_male.jpg": {
+      "bytes": 305178,
+      "sha256": "5821e455c9703031039f59c582ea1f444012b71e893b7e91f5439a8aa11fabd0"
+    },
+    "textures/eyes_brownlight.png": {
+      "bytes": 292436,
+      "sha256": "cd20f45d31fbd1a3dcfe711662a58fb21f868b272e56c23d0033e915dae63239"
+    },
+    "textures/eyebrows_eyebrow001.png": {
+      "bytes": 34504,
+      "sha256": "db8d5c28f21192bddfd00b4b80e4926c0d66687dfe89a880f1d826ffa7582ca6"
+    },
+    "textures/eyelashes_eyelashes01.png": {
+      "bytes": 53144,
+      "sha256": "1ea7becc92b38bc18bf3c610cac1e67ad8f020d694f48246f5a592101406f0e6"
+    }
+  },
+  "vertices": 20451,
+  "triangles": 36172,
+  "bones": 69,
+  "materials": [
+    "Skin",
+    "Eyes",
+    "Eyebrows",
+    "Eyelashes",
+    "Trousers",
+    "Woven tunic",
+    "Woven tunic",
+    "Waist sash",
+    "Waist sash",
+    "Arm wraps",
+    "Sandal soles",
+    "Sandal straps"
+  ],
+  "clips": [
+    "idle",
+    "guard",
+    "cast",
+    "cast_alternate",
+    "run",
+    "jump",
+    "hit",
+    "defeat",
+    "cast_left",
+    "dodge"
+  ],
+  "maximumTextureDimension": 2048,
+  "garmentTextureDimension": 1024,
+  "output": {
+    "bytes": 6628216,
+    "sha256": "6169488fe4a264264b46684fc247ff18278c9308f3787f1edd4585988fb4202f"
+  }
+}

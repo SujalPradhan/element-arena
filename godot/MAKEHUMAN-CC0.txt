@@ -1,4 +1,4 @@
-Human face and hands adapted from MakeHuman core base mesh.
+Human body, skin, rig data and proxies derived from MakeHuman core assets.
 Source: https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482
 Asset license: CC0 1.0 Universal.
 

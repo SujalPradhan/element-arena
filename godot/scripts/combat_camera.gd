@@ -3,7 +3,7 @@ extends RefCounted
 static func solve(player: Vector3, yaw: float, pitch: float, opponent: Variant=null, walls: Array=[]) -> Dictionary:
 	var forward:=Vector3(sin(yaw),0,cos(yaw))
 	var right:=Vector3(cos(yaw),0,-sin(yaw))
-	var distance: float=5.6
+	var distance: float=4.8
 	var look:=player+forward*1.9+Vector3.UP*1.35
 	if opponent is Vector3:
 		var gap: float=player.distance_to(opponent)

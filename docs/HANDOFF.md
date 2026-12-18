@@ -4,11 +4,19 @@ Updated 18 December 2026. Current direction: Android-first Godot native game, iO
 
 Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
+## Current 0.6 graphics pass
+
+The user rejected 0.5 as childish and requested graphics only. Complete Ara/MakeHuman body, garments, photo skin, fingers and ten clips replace the native primitive figure. Godot, Sculta temple, browser art, inputs and authoritative combat remain. Read [research/provenance and before/after](GRAPHICS-RESEARCH-0.6.md) before changing assets. The earlier BoneDry/anatomy workflow below is historical and is excluded from native export.
+
+Current checks: 20 Node tests, 81 native assertions, actual per-element/close-up/comparison Metal renders, four actual Godot WSS clients, exported Mac launch, Android code 5 signature with corrupted negative control. Four-client M4 median 16.658 ms / p95 17.377 ms at a 60 FPS cap, 1280×720. No physical Poco test or iOS build. The 15-second 0.6 MP4 uses frame-post-draw capture, not force_draw, which caused recording-only particle artifacts.
+
+Source and ticket drafts are local only. Authorized GCP release status is in RELEASE.md. Next: show the new comparison/video to the user, install on Poco, measure sustained performance before increasing the art budget. User visual acceptance and reel parity remain open.
+
 ## Files
 
 - `godot/scripts/main.gd`: native home, lobby, HUD, camera, desktop input, quality/menu and room flow.
 - `godot/scripts/arena.gd`: merged Sculta assets, temple and Mobile renderer environment.
-- `godot/scripts/bender.gd`: imported skin, clips, costume bone attachments and actor updates.
+- `godot/scripts/bender.gd`: complete textured fighter, independent upper/leg clips and actor updates.
 - `godot/scripts/practice.gd`: local visual-only exploration mode.
 - `godot/scripts/touch_controls.gd`: independent finger ownership for movement, aim and held abilities.
 - `godot/scripts/connection.gd`: WSS transport, room identity and bounded reconnect.
@@ -21,7 +29,7 @@ Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations
 
 The latest global user instructions say not to post, push or comment on GitHub/Slack. Keep changes and ticket drafts local; the user publishes them. Earlier explicit GCP preview deployment authorization still applies. Source and draft tickets must clearly distinguish built, committed, pushed and deployed stages. See RELEASE.md for the live record.
 
-## Verified
+## Previous verification
 
 Native Godot import/start, nine clips/attachments, solo/multitouch/menu checks and four native WSS clients passed. Public damage/reconnect and a rendered four-player Mac viewport were exercised. Android APK exported and signatures verified against a deliberately corrupted negative control. Mac archive exported and its generated app launched. Node suite and web production build passed. Raw checks, screenshots and build hashes are in `docs/evidence`.
 

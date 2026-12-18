@@ -45,7 +45,7 @@ func _run() -> void:
 	for i in 240: budget.step(0.04)
 	require(budget.scale==budget.nominal_scale,"desktop does not silently adapt resolution")
 	var camera_clear: Dictionary=CombatCamera.solve(Vector3.ZERO,0,0.28)
-	require(not camera_clear.obstructed and camera_clear.position.z<-5,"open camera keeps shoulder distance")
+	require(not camera_clear.obstructed and camera_clear.position.z<-4.5,"open camera keeps shoulder distance")
 	var camera_pillar: Dictionary=CombatCamera.solve(Vector3(0,0,17),0,0.28)
 	require(camera_pillar.obstructed and camera_pillar.position.z>15.5,"camera segment crossing a pillar is clipped before contact")
 	var camera_wall: Dictionary=CombatCamera.solve(Vector3.ZERO,0,0.28,null,[{"x":0,"z":-3,"radius":1}])
@@ -84,7 +84,7 @@ func _run() -> void:
 	for clip in ["idle","run","cast","cast_left","cast_alternate","guard","hit","jump","dodge","defeat"]:
 		require(clips.has(clip),"character clip "+clip)
 	var skeleton: Skeleton3D=actor._find_type(actor.model,"Skeleton3D")
-	var arm: int=skeleton.find_bone("forearm_R")
+	var arm: int=skeleton.find_bone("RightForeArm")
 	actor.current_clip=""
 	actor.play("cast")
 	actor.animator.play("cast",0)
@@ -113,8 +113,14 @@ func _run() -> void:
 	require(actor.current_clip=="defeat" and actor.anticipation_time==0 and actor.animator.speed_scale==1,"defeat cancels a held windup")
 	actor.update_player(player)
 	require(game.render_budget.native_size==Vector2(root.size),"runtime budget uses actual window pixels")
-	require(actor.find_children("*","BoneAttachment3D",true,false).size()==17,"all anatomical and clothing attachments exist")
-	require(actor.leg_animator.get_animation("run").get_track_count()==12,"independent gait contains six leg position and rotation tracks")
+	require(skeleton.get_bone_count()>=60 and skeleton.find_bone("RightHandIndex3")>=0,"complete skinned body includes articulated fingers")
+	var leg_paths: Array[String]=[]
+	for index in actor.leg_animator.get_animation("run").get_track_count():
+		leg_paths.append(str(actor.leg_animator.get_animation("run").track_get_path(index)))
+	var complete_legs: bool=true
+	for bone in ["LeftUpLeg","RightUpLeg","LeftLeg","RightLeg","LeftFoot","RightFoot"]:
+		if not leg_paths.any(func(path: String): return path.ends_with(":"+bone)): complete_legs=false
+	require(complete_legs,"independent gait owns all six leg joints")
 	actor.motion_speed=4
 	actor.react_action("primary")
 	actor._update_legs()
@@ -126,7 +132,12 @@ func _run() -> void:
 	require(actor.action_clip!=first_cast and actor.leg_clip=="run" and actor.leg_animator.current_animation_position==phase,"alternating palm casts preserve gait phase")
 	var second: Node3D=load("res://scripts/bender.gd").new()
 	game.add_child(second)
-	require(second.leg_animator.get_animation("run").get_track_count()==12 and actor.leg_animator.get_animation("run").get_track_count()==12,"each player owns a complete independent leg layer")
+	require(second.leg_animator.get_animation("run").get_track_count()==leg_paths.size() and complete_legs,"each player owns a complete independent leg layer")
+	second.update_player({"x":0,"y":0,"z":0,"aim":0,"alive":true})
+	second.update_player({"x":0,"y":0,"z":0,"aim":1.2,"alive":true})
+	require(is_zero_approx(second.rotation.y),"remote snapshot does not step the rendered facing")
+	second._process(1.0/60)
+	require(second.rotation.y>0 and second.rotation.y<1.2,"remote facing eases at render rate")
 	second.queue_free()
 	actor.motion_speed=0
 	actor.react_hit()

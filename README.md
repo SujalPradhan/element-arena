@@ -7,6 +7,7 @@ A four-player elemental arena game for the browser. The intended visual target i
 **Browser checkpoint:** The game now includes a modeled temple, skinned animated wardens, reflective water, contact shadows, layered clouds, elemental effects and graphics settings. Combat tuning remains original to this preview; it is not an exact reproduction of the reference.
 
 - [Godot native preview](docs/GODOT.md)
+- [0.6 character comparison and source research](docs/GRAPHICS-RESEARCH-0.6.md)
 - [Tools and engine assessment](docs/TOOLCHAIN-ASSESSMENT.md)
 - [Reference inventory](docs/REFERENCES.md)
 - [Graphics acceptance criteria](docs/GRAPHICS-TARGET.md)
@@ -58,6 +59,6 @@ The web bundle and WebSocket server must be hosted together or routed consistent
 
 ## Asset workflow
 
-Use Sculta for authored geometry. Foundry demonstrates a compatible Sculta + Three.js workflow. Keep source `.sculta` files and generated GLBs together. BoneDry v0.2.0 supplies the rig/body; the native build bakes ten clips with custom limb trajectories. Sculta clothing and prepared CC0 anatomical face/hands attach downstream to named bones. See the provenance document for build commands and preview limitations. Blender is excluded by the project direction.
+Use Sculta for authored temple geometry. Foundry demonstrates a compatible Sculta + Three.js workflow. Keep source `.sculta` files and generated GLBs together. Native 0.6 uses a complete Ara/MakeHuman textured human with skinned garments, hands and ten clips. The earlier BoneDry figure remains in the browser and historical previews. See [current character workflow](docs/GRAPHICS-RESEARCH-0.6.md) and [asset provenance](docs/ASSET-PROVENANCE.md). Blender is excluded by the project direction.
 
 The project source is MIT licensed. Third-party tools and assets retain their own licenses. Sculta is an offline development dependency for asset builds; it is not imported into either game client.

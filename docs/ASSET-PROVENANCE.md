@@ -1,5 +1,7 @@
 # Preview asset provenance
 
+Current native 0.6 replaces the historical character pipelines below with a complete Ara/MakeHuman fighter. See [pinned sources, licenses, exact hashes and reproducible build](GRAPHICS-RESEARCH-0.6.md). The browser retains its earlier character. Sculta remains the temple authoring tool.
+
 The temple architecture, costume attachments, earth wall and ice lance are original parametric assets authored in `assets/sculta/`. `npm run assets` evaluates them with Sculta 0.4.7 in strict isolated sessions, creates UVs and exports Y-up GLBs. `public/models/manifest.json` records source files, part names, exact sizes and SHA-256 hashes. The game serves the exported models; Sculta WASM is not part of the browser bundle.
 
 The bender body, skinning, cloth mesh and eight animation clips were exported from BoneDry v0.2.0 using `assets/animation/bender.bd`. The release archive was downloaded from the official repository and its SHA-256 matched the release's published SHA256SUMS:

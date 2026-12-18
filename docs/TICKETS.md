@@ -14,3 +14,7 @@ The repository issues are the source of work status. Each issue includes scope, 
 | [[P1 Quality] Set graphics tiers and verify loading, accessibility, touch and GPU budgets](https://github.com/SujalPradhan/element-arena/issues/8) | open |
 
 The latest Android-first Godot work is tracked locally in [GITHUB-DRAFTS.md](GITHUB-DRAFTS.md), ready for the user to publish. Existing issue states above were read without posting updates. See [GODOT.md](GODOT.md) for implementation and remaining physical-device acceptance.
+
+## Local 0.6 checkpoint
+
+Graphics replacement and source research for issues 2, 3, 4 and 8 are prepared in [GITHUB-DRAFTS.md](GITHUB-DRAFTS.md). Twenty Node tests and 81 native assertions pass; new screenshots and a motion preview are available. No issue has been posted or closed. Phone performance and user art acceptance remain open.

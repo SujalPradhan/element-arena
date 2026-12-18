@@ -1,0 +1,54 @@
+{
+  "name": "Element fighter",
+  "gender": 1,
+  "age": 0.67,
+  "muscle": 0.77,
+  "weight": 0.43,
+  "height": 0.55,
+  "proportions": 0.85,
+  "african": 0.05,
+  "asian": 0.85,
+  "caucasian": 0.1,
+  "outfit": "none",
+  "top": "long_tunic",
+  "bottom": "trousers",
+  "shoes": "sandals",
+  "hair": "none",
+  "hairTint": "#35302a",
+  "facialHair": "none",
+  "accessories": [
+    "waist_sash",
+    "arm_wraps"
+  ],
+  "garmentStyles": {
+    "long_tunic": {
+      "pattern": "solid",
+      "color": "#a5a298",
+      "color2": "#807e70"
+    },
+    "trousers": {
+      "pattern": "solid",
+      "color": "#424840"
+    },
+    "waist_sash": {
+      "pattern": "solid",
+      "color": "#827052"
+    },
+    "arm_wraps": {
+      "pattern": "solid",
+      "color": "#a19b89"
+    }
+  },
+  "skin": "middleage_asian_male",
+  "detail": "medium",
+  "faceBones": true,
+  "weapon": "none",
+  "animations": true,
+  "modifiers": {
+    "chin/chin-width": 0.45,
+    "chin/chin-prominent": 0.28,
+    "head/head-square": 0.25,
+    "head/head-age": 0.35,
+    "cheek/cheek-bones": 0.25
+  }
+}

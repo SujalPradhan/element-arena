@@ -4,18 +4,24 @@ Public downloads: https://element-arena-1028298736805.us-central1.run.app/native
 
 Updated 18 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
 
+## Current 0.6 graphics preview
+
+The user rejected the 0.5 figure. Native 0.6 replaces the complete body, skin, clothes and rig with Ara/MakeHuman assets. This is a graphics-only update; server combat, controls and browser art remain unchanged. [Before/after, repositories, licenses and rebuild instructions](GRAPHICS-RESEARCH-0.6.md).
+
+Twenty Node tests and 81 native assertions pass, including four actual Godot WSS clients. The Mac archive launches; Android code 5 exports and passes signature verification with a corrupted negative control. A capped four-client M4 render recorded 16.658 ms median / 17.377 ms p95 at 1280×720. No physical Poco installation or sustained performance has been checked. Current source and ticket drafts remain local. See [release state](RELEASE.md) for deployment details.
+
 ## Decision
 
-Choose Godot with GDScript and its Mobile renderer. It imports the existing Sculta/BoneDry GLBs, runs natively on the user's M4 MacBook Air, has native multitouch input, and can use the current authoritative WSS backend. This avoids moving the room simulation or maintaining a second combat rules implementation for multiplayer. Godot is a better fit for this native mobile iteration than expanding the browser client. A change of engine alone does not establish better controls or finished graphics.
+Choose Godot with GDScript and its Mobile renderer. It imports the Sculta temple and Ara/MakeHuman character GLBs, runs natively on the user's M4 MacBook Air, has native multitouch input, and can use the current authoritative WSS backend. This avoids moving the room simulation or maintaining a second combat rules implementation for multiplayer. Godot is a better fit for this native mobile iteration than expanding the browser client. A change of engine alone does not establish better controls or finished graphics.
 
-POCO lists a Snapdragon 778G and Adreno 642L for the X5 Pro. Treat it as a mobile performance target, not as a desktop graphics budget. Start at Balanced, capped at 1280×720 internal 3D pixels while preserving aspect ratio (1280×576 on a 2400×1080 display). High caps at 1920×1080 and enables glow/2x MSAA. Mobile resolution can adapt downward after sustained slow frames and recover slowly; the menu offers a 30 or 60 FPS cap and optional frame-time/resolution/RTT display. Neither setting has been benchmarked on a physical Poco. The phone's 120 Hz display is not a promise of 120 FPS gameplay.
+POCO lists a Snapdragon 778G and Adreno 642L for the X5 Pro. Treat it as a mobile performance target, not as a desktop graphics budget. Start at Balanced, capped at 1280×720 internal 3D pixels while preserving aspect ratio (1280×576 on a 2400×1080 display). High caps at 1920×1080 and enables glow. Both tiers now use 2x MSAA. Mobile resolution can adapt downward after sustained slow frames and recover slowly; the menu offers a 30 or 60 FPS cap and optional frame-time/resolution/RTT display. Neither setting has been benchmarked on a physical Poco. The phone's 120 Hz display is not a promise of 120 FPS gameplay.
 
 Sources: [POCO specifications](https://www.po.co/global/product/poco-x5-pro-5g/specs/), [Godot renderer guide](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html), [Android export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html), [iOS export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html).
 
 ## Implemented
 
 - Sculta island, gateway, pillars, braziers, earth wall, ice lance and costume GLBs. Original sources remain in `assets/sculta`. `tools/sync-godot-assets.mjs` copies and independently hashes the runtime GLBs.
-- Real skinned BoneDry character, ten native clips and Sculta human face/hands/clothing attachments on named bones. There are no Blender dependencies.
+- Complete Ara/MakeHuman textured character, skinned garments, articulated fingers and ten native clips. See [0.6 source and comparison](GRAPHICS-RESEARCH-0.6.md). There are no Blender dependencies.
 - Stone shading, animated water, reflection probe, directional shadows, sky/fog, vegetation, banners and elemental visual effects. This remains an early stylized port, below the requested final fidelity.
 - Solo Explore with walking, aiming, abilities, all four elements and automatic respawn. No room/server is needed for this mode. Its effects are a local preview, not the authoritative multiplayer simulation.
 - Native WebSocket client using the existing Cloud Run server. Room codes, four-player cap, host start, authoritative damage/rounds, target lock, reconnect and return-to-lobby use the existing protocol.
@@ -27,7 +33,7 @@ Sources: [POCO specifications](https://www.po.co/global/product/poco-x5-pro-5g/s
 Open `godot/project.godot` in Godot 4.8 and press Play. The downloaded editor is at `../../work/tools/godot/Godot.app` relative to this repository. It was verified against the official release SHA-512 before execution. The official export-template archive was also checksum verified.
 
 ```sh
-BONEDRY_BIN=/path/to/verified/bonedry npm run character:native
+ARA_ROOT=/path/to/pinned/ara /path/to/pinned/ara/node_modules/.bin/tsx tools/build-realistic-character.mjs
 node tools/sync-godot-assets.mjs
 "$GODOT_BIN" --headless --editor --path godot --import --quit
 "$GODOT_BIN" --path godot -- --explore
@@ -43,7 +49,7 @@ Set `GODOT_BIN` to the editor executable before using these commands. Android ex
 
 The Android APK is a test build, not a Play Store AAB. The Mac archive is unsigned and not notarized. iOS has a placeholder export preset but was not exported: full Xcode and Apple signing/provisioning are unavailable. Do not claim an iOS build exists.
 
-## Checks performed
+## Earlier port checks
 
 - Godot asset import and runtime start; all ten native character clips and costume attachments imported. The body has no UVs, so tangent generation is disabled for that GLB; no tangent-dependent body material is used.
 - Headless native tests: invalid actions/elements, movement, all element skills/heavies, respawn, home/explore/exit, real skin/clips, material merging, simulated two-finger movement/cast, independent release, menu input reset, element changes.
@@ -60,7 +66,7 @@ Evidence: [native checks](evidence/godot-checks.json), [solo frame data](evidenc
 
 Install and launch the APK on the Poco X5 Pro. Exercise move/look/cast simultaneously, menu/background/resume, edge respawn, graphics changes and a full four-person match over separate internet connections. Compare enjoyment and camera comfort against the laptop build using the same map and abilities. Run a sustained 10–15 minute fight and record frame time, temperature, battery and device/OS version. Current automated touch checks cannot establish comfort or thermal stability.
 
-The port does not yet reproduce the browser's complete shader/post-processing art, nor the original reel's unknown animation/combat tuning. Real cloth, ragdolls, finger articulation, persistent/scaled rooms and final high-fidelity art remain unfinished. Do not call this final parity or mobile performance validated.
+The port does not yet reproduce the browser's complete shader/post-processing art, nor the original reel's unknown animation/combat tuning. Fingers articulate in 0.6; expressive faces, real cloth, ragdolls, persistent/scaled rooms and final high-fidelity art remain unfinished. Do not call this final parity or mobile performance validated.
 
 
 ## 0.3 visual and control update

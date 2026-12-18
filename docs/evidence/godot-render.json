@@ -1,13 +1,13 @@
 {
-  "draw_calls": 199.0,
+  "draw_calls": 117.0,
   "driver": "metal",
   "engine": "4.8-stable (official)",
   "frames": 240,
   "gpu": "Apple M4 (Apple9)",
   "kind": "Native macOS renderer, one local explorer, simulated phone layout. Not an Android device benchmark.",
-  "median_ms": 16.66,
-  "objects": 524.0,
-  "p95_ms": 17.455,
+  "median_ms": 16.661,
+  "objects": 442.0,
+  "p95_ms": 18.309,
   "renderer": "mobile",
   "scale": 0.888888895511627,
   "viewport": "(1600.0, 720.0)"

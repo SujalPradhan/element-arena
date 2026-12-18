@@ -17,7 +17,7 @@ func _run() -> void:
 		game._action("skill")
 		for i in 6: await process_frame
 		RenderingServer.force_draw()
-		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-"+game.selected+"-0.5.png"))
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-"+game.selected+"-0.6.png"))
 	game.start_explore()
 	for i in 70: await process_frame
 	game.set_process(false)
@@ -26,13 +26,14 @@ func _run() -> void:
 	game.camera.look_at(player+Vector3(0,1.15,0))
 	for i in 3: await process_frame
 	RenderingServer.force_draw()
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-character-0.5.png"))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-character-0.6.png"))
 	game.ui.hide()
-	game.camera.position=player+Vector3(0.2,1.82,-1.45)
-	game.camera.look_at(player+Vector3(0,1.58,0))
+	game.camera.fov=35
+	game.camera.position=player+Vector3(0.12,1.53,-1.8)
+	game.camera.look_at(player+Vector3(0,1.38,0))
 	for i in 3: await process_frame
 	RenderingServer.force_draw()
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-character-detail-0.5.png"))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-character-detail-0.6.png"))
 	game.queue_free()
 	await process_frame
 	quit()

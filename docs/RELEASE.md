@@ -1,4 +1,18 @@
-# Godot native preview 0.5
+# Godot native preview 0.6
+
+Built locally, deployment pending. 18 December 2026.
+
+Graphics-only replacement of the native figure with a complete Ara/MakeHuman textured human, skinned clothing and fingers. Revised poses and continuous upper/leg animation, render-rate facing, closer camera, balanced ambient light, 2x MSAA and textured distant rocks. Controls, authoritative combat and browser art are unchanged. [Actual comparison and source research](GRAPHICS-RESEARCH-0.6.md).
+
+Android debug-signed arm64 code 5 / 0.6.0-preview: 36,299,608 bytes. Unsigned Apple Silicon Mac ZIP: 37,657,186 bytes. Both export; Mac launches, Android signature passes and a deliberately modified copy fails. [Artifact hashes](evidence/godot-build.json).
+
+Twenty Node tests and 81 Godot assertions pass. Actual Metal Mobile rendering covers each element, close-up and four automated WSS clients. Short M4 four-client frame pacing: 16.658 ms median, 17.377 ms p95, 156 draw calls, 1280×720 scale 1, capped at 60 FPS. The MP4 is 15-second scripted solo footage, not a network or phone benchmark.
+
+Physical Poco installation, sustained FPS, heat and touch comfort remain unverified. iOS remains unbuilt. New art is for user review, not claimed final photorealism or exact reel parity. Source and ticket drafts remain local; nothing is pushed or posted to GitHub.
+
+---
+
+# Previous Godot native preview 0.5
 
 Deployed and verified 18 December 2026.
 
