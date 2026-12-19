@@ -1,7 +1,9 @@
 {
-  "build": "0.7.0-preview",
-  "sha256": "164cb00b8b39b95155ec3f2dddba4ab5acffccb3bb4ae8ebf8789b23ec6e193d",
+  "build": "0.8.0-preview",
+  "sha256": "7f427ce0b9de0edb7b8b04fef33c829b4cb32f7325f9eadff496ce566636eaf7",
   "original_signature_valid": true,
   "modified_apk_rejected": true,
-  "kind": "APK integrity verification with a deliberately modified negative control. Not Android installation testing."
+  "same_signing_certificate_as_0_7": true,
+  "certificateContinuity": "Matches the earlier verified 0.8 candidate, which was checked against 0.7.",
+  "kind": "APK signature/integrity and update-certificate check; not physical Android installation."
 }

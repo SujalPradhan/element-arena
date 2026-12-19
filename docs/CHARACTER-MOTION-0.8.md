@@ -1,5 +1,7 @@
 # Character motion 0.8
 
+Historical branch handoff at a826fa3. The branch has since been merged. COMBINED-0.8.md records the four additional styles, control/feedback integration and subsequent foot-placement fixes. The measurements and limitations below describe the branch before that integration.
+
 19 December 2026. Scope: the fighter character only. No arena, VFX, server, protocol, input, `main.gd`, `practice.gd`, `effects.gd`, `arena.gd` or `shared/` changes. Mobile renderer and existing character interfaces are unchanged. Branch `character/motion-0.8`, local commits only.
 
 [Before and after, same scripted run](evidence/character-0.8/before-after.mp4). Both halves are actual Godot Mobile renders on Mac (Metal, fixed 60 Hz step, 1280×720). The left half is 0.7 (commit b3030a0), the right half is this branch. The run covers idle, run, stop, strafes, backpedal, diagonal, turn in place, standing and moving palm casts, guard, guard sidestep, heavy and skill casts, dash, hit, jump and settle. Matching stills are in [before-after-stills.jpg](evidence/character-0.8/before-after-stills.jpg) (pairs of 0.7 then 0.8: idle, strafe, run, palm cast, hit, feet). Single clips, stills and raw metrics are in `evidence/character-0.8/before/` and `after/`.

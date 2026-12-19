@@ -1,0 +1,33 @@
+{
+  "feet-fire": {
+    "slipPerMetre": 0.023226159381345625,
+    "lateralMinShinGapMetres": 0.174291551113129,
+    "minimumFootOffsetMetres": -6.06440007686615e-05,
+    "maximumBoneStepDegrees": 29.1440620186076
+  },
+  "feet-water": {
+    "slipPerMetre": 0.020225101721399793,
+    "lateralMinShinGapMetres": 0.163950681686401,
+    "minimumFootOffsetMetres": -2.90572643280029e-07,
+    "maximumBoneStepDegrees": 34.1416499626034
+  },
+  "feet-air": {
+    "slipPerMetre": 0.08143060795075262,
+    "lateralMinShinGapMetres": 0.163186475634575,
+    "minimumFootOffsetMetres": -3.62545251846313e-05,
+    "maximumBoneStepDegrees": 32.4343485569103
+  },
+  "feet-earth": {
+    "slipPerMetre": 0.051482842551575286,
+    "lateralMinShinGapMetres": 0.177670985460281,
+    "minimumFootOffsetMetres": -4.92073595523834e-05,
+    "maximumBoneStepDegrees": 30.9562956205195
+  },
+  "feet-disabled": {
+    "slipPerMetre": 0.929365582702761,
+    "lateralMinShinGapMetres": 0.238994345068932,
+    "minimumFootOffsetMetres": -0.0485726743936539,
+    "maximumBoneStepDegrees": 41.2782038527425
+  },
+  "kind": "Deterministic headless rendered-skeleton motion metrics; not physical-device performance or a general visual-quality score. Disabled is a rejected no-planting control. Air and earth captures include the final transition and floor guard; fire/water captures precede the floor guard."
+}

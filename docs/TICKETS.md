@@ -22,3 +22,7 @@ Graphics replacement and source research for issues 2, 3, 4 and 8 are prepared i
 ## Local 0.7 checkpoint
 
 Graphics and motion changes for issues 2, 3, 5 and 8 are prepared in GITHUB-DRAFTS.md. The 24-second native movie, per-element renders and pixel evidence show the new motion/effects. 20 Node tests and 91 native assertions pass; local Android/Mac builds are prepared. User visual acceptance and physical Poco performance remain open. No GitHub update was posted. See RELEASE.md for the exact deployed stage.
+
+## Combined 0.8 checkpoint
+
+Issues 2, 3, 5, 7 and 8 have a local combined draft in GITHUB-DRAFTS.md. Acceptance for this pass is correctly directed keyboard/touch movement, four video-inspired styles with matching limb effects, stronger skill feedback, and complete hosted installer downloads. COMBINED-0.8.md lists changed behavior, evidence and limitations; RELEASE.md records deployment separately. Claude's animation branch is merged. Physical Poco testing and user visual acceptance remain open. No GitHub issue was posted or closed.

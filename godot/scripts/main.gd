@@ -26,6 +26,7 @@ var selected: String="air"
 var yaw: float=PI
 var pitch: float=0.28
 var camera_initialized: bool=false
+var camera_base_position:=Vector3.ZERO
 var render_budget: RefCounted=RenderBudget.new()
 var target_fps: int=60
 var show_diagnostics: bool=false
@@ -271,6 +272,9 @@ func _build_ui() -> void:
 	var sound_button:=_button("Sound: on",func(): sound.set_enabled(not sound.enabled))
 	sound_button.pressed.connect(func(): sound_button.text="Sound: on" if sound.enabled else "Sound: off")
 	menu_box.add_child(sound_button)
+	var motion_button:=_button("Camera motion and vibration: on",func(): feedback.set_motion_enabled(not feedback.motion_enabled))
+	motion_button.pressed.connect(func(): motion_button.text="Camera motion and vibration: on" if feedback.motion_enabled else "Camera motion and vibration: off")
+	menu_box.add_child(motion_button)
 	var frame_button:=_button("Target: 60 FPS",func(): target_fps=30 if target_fps==60 else 60; _refresh_budget(true))
 	frame_button.pressed.connect(func(): frame_button.text="Target: %d FPS"%target_fps)
 	menu_box.add_child(frame_button)
@@ -295,6 +299,9 @@ func _build_ui() -> void:
 	ui.add_child(diagnostics_label)
 	feedback=CombatFeedback.new()
 	ui.add_child(feedback)
+	feedback.haptic_requested.connect(func(duration: int, amplitude: float):
+		if OS.has_feature("mobile"): Input.vibrate_handheld(duration,amplitude)
+	)
 	menu.hide()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -452,6 +459,7 @@ func _handle_events(events: Array) -> void:
 			if actor:
 				actor.react_action(event.action)
 				sound.play_effect(event.element,event.action,actor.position)
+				_cast_feedback(actor,event.action)
 		elif event.type=="hit":
 			var victim: Node3D=actors.get(event.target)
 			if victim:
@@ -534,6 +542,7 @@ func _reset_input() -> void:
 	guard=false
 	mouse_look=false
 	if touch: touch.reset()
+	if feedback: feedback.trauma=0
 	if connection: connection.send({"type":"input","x":0,"z":0,"aim":yaw,"primary":false,"block":false})
 
 func _action(action: String) -> void:
@@ -550,6 +559,7 @@ func _action(action: String) -> void:
 		if practice.action(action):
 			actors[my_id].react_action(action)
 			sound.play_effect(practice.element,action,Vector3(practice.player.x,practice.player.y,practice.player.z))
+			_cast_feedback(actors[my_id],action)
 	else:
 		var me:=_me()
 		if float(me.cooldowns.get(action,0))>0.01: return
@@ -558,6 +568,10 @@ func _action(action: String) -> void:
 		pending_actions[action]=Time.get_ticks_msec()+900
 		if actors.has(my_id) and float(me.energy)>=6: actors[my_id].anticipate(action)
 		connection.send({"type":"action","action":action,"aim":yaw})
+
+func _cast_feedback(actor: Node3D, action: String) -> void:
+	effects.gesture(actor,action)
+	if actor.is_local and not menu.visible: feedback.cast(action)
 
 func _set_primary(held: bool) -> void:
 	var pressed: bool=held and not primary
@@ -605,7 +619,7 @@ func _movement() -> Vector2:
 	if menu.visible or not _me().get("alive",false): return Vector2.ZERO
 	var x: float=float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))+touch.movement.x
 	var forward: float=float(Input.is_physical_key_pressed(KEY_W))-float(Input.is_physical_key_pressed(KEY_S))-touch.movement.y
-	return Vector2(sin(yaw)*forward+cos(yaw)*x,cos(yaw)*forward-sin(yaw)*x).limit_length()
+	return Vector2(sin(yaw)*forward-cos(yaw)*x,cos(yaw)*forward+sin(yaw)*x).limit_length()
 
 func _process(delta: float) -> void:
 	home_time+=delta
@@ -635,6 +649,7 @@ func _process(delta: float) -> void:
 		if float(practice.player.cooldowns.primary)>previous_primary and primary:
 			actors[my_id].react_action("primary")
 			sound.play_effect(practice.element,"primary",Vector3(practice.player.x,practice.player.y,practice.player.z))
+			_cast_feedback(actors[my_id],"primary")
 		snapshot=practice.snapshot()
 		_update_actors()
 		effects.update_state(snapshot)
@@ -660,11 +675,14 @@ func _process(delta: float) -> void:
 			if player.id==target_id and player.alive: opponent=Vector3(player.x,player.get("y",0),player.z)
 	var framing: Dictionary=CombatCamera.solve(at,yaw,pitch,opponent,snapshot.get("walls",[]))
 	if not camera_initialized or framing.obstructed:
-		camera.position=framing.position
+		camera_base_position=framing.position
 		camera_initialized=true
 	else:
-		camera.position=camera.position.lerp(framing.position,1-exp(-delta*12))
+		camera_base_position=camera_base_position.lerp(framing.position,1-exp(-delta*12))
+	camera.position=camera_base_position
 	camera.look_at(framing.look)
+	camera.position+=camera.basis*feedback.camera_offset()
+	camera.fov=lerpf(camera.fov,60+feedback.trauma*2.5,1-exp(-delta*18))
 	feedback.active=not menu.visible and snapshot.phase=="playing" and me.alive
 	feedback.locked=locked and not target_id.is_empty()
 	var aim_at: Vector3=at+Vector3(sin(yaw)*8,1.1,cos(yaw)*8)

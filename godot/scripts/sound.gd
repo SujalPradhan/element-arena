@@ -25,10 +25,13 @@ func play_effect(element: String, action: String, at: Vector3) -> void:
 	voice.stop()
 	voice.stream=clips[key]
 	voice.position=at
-	voice.pitch_scale=0.78 if action in ["heavy","ultimate"] else 1.0
+	voice.pitch_scale=(0.65 if action=="ultimate" else 0.8 if action in ["heavy","skill"] else 1.0)*(0.97+(next_voice%3)*0.03)
+	voice.volume_db=-5 if action=="ultimate" else -8 if action in ["heavy","skill","hit"] else -12
 	voice.play()
 
 func set_enabled(value: bool) -> void:
 	enabled=value
 	if not enabled:
-		for voice in voices: voice.stop()
+		for voice in voices:
+			voice.stop()
+			voice.stream=null

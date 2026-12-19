@@ -72,6 +72,16 @@ test("new arm and finger animation moves without quaternion flips",async()=>{
    assert(first.angleTo(new Quaternion(...ready.values.slice(0,4)))<0.035,name+" starts at ready hands");
   }
  }
+ for(const style of ["fire","water","air","earth"]) {
+  const ready=asset.animations.find(a=>a.name===style+"_idle");assert(ready);
+  for(const name of ["guard","run","walk_back","strafe_left","strafe_right","cast","cast_alternate","cast_left","ultimate"])assert(asset.animations.some(a=>a.name===style+"_"+name));
+  for(const action of ["cast","cast_alternate","cast_left","ultimate"])for(const bone of ["RightHand","LeftHand"]) {
+   const track=asset.animations.find(a=>a.name===style+"_"+action).tracks.find(t=>t.name===bone+".quaternion");
+   const idle=ready.tracks.find(t=>t.name===bone+".quaternion");
+   assert(new Quaternion(...track.values.slice(0,4)).angleTo(new Quaternion(...idle.values.slice(0,4)))<0.035,style+" starts at its own ready pose");
+   assert(new Quaternion(...track.values.slice(-4)).angleTo(new Quaternion(...idle.values.slice(0,4)))<0.035,style+" recovers to its own ready pose");
+  }
+ }
  const mixer=new AnimationMixer(asset.scene);mixer.clipAction(cast).play();mixer.setTime(0.17);asset.scene.updateMatrixWorld(true);
  assert(asset.scene.getObjectByName("RightHand").matrixWorld.elements.every(Number.isFinite));
 });

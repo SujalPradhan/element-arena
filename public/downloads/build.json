@@ -1,27 +1,27 @@
 {
-  "build": "0.7.0-preview",
+  "build": "0.8.0-preview",
   "engine": "4.8.stable.official.6b1d9928d",
   "kind": "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.",
   "artifacts": {
     "element-arena-android.apk": {
-      "bytes": 36353095,
-      "sha256": "164cb00b8b39b95155ec3f2dddba4ab5acffccb3bb4ae8ebf8789b23ec6e193d"
+      "bytes": 36877624,
+      "sha256": "7f427ce0b9de0edb7b8b04fef33c829b4cb32f7325f9eadff496ce566636eaf7"
     },
     "element-arena-macos.zip": {
-      "bytes": 37707220,
-      "sha256": "7b68fd0276d03931a166196e2c99a78ae8406a77aea1307062746b17b09abcae"
+      "bytes": 38230211,
+      "sha256": "bc31d4a9eae5782bfeefae148e3f74711781bb1444b3b1dd6e58d8111497a083"
     },
-    "godot-motion-0.7.mp4": {
-      "bytes": 12075372,
-      "sha256": "a67227dfd69df7da5d27297a7222af52641f9602fb2479e9caa6dbdc6adcd6eb"
+    "godot-motion-0.8.mp4": {
+      "bytes": 15276514,
+      "sha256": "432447df340905283ac1e339af8efd4acf083336e301d40e73c2a3715af56347"
     },
-    "godot-fire-0.7.png": {
-      "bytes": 954768,
-      "sha256": "8fecfe05ca052f4228ecce0e63690f9c648d61a122f353d119199a35b49eb91a"
+    "godot-lineup-0.8.png": {
+      "bytes": 1004035,
+      "sha256": "2e4518ddb15472afd4a5903ffaaa36678d87e6d2528d07468c75f7bb13d77ddc"
     },
-    "godot-character-detail-0.7.png": {
-      "bytes": 734397,
-      "sha256": "39f852429249efb8971e7566bcfa530f1cd2065a982a5fe880847c0d4504c6d3"
+    "godot-combined-fire-55.png": {
+      "bytes": 751624,
+      "sha256": "a8c9a60fada3e7abb2037efb6495b050938f1df5cecc75383f4fe5232dd0ef20"
     }
   }
 }

@@ -103,8 +103,18 @@ func _is_leg_track(animation: Animation, index: int) -> bool:
 		if path.ends_with(":"+bone): return true
 	return path.ends_with(":Hips") and animation.track_get_type(index)==Animation.TYPE_POSITION_3D
 
+func uses_full_body_motion() -> bool:
+	return current_clip in ["dodge","hit","jump","defeat"] or (element=="air" and current_clip in ["cast","cast_alternate","cast_left","ultimate"]) or (element=="earth" and current_clip=="ultimate")
+
 func _build_leg_layer() -> void:
 	var owned: AnimationLibrary=animator.get_animation_library("").duplicate(true)
+	for clip in ["idle","guard","run","walk_back","strafe_left","strafe_right","cast","cast_alternate","cast_left","ultimate"]:
+		if owned.has_animation(element+"_"+clip):
+			if owned.has_animation(clip): owned.remove_animation(clip)
+			owned.add_animation(clip,owned.get_animation(element+"_"+clip).duplicate(true))
+	for name in owned.get_animation_list():
+		for prefix in ["air_","water_","earth_","fire_"]:
+			if name.begins_with(prefix): owned.remove_animation(name)
 	animator.remove_animation_library("")
 	animator.add_animation_library("",owned)
 	leg_animator=AnimationPlayer.new()
@@ -118,7 +128,8 @@ func _build_leg_layer() -> void:
 		lower.loop_mode=Animation.LOOP_LINEAR
 		library.add_animation(clip,lower)
 	leg_animator.add_animation_library("",library)
-	for clip in ["idle","run","walk_back","strafe_left","strafe_right","guard","cast","cast_left","cast_alternate"]:
+	for clip in ["idle","run","walk_back","strafe_left","strafe_right","guard","cast","cast_left","cast_alternate","ultimate"]:
+		if (element=="air" and clip in ["cast","cast_alternate","cast_left","ultimate"]) or (element=="earth" and clip=="ultimate"): continue
 		var upper: Animation=animator.get_animation(clip).duplicate(true)
 		for index in range(upper.get_track_count()-1,-1,-1):
 			if _is_leg_track(upper,index): upper.remove_track(index)
@@ -127,7 +138,7 @@ func _build_leg_layer() -> void:
 
 func _update_legs() -> void:
 	if not leg_animator: return
-	if current_clip in ["dodge","hit","jump","defeat"]:
+	if uses_full_body_motion():
 		leg_animator.stop(true)
 		leg_clip=""
 		return
@@ -149,7 +160,8 @@ func _update_legs() -> void:
 	leg_animator.speed_scale=clampf(motion_speed/gait_speed,0.55,1.85) if motion_speed>0.35 else 1.0
 
 func _choose_cast(action: String) -> String:
-	if action in ["skill","heavy","ultimate"]: return "cast_left"
+	if action=="ultimate": return "ultimate"
+	if action in ["skill","heavy"]: return "cast_left"
 	if action!="primary": return "cast"
 	alternate_cast=not alternate_cast
 	return "cast" if alternate_cast else "cast_alternate"

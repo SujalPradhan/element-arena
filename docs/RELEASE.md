@@ -1,3 +1,13 @@
+# Combined Godot preview 0.8
+
+Built locally; deployment and public verification pending. Source and ticket drafts are local, not pushed or posted.
+
+Claude's foot planting and character polish are merged with world-space spell trails and corrected lighting. The combined build adds all four authored movement personalities from the user's reference: guarded fire, flowing water, confident air kicks and low earth sweeps/ground slam. Mirrored keyboard/touch movement is corrected. Skills add limb trails, bounded camera response, stronger spatial sound and optional Android haptics. Combat authority/rules and cooldowns remain unchanged. [Implementation and limits](COMBINED-0.8.md).
+
+Android code 7 / 0.8.0-preview is debug-signed arm64; Mac is unsigned Apple Silicon. The installer-serving fix streams large files, with a full local >32 MiB GET/hash check. Public full-file checks remain required. Physical Poco installation, sustained performance, speaker/haptic feel and thermal behavior are unverified; iOS remains unbuilt. The movie is scripted fixed-step Mac rendering without audio, not a physical-phone or real-time FPS claim.
+
+---
+
 # Godot graphics and motion preview 0.7
 
 Graphics media deployed and verified 19 December 2026. Cloud Run revision `element-arena-00007-d5n`, us-central1, 100% traffic. Runtime source `0d26ea05a566f0c00a13cc39d69261dec8781250`, confirmed by public health and protocol checks. Source and ticket drafts are not pushed or posted.

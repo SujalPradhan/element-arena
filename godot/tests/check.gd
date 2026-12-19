@@ -70,6 +70,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	require(game.home.visible and not game.hud.visible,"home initially visible")
+	game.selected="fire"
 	game.start_explore()
 	await process_frame
 	require(not game.home.visible and game.hud.visible and game.actors.size()==1,"solo starts without a server room")

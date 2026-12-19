@@ -1,6 +1,6 @@
 # Proposed package delivery fix
 
-User approval pending. No server code has been changed.
+Applied during the user-requested combined-build deployment so the native installers can be tried. Static responses above 32 MiB now stream in chunks; small-file behavior remains unchanged. A complete local 33 MiB GET/hash check passes. See RELEASE.md for the post-deployment full-file results. The proposal and original failure analysis below are historical.
 
 The 0.6 graphics assets increase the APK to 36,299,608 bytes and Mac ZIP to 37,657,186 bytes. Live HEAD requests succeed, but actual GETs return 500. Cloud Run documents a 32 MiB limit for non-streamed HTTP/1 responses, exempting chunked/streamed delivery: https://docs.cloud.google.com/run/quotas . The current server always sends Content-Length. Full media downloads are below the limit and work.
 

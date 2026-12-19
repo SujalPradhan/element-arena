@@ -1,6 +1,6 @@
 # User movement reference, 19 December 2026
 
-Status: recording reviewed and brief prepared. No character, animation, VFX or gameplay changes from this recording have been implemented yet. Native 0.7 remains the current build.
+Status: integrated as four authored movement styles in the 0.8 candidate. See COMBINED-0.8.md and RELEASE.md for verification/deployment. Chosen mapping: guarded fire (1), flowing water (2), confident kick-based air (3), low earth stance (4). This mapping was selected during integration, not explicitly named in the recording.
 
 The user supplied a 140.6-second Photo Booth recording and asked whether work on that input had started. It demonstrates four different character movement personalities. The common ready/cast animations in 0.7 are an earlier checkpoint, not acceptance of one shared fighting style for every character.
 

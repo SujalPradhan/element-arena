@@ -117,7 +117,9 @@ export async function createGameServer({
       "X-Content-Type-Options": "nosniff",
       Vary: "Accept-Encoding",
       ...(encoding ? { "Content-Encoding": encoding } : {}),
-      "Content-Length": fs.statSync(file).size,
+      ...(fs.statSync(file).size > 32 * 1024 * 1024
+        ? { "Transfer-Encoding": "chunked" }
+        : { "Content-Length": fs.statSync(file).size }),
     });
     fs.createReadStream(file).pipe(res);
   });

@@ -9,6 +9,7 @@ const SEGMENTS:=[
 const FRAMES:=840
 
 var metrics_path: String=""
+var selected_element: String="earth"
 var freeze_legs: bool=false
 var disable_planter: bool=false
 
@@ -23,15 +24,16 @@ func _segment(frame: int) -> String:
 
 func _run() -> void:
 	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--element="): selected_element=argument.trim_prefix("--element=")
 		if argument.begins_with("--metrics="): metrics_path=argument.trim_prefix("--metrics=")
 		if argument=="--freeze-legs": freeze_legs=true
 		if argument=="--disable-planter": disable_planter=true
 	var scene:=Node3D.new()
 	root.add_child(scene)
 	var actor: Node3D=Bender.new()
-	actor.element="earth"
+	actor.element=selected_element
 	scene.add_child(actor)
-	var state: Dictionary={"id":"remote","element":"earth","x":0.0,"y":0.0,"z":0.0,"aim":0.0,"alive":true,"attack":0.0,"blocking":false}
+	var state: Dictionary={"id":"remote","element":selected_element,"x":0.0,"y":0.0,"z":0.0,"aim":0.0,"alive":true,"attack":0.0,"blocking":false}
 	actor.update_player(state)
 	for frame in 5: await process_frame
 	var metrics: RefCounted=Metrics.new(actor)

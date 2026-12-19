@@ -1,9 +1,17 @@
 extends SkeletonModifier3D
 
 const SIDES:=["Left","Right"]
-const FULL_BODY:=["dodge","jump","defeat"]
+const PROFILES:={
+ "fire":{"width":0.16,"front":0.15,"back":0.13,"crouch":0.045,"cadence":1.9,"lift":0.10},
+ "water":{"width":0.14,"front":0.10,"back":0.07,"crouch":0.015,"cadence":1.65,"lift":0.09},
+ "air":{"width":0.13,"front":0.04,"back":0.04,"crouch":0.008,"cadence":1.8,"lift":0.14},
+ "earth":{"width":0.23,"front":0.09,"back":0.08,"crouch":0.13,"cadence":1.7,"lift":0.075}
+}
 
 var actor: Node3D
+var profile: Dictionary
+var knee_pole: Array[Vector3]=[Vector3.FORWARD,Vector3.FORWARD]
+var knee_initialized: Array[bool]=[false,false]
 var phase: float=0
 var weight: float=1
 var hips: int
@@ -52,6 +60,7 @@ var animated: Dictionary={}
 
 func _ready() -> void:
 	var skeleton: Skeleton3D=get_skeleton()
+	profile=PROFILES[actor.element]
 	hips=skeleton.find_bone("Hips")
 	for bone in ["Spine","Spine1","Spine2"]: spine.append(skeleton.find_bone(bone))
 	for side in SIDES:
@@ -72,9 +81,9 @@ func _ready() -> void:
 func _stance(side: int, guard: bool, idle: bool) -> Vector3:
 	var sign: float=1.0 if side==0 else -1.0
 	if idle:
-		if guard: return Vector3(0.15,0,0.16) if side==0 else Vector3(-0.15,0,-0.15)
-		return Vector3(0.13,0,0.11) if side==0 else Vector3(-0.13,0,-0.09)
-	return Vector3(sign*0.11,0,0)
+		var width: float=float(profile.width)+(0.02 if guard else 0.0)
+		return Vector3(sign*width,0,float(profile.front) if side==0 else -float(profile.back))
+	return Vector3(sign*maxf(float(profile.width),0.18),0,0)
 
 func _stance_yaw(side: int, idle: bool) -> float:
 	if idle: return deg_to_rad(14) if side==0 else deg_to_rad(-34)
@@ -98,17 +107,18 @@ func _reset_feet() -> void:
 	var facing: float=_facing()
 	for i in 2:
 		planted[i]=true
+		knee_initialized[i]=false
 		plant_yaw[i]=facing+_stance_yaw(i,true)
 		plant[i]=_place(i,facing,_stance(i,false,true),Vector3.ZERO)
 	initialized=true
 
 func _gait(speed: float, guard: bool) -> Dictionary:
-	var cadence: float=clampf(1.75+0.24*speed,1.9,3.4)
+	var cadence: float=clampf(float(profile.cadence)+0.24*speed,1.9,3.4)
 	if guard: cadence=maxf(cadence*1.3,2.8)
 	var cycle: float=2.0/cadence
 	var contact: float=lerpf(0.62,0.92,smoothstep(2.5,6.0,speed))
 	var duty: float=clampf(contact/maxf(speed*cycle,0.01),0.24,0.62)
-	return {"cycle":cycle,"duty":duty,"height":lerpf(0.09,0.26,smoothstep(2.0,6.5,speed))*(0.6 if guard else 1.0)}
+	return {"cycle":cycle,"duty":duty,"height":lerpf(float(profile.lift),0.23,smoothstep(2.0,6.5,speed))*(0.6 if guard else 1.0)}
 
 func _process_modification_with_delta(delta: float) -> void:
 	var skeleton: Skeleton3D=get_skeleton()
@@ -120,9 +130,10 @@ func _process_modification_with_delta(delta: float) -> void:
 		_reset_feet()
 	if dt>0: velocity=velocity.lerp((origin-last_origin)/dt,1-exp(-dt*20))
 	last_origin=origin
-	var full_body: bool=actor.current_clip in FULL_BODY or origin.y>0.05
+	var full_clip: bool=actor.current_clip!="hit" and actor.uses_full_body_motion()
+	var full_body: bool=full_clip or origin.y>0.05
 	weight=move_toward(weight,0.0 if full_body else 1.0,dt/(0.12 if full_body else 0.2))
-	if (actor.current_clip in FULL_BODY)!=in_full_body:
+	if full_clip!=in_full_body:
 		in_full_body=not in_full_body
 		held=output.duplicate()
 		release=0
@@ -145,7 +156,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var travel_yaw: float=0
 	if moving:
 		var relative: float=wrapf(atan2(flat.x,flat.z)-facing,-PI,PI)
-		travel_yaw=clampf(relative,-deg_to_rad(68),deg_to_rad(68)) if absf(relative)<deg_to_rad(112) else wrapf(relative-PI,-PI,PI)*0.45
+		travel_yaw=clampf(relative,-deg_to_rad(30),deg_to_rad(30)) if absf(relative)<deg_to_rad(112) else wrapf(relative-PI,-PI,PI)*0.45
 	var idle_yaw: float=0.0 if moving else -deg_to_rad(12)
 	var yaw_step: float=wrapf(lerp_angle(lower_yaw,travel_yaw+idle_yaw,1-exp(-dt*9))-lower_yaw,-PI,PI)
 	lower_yaw+=clampf(yaw_step,-dt*deg_to_rad(300),dt*deg_to_rad(300))
@@ -201,6 +212,13 @@ func _process_modification_with_delta(delta: float) -> void:
 		position=swing_from[i].lerp(position,smoothstep(0.0,0.3,s))
 		position=position.lerp(target[i],smoothstep(0.5,1.0,s))
 		position.y=_ground()+ankle_height+swing_height[i]*pow(sin(PI*s),0.85)*(1.15-0.3*s)
+		if moving:
+			var local_motion: Vector3=flat.rotated(Vector3.UP,-facing)
+			if absf(local_motion.x)>absf(local_motion.z)*1.2:
+				var left_axis:=Vector3(cos(facing),0,-sin(facing))
+				var sign: float=1.0 if i==0 else -1.0
+				var gap: float=(position-Vector3(plant[1-i])).dot(left_axis)*sign
+				if gap<0.24: position+=left_axis*sign*(0.24-gap)
 		plant[i]=position
 		var turn: float=wrapf(lerp_angle(swing_from_yaw[i],target_yaw[i],eased)-plant_yaw[i],-PI,PI)
 		plant_yaw[i]+=clampf(turn,-dt*deg_to_rad(480),dt*deg_to_rad(480))
@@ -216,9 +234,23 @@ func _blend(skeleton: Skeleton3D) -> void:
 	var settle: float=smoothstep(0.0,1.0,release)
 	for bone in animated:
 		var pose: Transform3D=animated[bone].interpolate_with(skeleton.get_bone_pose(bone),weight)
-		if settle<1 and bone in legs and held.has(bone): pose=held[bone].interpolate_with(pose,settle)
+		if settle<1 and (bone in legs or bone==hips) and held.has(bone): pose=held[bone].interpolate_with(pose,settle)
 		skeleton.set_bone_pose(bone,pose)
 		output[bone]=pose
+	if skeleton.global_position.y<=0.05:
+		var lowest: float=0
+		for i in 2:
+			var ankle: Transform3D=skeleton.get_bone_global_pose(foot[i])
+			var tip: Transform3D=skeleton.get_bone_global_pose(toe[i])
+			var rest_tip: Transform3D=skeleton.get_bone_global_rest(toe[i])
+			var ball: Vector3=tip.origin+tip.basis.y.normalized()*0.06
+			var rest_ball: Vector3=rest_tip.origin+rest_tip.basis.y.normalized()*0.06
+			lowest=minf(lowest,minf(ankle.origin.y-ankle_height,minf(tip.origin.y-rest_tip.origin.y,ball.y-rest_ball.y)))
+		if lowest<-0.0005:
+			var pose: Transform3D=skeleton.get_bone_global_pose(hips)
+			pose.origin.y-=lowest
+			skeleton.set_bone_global_pose(hips,pose)
+			output[hips]=skeleton.get_bone_pose(hips)
 
 func _lift(side: int, duration: float, height: float, gait: bool) -> void:
 	var origin: Vector3=get_skeleton().global_position
@@ -249,7 +281,7 @@ func _pose(skeleton: Skeleton3D, dt: float, speed: float, guard: bool, gait: Dic
 	var to_local: Transform3D=_world_to_skeleton()
 	var facing: float=_facing()
 	var hips_pose: Transform3D=skeleton.get_bone_global_pose(hips)
-	var target_crouch: float=(0.045 if guard else 0.02) if not moving else lerpf(0.03,0.06,smoothstep(2.0,6.0,speed))
+	var target_crouch: float=float(profile.crouch)+(0.025 if guard else 0.0)+ (0.02 if moving else 0.0)
 	crouch=lerpf(crouch,target_crouch,1-exp(-dt*8))
 	var bob_target: float=0
 	var sway_target: float=0
@@ -290,7 +322,7 @@ func _pose(skeleton: Skeleton3D, dt: float, speed: float, guard: bool, gait: Dic
 			needed_drop=maxf(needed_drop,vertical-sqrt(reach*reach-horizontal*horizontal))
 	reach_drop=lerpf(reach_drop,maxf(needed_drop,0),1-exp(-dt*(30 if needed_drop>reach_drop else 6)))
 	for i in 2:
-		_solve_leg(skeleton,i,_ankle(i,to_local),to_local.basis*Vector3(sin(plant_yaw[i]),0,cos(plant_yaw[i])),plant_yaw[i]-facing)
+		_solve_leg(skeleton,i,_ankle(i,to_local),to_local.basis*Vector3(sin(plant_yaw[i]),0,cos(plant_yaw[i])),plant_yaw[i]-facing,dt)
 
 func _ankle(side: int, to_local: Transform3D) -> Vector3:
 	var ankle: Vector3=plant[side]
@@ -306,7 +338,7 @@ func _frame(direction: Vector3, hinge: Vector3) -> Basis:
 	var x: Vector3=(hinge-y*hinge.dot(y)).normalized()
 	return Basis(x,y,x.cross(y))
 
-func _solve_leg(skeleton: Skeleton3D, i: int, ankle: Vector3, heading: Vector3, yaw: float) -> void:
+func _solve_leg(skeleton: Skeleton3D, i: int, ankle: Vector3, heading: Vector3, yaw: float, dt: float) -> void:
 	var hip_joint: Vector3=skeleton.get_bone_global_pose(thigh[i]).origin
 	var a: float=thigh_length[i]
 	var b: float=shin_length[i]
@@ -317,9 +349,17 @@ func _solve_leg(skeleton: Skeleton3D, i: int, ankle: Vector3, heading: Vector3, 
 	if distance>soft: distance=soft+(full-soft)*(1-exp(-(distance-soft)/(full-soft)))
 	distance=clampf(distance,absf(a-b)+0.01,full*0.9995)
 	var direction: Vector3=to_ankle.normalized()
-	var outward: Vector3=Vector3.UP.cross(heading).normalized()*(0.12 if i==0 else -0.12)
+	var outward: Vector3=Vector3.UP.cross(heading).normalized()*(0.35 if i==0 else -0.35)
 	var pole: Vector3=heading.normalized()+outward
 	pole=(pole-direction*pole.dot(direction)).normalized()
+	if knee_initialized[i]:
+		var previous: Vector3=knee_pole[i]-direction*knee_pole[i].dot(direction)
+		if previous.length_squared()>0.0001:
+			previous=previous.normalized()
+			var turn: float=previous.signed_angle_to(pole,direction)
+			pole=previous.rotated(direction,clampf(turn,-dt*TAU,dt*TAU)).normalized()
+	knee_pole[i]=pole
+	knee_initialized[i]=true
 	var along: float=(a*a-b*b+distance*distance)/(2*distance)
 	var height: float=sqrt(maxf(a*a-along*along,0))
 	var knee: Vector3=hip_joint+direction*along+pole*height

@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const target = new URL("../public/downloads/", import.meta.url);
 await mkdir(target, { recursive: true });
-const report = { build: "0.7.0-preview", engine: "4.8.stable.official.6b1d9928d", kind: "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.", artifacts: {} };
-for (const name of ["element-arena-android.apk", "element-arena-macos.zip", "godot-motion-0.7.mp4", "godot-fire-0.7.png", "godot-character-detail-0.7.png"]) {
+const report = { build: "0.8.0-preview", engine: "4.8.stable.official.6b1d9928d", kind: "Android debug-signed arm64 APK and unsigned Apple Silicon Mac preview; no physical-phone installation verified.", artifacts: {} };
+for (const name of ["element-arena-android.apk", "element-arena-macos.zip", "godot-motion-0.8.mp4", "godot-lineup-0.8.png", "godot-combined-fire-55.png"]) {
   const source = new URL((name.endsWith(".mp4") || name.endsWith(".png")) ? `../docs/evidence/${name}` : `../godot/builds/${name}`, import.meta.url);
   const bytes = await readFile(source);
   const signature = name.endsWith(".png") ? bytes.subarray(1, 4).toString() === "PNG"

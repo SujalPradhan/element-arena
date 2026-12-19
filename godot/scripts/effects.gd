@@ -6,6 +6,7 @@ var objects: Dictionary={}
 var elapsed: float=0.0
 var high_quality: bool=false
 var max_objects: int=64
+var gestures: Array[Node3D]=[]
 
 func _mat(color: Color, glow: float=1.0) -> StandardMaterial3D:
 	var mat:=StandardMaterial3D.new()
@@ -162,6 +163,23 @@ func _draw_trail(root: Node3D, emitting: bool) -> void:
 			mesh.surface_add_vertex(trail.to_local(at+side*(edge-0.5)*0.16*fade))
 	mesh.surface_end()
 
+func gesture(actor: Node3D, action: String) -> void:
+	if action not in ["primary","heavy","skill","ultimate"]: return
+	var skeleton: Skeleton3D=actor._find_type(actor.model,"Skeleton3D")
+	if not skeleton: return
+	var names: Array=["LeftFoot" if actor.action_clip=="cast_alternate" else "RightFoot"] if actor.element=="air" else ["RightHand"]
+	if actor.element!="air" and action in ["heavy","skill","ultimate"]: names=["LeftHand","RightHand"]
+	for name in names:
+		while gestures.size()>=8:
+			gestures.pop_front().queue_free()
+		var node:=Node3D.new()
+		add_child(node)
+		node.set_meta("skeleton",skeleton)
+		node.set_meta("bone",skeleton.find_bone(name))
+		node.set_meta("remaining",actor.animator.get_animation(actor.action_clip).length/1.25)
+		_add_trail(node,actor.element)
+		gestures.append(node)
+
 func _create(kind: String, element: String, data: Dictionary) -> Node3D:
 	var root:=Node3D.new()
 	add_child(root)
@@ -282,6 +300,8 @@ func update_state(state: Dictionary) -> void:
 				objects.erase(key)
 
 func clear() -> void:
+	for gesture_node in gestures: gesture_node.queue_free()
+	gestures.clear()
 	for key in objects: objects[key].queue_free()
 	objects.clear()
 
@@ -298,6 +318,16 @@ func set_quality(high: bool) -> void:
 
 func _process(delta: float) -> void:
 	elapsed+=delta
+	for node in gestures.duplicate():
+		var skeleton: Variant=node.get_meta("skeleton")
+		var remaining: float=float(node.get_meta("remaining"))-delta
+		if not is_instance_valid(skeleton) or remaining<=-0.20:
+			node.queue_free()
+			gestures.erase(node)
+			continue
+		node.set_meta("remaining",remaining)
+		if remaining>0: node.global_position=skeleton.global_transform*skeleton.get_bone_global_pose(int(node.get_meta("bone"))).origin
+		_draw_trail(node,remaining>0)
 	for key in objects.keys():
 		var root: Node3D=objects[key]
 		if root.has_meta("retiring"):

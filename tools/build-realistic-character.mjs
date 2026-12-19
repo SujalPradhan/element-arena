@@ -149,6 +149,101 @@ definitions.push({ name: "dodge", duration: 0.55, loop: false, sample: t => {
   sample.bones.Spine1 = [4 + dip * 18, -3, 0];
   return sample;
 }});
+const STYLE_READY = {
+  fire: { Right: [-0.12,-0.10,0.27], Left: [0.16,-0.08,0.36] },
+  water: { Right: [-0.22,-0.17,0.28], Left: [0.22,-0.13,0.35] },
+  air: { Right: [-0.26,-0.40,0.10], Left: [0.25,-0.37,0.12] },
+  earth: { Right: [-0.29,-0.28,0.30], Left: [0.29,-0.25,0.32] }
+};
+function styleReady(style,t=0) {
+  const sample=stance(t);
+  for(const hand of ["Right","Left"]) sample.ik[hand].pos=[...STYLE_READY[style][hand]];
+  if(style==="water") {
+    sample.bones.Spine=[0,-3,0]; sample.bones.Spine1=[2,-2,0]; sample.bones.Head=[-2,4,0];
+  } else if(style==="air") {
+    sample.bones.Spine=[-3,0,2]; sample.bones.Spine1=[-2,0,-2]; sample.bones.Head=[-3,0,0];
+    for(const hand of ["Right","Left"]) sample.ik[hand].dir=[0,-0.8,0.5];
+  } else if(style==="earth") {
+    sample.bones.Spine=[9,-3,0]; sample.bones.Spine1=[10,-3,0]; sample.bones.Head=[-12,6,0];
+    sample.bones.LeftUpLeg=[25,0,10]; sample.bones.RightUpLeg=[20,0,-10];
+    sample.bones.LeftLeg=[-40,0,0]; sample.bones.RightLeg=[-35,0,0];
+  }
+  return relaxHands(sample,style==="fire" ? 42 : style==="earth" ? 30 : 16,0.7);
+}
+function envelope(p,start,peak,end) {
+  return p<peak ? smooth((p-start)/(peak-start)) : 1-smooth((p-peak)/(end-peak));
+}
+function styleAction(style,t,duration,alternate=false,ultimate=false) {
+  const p=t/duration, sample=styleReady(style), side=alternate ? "Left" : "Right", turn=alternate ? -1 : 1;
+  const reach=envelope(p,0.16,0.49,0.98), windup=envelope(p,0,0.22,0.48);
+  sample.bones.Hips=[0,turn*(reach*10-windup*5),0];
+  sample.bones.Spine1[0]+=reach*8;
+  sample.bones.Spine1[1]+=turn*(reach*10-windup*5);
+  sample.bones.Head[1]-=turn*reach*14;
+  if(style==="air") {
+    sample.root={...sample.root,lift:Math.sin(p*Math.PI)*0.18};
+    const chamber=envelope(p,0.08,0.37,0.95), extend=envelope(p,0.30,0.57,0.86);
+    const leg=sample.bones[side+"UpLeg"], shin=sample.bones[side+"Leg"];
+    leg[0]+=chamber*(ultimate ? 108 : 90);
+    leg[1]+=turn*extend*(ultimate ? 28 : 18);
+    leg[2]+=(side==="Left" ? 1 : -1)*chamber*20;
+    shin[0]+=-80*chamber+70*extend;
+    sample.bones[side+"Foot"][0]-=extend*20;
+    sample.bones.Hips[1]+=turn*extend*20;
+    sample.bones.Spine1[0]-=chamber*16;
+    for(const hand of ["Right","Left"]) sample.ik[hand].pos=mix(sample.ik[hand].pos,[hand==="Right" ? -0.24 : 0.24,-0.16,0.28],chamber);
+    return sample;
+  }
+  const both=style!=="fire" || ultimate;
+  for(const hand of both ? ["Right","Left"] : [side]) {
+    const target=sample.ik[hand], sign=hand==="Right" ? -1 : 1;
+    let release=[sign*0.17,-0.12,0.49];
+    let prepare=[sign*0.19,-0.20,0.21];
+    if(style==="water") {
+      prepare=[-sign*0.06,-0.10,hand==="Right" ? 0.37 : 0.26];
+      release=[sign*0.25,-0.13,0.48];
+      if(ultimate) prepare=[sign*0.25,0.09,0.25];
+    } else if(style==="earth") {
+      prepare=[sign*0.32,-0.35,0.20];
+      release=ultimate ? [sign*0.27,-0.40,0.45] : [hand===side ? -sign*0.10 : sign*0.30,-0.32,0.40];
+      if(ultimate) prepare=[sign*0.25,0.12,0.24];
+    } else if(ultimate) prepare=[sign*0.23,0.14,0.23];
+    target.pos=mix(mix(target.pos,prepare,windup),release,reach);
+    target.pole=mix(target.pole,[sign*0.7,-0.7,-0.1],reach);
+    target.dir=mix(target.dir,[sign*-0.12,0.72,0.68],reach);
+    target.palm=mix(target.palm,[sign*-0.15,-0.62,0.77],reach);
+  }
+  if(style==="earth" && !ultimate) { sample.bones.Hips[1]+=turn*reach*12; sample.bones.Spine1[0]+=reach*8; }
+  if(style==="earth" && ultimate) {
+    sample.bones.LeftUpLeg[0]+=reach*25; sample.bones.RightUpLeg[0]+=reach*25;
+    sample.bones.LeftLeg[0]-=reach*40; sample.bones.RightLeg[0]-=reach*40;
+    sample.bones.Spine1[0]+=reach*15;
+  }
+  return relaxHands(sample,style==="fire" && !ultimate ? 42+reach*15 : 16+windup*8-reach*18,0.7);
+}
+for(const style of ["fire","water","air","earth"]) {
+  definitions.push({name:style+"_idle",duration:2.4,loop:true,sample:t=>styleReady(style,t)});
+  definitions.push({name:style+"_guard",duration:2.4,loop:true,sample:t=>{
+    const sample=styleReady(style,t);
+    for(const hand of ["Right","Left"]) sample.ik[hand].pos=mix(sample.ik[hand].pos,[hand==="Right" ? -0.16 : 0.16,-0.05,0.34],style==="earth" ? 0.45 : 0.8);
+    return sample;
+  }});
+  for(const name of ["run","walk_back","strafe_left","strafe_right"]) {
+    const original=definitions.find(d=>d.name===name);
+    definitions.push({name:style+"_"+name,duration:original.duration,loop:true,sample:t=>{
+      const gait=original.sample(t), ready=styleReady(style,t), rhythm=Math.sin(t/original.duration*Math.PI*2);
+      if(style==="air") {
+        ready.bones.Spine2=[0,rhythm*3,-rhythm*2];
+        for(const hand of ["Right","Left"]) ready.ik[hand].pos[2]+=rhythm*(hand==="Right" ? 0.035 : -0.035);
+      }
+      for(const [name,rotation] of Object.entries(gait.bones)) if(/^(Left|Right)(UpLeg|Leg|Foot|ToeBase)$/.test(name))ready.bones[name]=rotation;
+      ready.root=gait.root;
+      return ready;
+    }});
+  }
+  for(const [name,duration,alternate,ultimate] of [["cast",style==="air" ? 0.52 : 0.42,false,false],["cast_alternate",style==="air" ? 0.52 : 0.42,true,false],["cast_left",0.72,false,false],["ultimate",1.05,false,true]])
+    definitions.push({name:style+"_"+name,duration,loop:false,sample:t=>styleAction(style,t,duration,alternate,ultimate)});
+}
 const animator = new Animator(character.rig);
 const bone = name => character.rig.bones.findIndex(entry => entry.name === name);
 const FOREARM_TWIST_SHARE = 0.5;
