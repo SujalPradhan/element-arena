@@ -1,0 +1,79 @@
+{
+  "gender": 1,
+  "age": 0.72,
+  "muscle": 0.88,
+  "weight": 0.62,
+  "height": 0.62,
+  "proportions": 0.75,
+  "outfit": "none",
+  "detail": "medium",
+  "faceBones": true,
+  "weapon": "none",
+  "animations": true,
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes01",
+  "underwear": true,
+  "name": "Earth fighter",
+  "african": 0.1,
+  "asian": 0.7,
+  "caucasian": 0.2,
+  "skin": "middleage_asian_male",
+  "skinTint": "#f2e0cc",
+  "eyes": "brownlight",
+  "hair": "buzz",
+  "facialHair": "full_beard",
+  "beardColor": "#2b241d",
+  "tattoos": [
+    "armband_l"
+  ],
+  "tattooInk": "#2b2a22",
+  "top": "tunic",
+  "bottom": "fatigue_pants",
+  "shoes": "combat_boots",
+  "accessories": [
+    "leather_armor",
+    "belt",
+    "fur_bands",
+    "arm_guards"
+  ],
+  "garmentStyles": {
+    "tunic": {
+      "pattern": "solid",
+      "color": "#5f6a3a",
+      "color2": "#3a3a22"
+    },
+    "fatigue_pants": {
+      "pattern": "khaki",
+      "color": "#6b5a3c"
+    },
+    "leather_armor": {
+      "pattern": "leather",
+      "color": "#6a4527"
+    },
+    "belt": {
+      "pattern": "leather",
+      "color": "#3c2717"
+    },
+    "fur_bands": {
+      "pattern": "solid",
+      "color": "#7a6247"
+    },
+    "arm_guards": {
+      "pattern": "leather",
+      "color": "#5a3a22"
+    }
+  },
+  "modifiers": {
+    "chin/chin-width": 0.6,
+    "head/head-square": 0.55,
+    "neck/neck-scale-horiz": 0.4
+  },
+  "thinCards": {
+    "Beard": 0.4
+  },
+  "hairColor": "#2b241d",
+  "textureLimit": {
+    "skin": 1024,
+    "other": 512
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "gender": 1,
+  "age": 0.55,
+  "muscle": 0.95,
+  "weight": 0.5,
+  "height": 0.6,
+  "proportions": 0.9,
+  "outfit": "none",
+  "detail": "medium",
+  "faceBones": true,
+  "weapon": "none",
+  "animations": true,
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes01",
+  "underwear": true,
+  "name": "Fire fighter",
+  "african": 0.35,
+  "asian": 0.05,
+  "caucasian": 0.6,
+  "skin": "young_caucasian_male2",
+  "skinTint": "#f0d2bc",
+  "eyes": "brown",
+  "hair": "mohawk",
+  "hairColor": "#6e1b0b",
+  "facialHair": "goatee",
+  "beardColor": "#2a120a",
+  "tattoos": [
+    "sleeve_r",
+    "forearm_l"
+  ],
+  "tattooInk": "#3a0d06",
+  "top": "tunic",
+  "bottom": "tattered_pants",
+  "shoes": "combat_boots",
+  "accessories": [
+    "waist_sash",
+    "arm_cuffs",
+    "crossed_straps"
+  ],
+  "garmentStyles": {
+    "tunic": {
+      "pattern": "solid",
+      "color": "#7c1a10",
+      "color2": "#2a0e09"
+    },
+    "tattered_pants": {
+      "pattern": "solid",
+      "color": "#262120"
+    },
+    "waist_sash": {
+      "pattern": "solid",
+      "color": "#b8421b"
+    },
+    "arm_cuffs": {
+      "pattern": "solid",
+      "color": "#b8862f"
+    },
+    "crossed_straps": {
+      "pattern": "leather",
+      "color": "#3b2418"
+    }
+  },
+  "modifiers": {
+    "chin/chin-prominent": 0.45,
+    "head/head-square": 0.4,
+    "cheek/cheek-bones": 0.45,
+    "eyebrows/eyebrows-angle": 0.35
+  },
+  "thinCards": {
+    "Beard": 0.5
+  },
+  "textureLimit": {
+    "skin": 1024,
+    "other": 512
+  }
+}

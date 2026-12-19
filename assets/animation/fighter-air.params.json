@@ -1,0 +1,73 @@
+{
+  "gender": 0,
+  "age": 0.42,
+  "muscle": 0.6,
+  "weight": 0.32,
+  "height": 0.7,
+  "proportions": 0.95,
+  "outfit": "none",
+  "detail": "medium",
+  "faceBones": true,
+  "weapon": "none",
+  "animations": true,
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes02",
+  "underwear": true,
+  "name": "Air fighter",
+  "breastSize": 0.4,
+  "african": 0.05,
+  "asian": 0.8,
+  "caucasian": 0.15,
+  "skin": "young_asian_female",
+  "eyes": "ice",
+  "hair": "ponytail01",
+  "hairTint": "#e6eef5",
+  "facialHair": "none",
+  "tattoos": [
+    "face_marks"
+  ],
+  "tattooInk": "#5d8fa8",
+  "top": "long_tunic",
+  "bottom": "trousers",
+  "shoes": "sandals",
+  "accessories": [
+    "waist_sash",
+    "feather_headband",
+    "arm_wraps"
+  ],
+  "garmentStyles": {
+    "long_tunic": {
+      "pattern": "solid",
+      "color": "#c9dfe9",
+      "color2": "#7fa9bf"
+    },
+    "trousers": {
+      "pattern": "solid",
+      "color": "#e6ecee"
+    },
+    "waist_sash": {
+      "pattern": "solid",
+      "color": "#8fb3c6"
+    },
+    "feather_headband": {
+      "pattern": "leather",
+      "color": "#d9d4c6"
+    },
+    "arm_wraps": {
+      "pattern": "solid",
+      "color": "#eef2f3"
+    }
+  },
+  "modifiers": {
+    "cheek/cheek-bones": 0.35,
+    "head/head-oval": 0.3
+  },
+  "textureLimit": {
+    "skin": 1024,
+    "other": 512
+  },
+  "hairModulate": {
+    "saturation": 0.1,
+    "brightness": 2.3
+  }
+}

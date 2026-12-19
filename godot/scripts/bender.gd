@@ -1,8 +1,9 @@
 extends Node3D
 
-const FIGHTER=preload("res://assets/fighter.glb")
+const FIGHTER="res://assets/fighter.glb"
 const FootPlanter=preload("res://scripts/foot_planter.gd")
 const COLORS := {"air":Color("9ee8d5"),"water":Color("53c6ee"),"earth":Color("c0b57c"),"fire":Color("f28d60")}
+const SASH_GLOW := {"fire":[Color("ff5a1a"),0.12],"water":[Color("3fd0e0"),0.08]}
 var element: String = "air"
 var animator: AnimationPlayer
 var model: Node3D
@@ -27,10 +28,12 @@ var action_time: float=0
 var planter: SkeletonModifier3D
 
 func _ready() -> void:
-	model=FIGHTER.instantiate()
+	var element_model: String="res://assets/fighter-%s.glb"%element
+	var styled: bool=ResourceLoader.exists(element_model)
+	model=load(element_model if styled else FIGHTER).instantiate()
 	add_child(model)
 	animator=_find_type(model,"AnimationPlayer") as AnimationPlayer
-	_style_model(model)
+	_style_model(model,styled)
 	guard_visual=MeshInstance3D.new()
 	var guard_mesh:=TorusMesh.new()
 	guard_mesh.inner_radius=0.67
@@ -71,7 +74,7 @@ func _find_type(root: Node, type_name: String) -> Node:
 			return found
 	return null
 
-func _style_model(node: Node) -> void:
+func _style_model(node: Node, styled: bool) -> void:
 	if node is MeshInstance3D:
 		for i in node.mesh.get_surface_count():
 			var source: StandardMaterial3D=node.get_active_material(i)
@@ -79,9 +82,13 @@ func _style_model(node: Node) -> void:
 			var material: StandardMaterial3D=source.duplicate()
 			var key: String=source.resource_name.to_lower().replace("_"," ")
 			material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-			if "tunic" in key:
+			if "tunic" in key and not styled:
 				material.albedo_color={"air":Color("b9c4b9"),"water":Color("889fb4"),"earth":Color("aaa17e"),"fire":Color("b78b76")}[element]
-			if "sash" in key: material.albedo_color=COLORS[element].darkened(0.25)
+			if "sash" in key and not styled: material.albedo_color=COLORS[element].darkened(0.25)
+			if "sash" in key and styled and SASH_GLOW.has(element):
+				material.emission_enabled=true
+				material.emission=SASH_GLOW[element][0]
+				material.emission_energy_multiplier=SASH_GLOW[element][1]
 			if "tunic" in key or "trousers" in key or "wrap" in key or "sash" in key:
 				material.normal_scale=0.12
 				material.roughness=0.91
@@ -95,7 +102,7 @@ func _style_model(node: Node) -> void:
 			if material.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 				material.alpha_antialiasing_mode=BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
 			node.set_surface_override_material(i,material)
-	for child in node.get_children(): _style_model(child)
+	for child in node.get_children(): _style_model(child,styled)
 
 func _is_leg_track(animation: Animation, index: int) -> bool:
 	var path: String=str(animation.track_get_path(index))
