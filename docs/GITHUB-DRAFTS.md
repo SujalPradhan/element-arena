@@ -74,3 +74,10 @@ Changed files: tools/build-realistic-character.mjs, godot/assets/fighter.glb, go
 
 
 0.7 release addendum: runtime `0d26ea05a566f0c00a13cc39d69261dec8781250` is deployed to GCP revision `element-arena-00007-d5n`. Current 24-second MP4 and both PNG full-file hosted hashes pass. All 91 native assertions and independent public match/reconnect/host-migration/rematch checks pass after deployment. The new Mac app is open locally. APK/Mac installer GETs still fail; streaming approval remains pending and no server fix was made. The preview page provides working media links. No GitHub push or issue post.
+
+
+## Draft update: user movement recording reviewed
+
+The 19 December Photo Booth recording has been reviewed with targeted frame inspection and a local automatic transcript. USER-MOTION-REFERENCE-2026-12-19.md records approximate timestamps for four distinct movement personalities: guarded fighter, higher flowing stance, confident kick-based character, and lower wrestler-like character. Element assignments are not explicitly named in the recording. Numerical pose/foot contact cannot be recovered reliably from the cropped/occluded feet.
+
+Status: reference breakdown and animation/VFX brief only. No video-derived runtime changes are implemented or deployed yet; 0.7 remains current. Claude owns character and animation in a separate worktree; the main agent owns arena lighting and effects. Coordinate release timing/trails without changing authoritative combat or adding grappling under the graphics scope. Raw personal video/audio/transcript stay outside source and deployment. Next: Claude uses this brief and the local recording for character work; integrate matching effects after motion timing is agreed. No GitHub update posted.
