@@ -10,6 +10,7 @@ const FRAMES:=840
 
 var metrics_path: String=""
 var freeze_legs: bool=false
+var disable_planter: bool=false
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -24,6 +25,7 @@ func _run() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--metrics="): metrics_path=argument.trim_prefix("--metrics=")
 		if argument=="--freeze-legs": freeze_legs=true
+		if argument=="--disable-planter": disable_planter=true
 	var scene:=Node3D.new()
 	root.add_child(scene)
 	var actor: Node3D=Bender.new()
@@ -53,6 +55,7 @@ func _run() -> void:
 			state.attack=0.45
 		if frame==730: actor.react_hit()
 		if freeze_legs: actor.leg_animator.active=false
+		if disable_planter and actor.get("planter"): actor.planter.active=false
 		if frame%2==0: actor.update_player(state.duplicate())
 		await process_frame
 		metrics.sample(frame,segment)

@@ -9,8 +9,8 @@ const source = resolve(process.env.ARA_ROOT ?? "../../work/graphics-references/a
 const revision = "3d78dcad462feeeb64db7fe667a7c34105a10a45";
 if (execFileSync("git", ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim() !== revision) throw Error("Ara source revision differs from the reviewed version");
 const moduleAt = path => import(pathToFileURL(join(source, path)).href);
-const [{ AssetLibrary }, { DEFAULT_PARAMS }, { buildHuman, textureFiles }, { Animator }, { clipById }, { exportGLB }, { default: sharp }] = await Promise.all([
-  moduleAt("src/core/assets.ts"), moduleAt("src/core/params.ts"), moduleAt("src/core/human.ts"), moduleAt("src/core/anim/evaluate.ts"), moduleAt("src/core/anim/clips.ts"), moduleAt("src/export/glb.ts"), import(pathToFileURL(createRequire(join(source,"package.json")).resolve("sharp")).href)
+const [{ AssetLibrary }, { DEFAULT_PARAMS }, { buildHuman, textureFiles }, { Animator }, { clipById }, { exportGLB }, { default: sharp }, { qmul, qconj }] = await Promise.all([
+  moduleAt("src/core/assets.ts"), moduleAt("src/core/params.ts"), moduleAt("src/core/human.ts"), moduleAt("src/core/anim/evaluate.ts"), moduleAt("src/core/anim/clips.ts"), moduleAt("src/export/glb.ts"), import(pathToFileURL(createRequire(join(source,"package.json")).resolve("sharp")).href), moduleAt("src/core/anim/quat.ts")
 ]);
 const inputs = {};
 const lib = await new AssetLibrary({ read: async path => {
@@ -21,6 +21,19 @@ const lib = await new AssetLibrary({ read: async path => {
 }}).init();
 const params = { ...DEFAULT_PARAMS, ...JSON.parse(await readFile(join(project, "assets/animation/fighter.params.json"), "utf8")) };
 const character = await buildHuman(lib, params);
+{
+  const { mesh, rig } = character, wrap = mesh.materials.findIndex(m => m.name === "Arm wraps"), names = rig.bones.map(b => b.name), moved = {};
+  const vertices = new Set(mesh.groups.filter(g => g.material === wrap).flatMap(g => [...g.indices]));
+  for (const v of vertices) for (let k = 0; k < 4; k++) {
+    const name = names[mesh.joints[v * 4 + k]], side = name.match(/^(Left|Right)Hand/)?.[1];
+    if (!side || !mesh.weights[v * 4 + k]) continue;
+    const forearm = names.indexOf(`${side}ForeArm`), slot = [0, 1, 2, 3].find(j => j !== k && mesh.joints[v * 4 + j] === forearm && mesh.weights[v * 4 + j]);
+    if (slot === undefined) mesh.joints[v * 4 + k] = forearm;
+    else { mesh.weights[v * 4 + slot] += mesh.weights[v * 4 + k]; mesh.weights[v * 4 + k] = 0; }
+    moved[name] = (moved[name] ?? 0) + 1;
+  }
+  console.error(JSON.stringify({ wrapVertices: vertices.size, moved }));
+}
 const textures = new Map();
 for (const name of textureFiles(character.mesh)) {
   const bytes = await lib.texture(name);
@@ -28,55 +41,100 @@ for (const name of textureFiles(character.mesh)) {
   const image = sharp(bytes).resize({ width: maximum, height: maximum, fit: "inside", withoutEnlargement: true });
   textures.set(name, new Uint8Array(await (name.endsWith(".png") ? image.png() : image.jpeg({ quality: 92, chromaSubsampling: "4:4:4" })).toBuffer()));
 }
-function openHands(sample, curl = 13) {
-  for (const key of Object.keys(sample.bones)) if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(key)) {
-    const joint = Number(key.at(-1));
-    sample.bones[key] = [curl * [0, 0.7, 1, 0.65][joint], 0, 0];
+const FINGERS = { Index: [0.72, -6], Middle: [0.9, -1.5], Ring: [1.05, 4], Pinky: [1.2, 9] };
+function relaxHands(sample, curl = 18, spread = 1, sides = ["Left", "Right"]) {
+  for (const hand of sides) {
+    for (const [finger, [weight, fan]] of Object.entries(FINGERS)) {
+      sample.bones[`${hand}Hand${finger}1`] = [curl * weight * 1.15, 0, hand === "Left" ? fan * spread * 2 : 0];
+      sample.bones[`${hand}Hand${finger}2`] = [curl * weight * 0.85, 0, 0];
+      sample.bones[`${hand}Hand${finger}3`] = [curl * weight * 0.55, 0, 0];
+    }
+    sample.bones[`${hand}HandThumb2`] = [8 + curl * 0.25, 0, 0];
+    sample.bones[`${hand}HandThumb3`] = [6 + curl * 0.35, 0, 0];
   }
-  sample.thumbs = { Left: 0.08, Right: 0.08 };
+  sample.thumbs = { Left: 0.05, Right: 0.05 };
   return sample;
 }
 const smooth = value => { const x = Math.max(0, Math.min(1, value)); return x * x * (3 - 2 * x); };
 const mix = (a, b, x) => a.map((value, i) => value + (b[i] - value) * x);
 const punch = clipById.get("punch");
+const READY = {
+  Right: { pos: [-0.1,-0.07,0.26], pole: [-0.45,-0.85,-0.2], dir: [0.2,0.4,0.9], palm: [0.8,-0.25,0.5] },
+  Left: { pos: [0.15,-0.13,0.37], pole: [0.5,-0.85,-0.1], dir: [-0.15,0.55,0.82], palm: [-0.85,-0.2,0.45] }
+};
 const stance = t => {
-  const sample = openHands(structuredClone(punch.sample(0)));
+  const sample = relaxHands(structuredClone(punch.sample(0)));
   const breath = Math.sin(t * Math.PI * 2 / 2.4);
-  sample.bones.Spine1 = [4 + breath * 0.7, -3, 0];
-  sample.bones.Head = [-4, 3, 0];
+  const settle = Math.sin(t * Math.PI * 2 / 4.8);
+  sample.bones.Spine = [2 + breath * 0.4, -4, 0];
+  sample.bones.Spine1 = [4 + breath * 0.7, -5, 0];
+  sample.bones.Spine2 = [1 + breath * 0.5, -2, 0];
+  sample.bones.Neck = [2, 4, 0];
+  sample.bones.Head = [-6, 6 + settle * 1.5, 0];
+  sample.bones.LeftShoulder = [0, 0, -2 - breath * 0.6];
+  sample.bones.RightShoulder = [0, 0, -2 - breath * 0.6];
   sample.ik = {
-    Right: { pos: [-0.22,-0.25 + breath * 0.003,0.28], pole: [-0.6,-0.7,-0.15], dir: [0,0.85,0.45], palm: [0,-0.45,0.85] },
-    Left: { pos: [0.23,-0.16 + breath * 0.003,0.35], pole: [0.6,-0.8,-0.15], dir: [-0.12,0.85,0.45], palm: [0,-0.45,0.85] }
+    Right: { ...structuredClone(READY.Right), pos: [READY.Right.pos[0], READY.Right.pos[1] + breath * 0.004, READY.Right.pos[2]] },
+    Left: { ...structuredClone(READY.Left), pos: [READY.Left.pos[0], READY.Left.pos[1] + breath * 0.004, READY.Left.pos[2]] }
   };
   return sample;
 };
 function palmCast(t, duration, side = "Right", double = false) {
   const phase = t / duration;
-  const reach = phase < 0.2 ? 0 : phase < 0.48 ? smooth((phase - 0.2) / 0.28) : 1 - smooth((phase - 0.55) / 0.45);
+  const turn = side === "Right" ? 1 : -1;
+  const body = phase < 0.12 ? 0 : phase < 0.42 ? smooth((phase - 0.12) / 0.3) : 1 - smooth((phase - 0.52) / 0.48);
+  const reach = phase < 0.2 ? 0 : phase < 0.48 ? smooth((phase - 0.2) / 0.28) : 1 - smooth((phase - 0.56) / 0.44);
   const windup = smooth(phase / 0.2) * (1 - smooth((phase - 0.2) / 0.28));
   const sample = stance(0);
-  sample.bones.Hips = [0, (side === "Right" ? 1 : -1) * (reach * 5 - windup * 3), 0];
-  sample.bones.Spine1 = [4 + reach * 6, -3 + (side === "Right" ? 1 : -1) * reach * 8, 0];
-  sample.bones.Head = [-4 - reach * 3, 3 - (side === "Right" ? 1 : -1) * reach * 8, 0];
+  sample.bones.Hips = [0, turn * (body * 9 - windup * 4), 0];
+  sample.bones.Spine = [2 + body * 3, -4 + turn * (body * 5 - windup * 3), 0];
+  sample.bones.Spine1 = [4 + reach * 5, -5 + turn * (reach * 9 - windup * 4), 0];
+  sample.bones.Spine2 = [1 + reach * 2, -2 + turn * reach * 3, 0];
+  sample.bones.Head = [-6 - reach * 3, 6 - turn * (body * 9 + reach * 6), 0];
+  sample.bones[`${side}Shoulder`] = [0, turn * reach * 6, -2];
   for (const hand of double ? ["Right", "Left"] : [side]) {
     const target = sample.ik[hand], sign = hand === "Right" ? -1 : 1;
     const ready = target.pos;
-    target.pos = mix(ready, [sign * (double ? 0.19 : 0.16), -0.12, 0.51], reach);
-    target.pos[2] -= windup * 0.065;
+    target.pos = mix(ready, [sign * (double ? 0.19 : 0.14), -0.12, 0.52], reach);
+    target.pos[2] -= windup * 0.06;
     target.pos[1] -= windup * 0.025;
-    target.dir = mix(target.dir, [0,0.97,0.2], reach);
-    target.palm = mix(target.palm, [0,-0.2,0.97], reach);
+    target.pole = mix(target.pole, [sign * 0.75, -0.65, -0.1], reach);
+    target.dir = mix(target.dir, [sign * -0.12,0.72,0.68], reach);
+    target.palm = mix(target.palm, [sign * -0.15,-0.62,0.77], reach);
   }
-  return openHands(sample, 13 + windup * 12 - reach * 5);
+  return relaxHands(sample, 18 + windup * 10 - reach * 22, 1 - reach * 0.7);
+}
+function flinch(t, duration) {
+  const phase = t / duration;
+  const impact = smooth(phase / 0.22) * (1 - smooth((phase - 0.3) / 0.7));
+  const sample = stance(0);
+  sample.bones.Spine = [2 - impact * 9, -4 + impact * 5, impact * 3];
+  sample.bones.Spine1 = [4 - impact * 12, -5 + impact * 7, impact * 3];
+  sample.bones.Neck = [2 - impact * 8, 4, 0];
+  sample.bones.Head = [-6 - impact * 10, 6 + impact * 9, impact * 4];
+  for (const hand of ["Right", "Left"]) {
+    const target = sample.ik[hand];
+    target.pos = [target.pos[0] * (1 - impact * 0.25), target.pos[1] + impact * 0.07, target.pos[2] - impact * 0.06];
+  }
+  sample.root = { ...sample.root, z: -impact * 0.05 };
+  return relaxHands(sample, 18 + impact * 16, 1 + impact);
 }
 const definitions = [
   { name: "idle", duration: 2.4, loop: true, sample: stance },
-  { name: "guard", duration: 2.4, loop: true, sample: t => { const s = stance(t); s.ik.Right.pos = [-0.20,-0.12,0.35]; s.ik.Left.pos = [0.20,-0.08,0.38]; return s; } },
+  { name: "guard", duration: 2.4, loop: true, sample: t => {
+    const s = stance(t);
+    s.ik.Right = { pos: [-0.12,-0.05,0.29], pole: [-0.55,-0.8,-0.1], dir: [0.3,0.85,0.45], palm: [0.55,-0.25,0.8] };
+    s.ik.Left = { pos: [0.13,-0.02,0.35], pole: [0.55,-0.8,-0.1], dir: [-0.3,0.85,0.45], palm: [-0.55,-0.25,0.8] };
+    s.bones.Spine1 = [7, -3, 0];
+    s.bones.Head = [-2, 3, 0];
+    return relaxHands(s, 12, 1);
+  } },
   { name: "cast", duration: 0.42, loop: false, sample: t => palmCast(t,0.42) },
   { name: "cast_alternate", duration: 0.42, loop: false, sample: t => palmCast(t,0.42,"Left") },
   { name: "cast_left", duration: 0.58, loop: false, sample: t => palmCast(t,0.58,"Right",true) }
 ];
-for (const [name, id, duration, loop] of [["run", "run", 0.72, true], ["walk_back", "walk_back", 0.85, true], ["strafe_left", "strafe_left", 0.72, true], ["strafe_right", "strafe_right", 0.72, true], ["jump", "jump", 0.9, false], ["hit", "hit", 0.32, false], ["defeat", "death_forward", 1.7, false]]) {
+definitions.push({ name: "hit", duration: 0.32, loop: false, sample: t => flinch(t, 0.32) });
+for (const [name, id, duration, loop] of [["run", "run", 0.72, true], ["walk_back", "walk_back", 0.85, true], ["strafe_left", "strafe_left", 0.72, true], ["strafe_right", "strafe_right", 0.72, true], ["jump", "jump", 0.9, false], ["defeat", "death_forward", 1.7, false]]) {
   const original = clipById.get(id);
   definitions.push({ name, duration, loop, sample: t => {
     const s = structuredClone(original.sample(t * original.duration / duration));
@@ -92,7 +150,32 @@ definitions.push({ name: "dodge", duration: 0.55, loop: false, sample: t => {
   return sample;
 }});
 const animator = new Animator(character.rig);
-const clips = definitions.map(clip => ({ name: clip.name, loop: clip.loop, ...animator.bake({ ...clip, id: clip.name, category: "Actions" }, 60, { rootMotion: false }) }));
+const bone = name => character.rig.bones.findIndex(entry => entry.name === name);
+const FOREARM_TWIST_SHARE = 0.5;
+const wristTwist = (frame, hand) => {
+  const q = qmul(frame.rot[bone(`${hand}Hand`)], qconj(animator.restLocal[bone(`${hand}Hand`)]));
+  return 2 * Math.atan2(q[1], q[3]);
+};
+const wristReport = {};
+function shareForearmTwist(clip) {
+  const entry = wristReport[clip.name] = [0, 0];
+  for (const frame of clip.frames) for (const hand of ["Left", "Right"]) {
+    const forearm = bone(`${hand}ForeArm`), wrist = bone(`${hand}Hand`), twist = wristTwist(frame, hand);
+    const turn = [0, Math.sin(twist * FOREARM_TWIST_SHARE / 2), 0, Math.cos(twist * FOREARM_TWIST_SHARE / 2)];
+    frame.rot[forearm] = qmul(frame.rot[forearm], turn);
+    frame.rot[wrist] = qmul(qconj(turn), frame.rot[wrist]);
+    entry[0] = Math.max(entry[0], Math.round(Math.abs(twist) * 180 / Math.PI));
+    entry[1] = Math.max(entry[1], Math.round(Math.abs(wristTwist(frame, hand)) * 180 / Math.PI));
+  }
+  clip.frames.forEach((frame, index) => {
+    if (!index) return;
+    const previous = clip.frames[index - 1];
+    frame.rot = frame.rot.map((q, i) => previous.rot[i].reduce((sum, value, k) => sum + value * q[k], 0) < 0 ? q.map(value => -value) : q);
+  });
+  return clip;
+}
+const clips = definitions.map(clip => shareForearmTwist({ name: clip.name, loop: clip.loop, ...animator.bake({ ...clip, id: clip.name, category: "Actions" }, 60, { rootMotion: false }) }));
+console.error(JSON.stringify(wristReport));
 const bytes = exportGLB(character.mesh, params.name, textures, character.rig, clips);
 await writeFile(join(project, "godot/assets/fighter.glb"), bytes);
 const report = { generator: "Ara 3D Gen", source: "https://github.com/TuriaArt/3d-gen-TU", revision, assetLicense: "CC0-1.0", codeLicense: "MIT", makehumanRevision: execFileSync("git", ["-C", join(source,"vendor/mh"), "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), params, inputs, vertices: character.mesh.positions.length / 3, triangles: character.mesh.groups.reduce((sum,g) => sum + g.indices.length / 3, 0), bones: character.rig.bones.length, materials: character.mesh.materials.map(m => m.name), clips: clips.map(c => c.name), maximumTextureDimension: 2048, garmentTextureDimension: 1024, output: { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") } };

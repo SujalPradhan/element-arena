@@ -8,6 +8,7 @@ var actor: Node3D
 var skeleton: Skeleton3D
 var rest_ankle: float
 var rest_toe: float
+var rest_ball: float
 var previous: Dictionary={}
 var previous_rotation: Array=[]
 var samples: Array=[]
@@ -19,6 +20,8 @@ func _init(target: Node3D) -> void:
 	var scale: float=skeleton.global_transform.basis.get_scale().y
 	rest_ankle=(_rest_y("LeftFoot")+_rest_y("RightFoot"))*0.5*scale
 	rest_toe=(_rest_y("LeftToeBase")+_rest_y("RightToeBase"))*0.5*scale
+	var toe: Transform3D=skeleton.get_bone_global_rest(skeleton.find_bone("LeftToeBase"))
+	rest_ball=(toe.origin+toe.basis.y.normalized()*0.06).y*scale
 	skeleton.skeleton_updated.connect(_capture)
 	_capture()
 
@@ -28,6 +31,10 @@ func _capture() -> void:
 
 func _rest_y(bone: String) -> float:
 	return skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin.y
+
+func ball_world(toe: String) -> Vector3:
+	var pose: Transform3D=final_pose[skeleton.find_bone(toe)]
+	return skeleton.global_transform*(pose.origin+pose.basis.y.normalized()*0.06)
 
 func bone_world(bone: String) -> Vector3:
 	return skeleton.global_transform*(final_pose[skeleton.find_bone(bone)] as Transform3D).origin
@@ -45,9 +52,11 @@ func sample(frame: int, segment: String) -> Dictionary:
 	for side in 2:
 		var ankle:=bone_world(FEET[side])
 		var toe:=bone_world(TOES[side])
-		var low: float=minf(ankle.y-rest_ankle,toe.y-rest_toe)
+		var ball:=ball_world(TOES[side])
+		var flat: float=minf(ankle.y-rest_ankle,toe.y-rest_toe)
+		var low: float=minf(flat,ball.y-rest_ball)
 		var contact: bool=low<0.025 and not airborne
-		var middle: Vector3=(ankle+toe)*0.5
+		var middle: Vector3=ball if ball.y-rest_ball<flat-0.01 else (ankle+toe)*0.5
 		var slide: float=0
 		if previous.has(FEET[side]) and contact and previous[FEET[side]+"_contact"]:
 			var before: Vector3=previous[FEET[side]]
@@ -79,6 +88,10 @@ func sample(frame: int, segment: String) -> Dictionary:
 			previous_rotation.append(rotation)
 	result.largest_step=largest
 	result.largest_bone=largest_bone
+	var planter=actor.get("planter")
+	if planter:
+		var inverse: Transform3D=actor.global_transform.affine_inverse()
+		result.planter={"moving":planter.moving,"phase":snappedf(planter.phase,0.001),"lower_yaw":snappedf(rad_to_deg(planter.lower_yaw),0.1),"planted":planter.planted.duplicate(),"swing":[snappedf(planter.swing_time[0],0.01),snappedf(planter.swing_time[1],0.01)],"feet":[inverse*planter.plant[0],inverse*planter.plant[1]].map(func(v): return [snappedf(v.x,0.01),snappedf(v.y,0.01),snappedf(v.z,0.01)]),"knees":[bone_world("LeftLeg"),bone_world("RightLeg")].map(func(v): var l: Vector3=inverse*v; return [snappedf(l.x,0.01),snappedf(l.y,0.01),snappedf(l.z,0.01)])}
 	samples.append(result)
 	return result
 

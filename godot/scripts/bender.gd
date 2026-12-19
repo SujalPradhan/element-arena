@@ -1,6 +1,7 @@
 extends Node3D
 
 const FIGHTER=preload("res://assets/fighter.glb")
+const FootPlanter=preload("res://scripts/foot_planter.gd")
 const COLORS := {"air":Color("9ee8d5"),"water":Color("53c6ee"),"earth":Color("c0b57c"),"fire":Color("f28d60")}
 var element: String = "air"
 var animator: AnimationPlayer
@@ -23,6 +24,7 @@ var alternate_cast: bool=false
 var motion_speed: float=0
 var motion_direction:=Vector2(0,1)
 var action_time: float=0
+var planter: SkeletonModifier3D
 
 func _ready() -> void:
 	model=FIGHTER.instantiate()
@@ -54,6 +56,11 @@ func _ready() -> void:
 				animation.loop_mode=Animation.LOOP_LINEAR
 		_build_leg_layer()
 		play("idle")
+	var skeleton: Skeleton3D=_find_type(model,"Skeleton3D") as Skeleton3D
+	if skeleton:
+		planter=FootPlanter.new()
+		planter.actor=self
+		skeleton.add_child(planter)
 
 func _find_type(root: Node, type_name: String) -> Node:
 	if root.is_class(type_name):
@@ -152,7 +159,7 @@ func play(clip: String) -> void:
 		return
 	for animation_name in animator.get_animation_list():
 		if animation_name == clip or animation_name.ends_with("/"+clip):
-			var blend: float=0.065 if clip in ["cast","cast_left","cast_alternate","dodge","hit"] else 0.14
+			var blend: float=0.1 if clip in ["cast","cast_left","cast_alternate","dodge","hit"] else 0.16
 			animator.speed_scale=1
 			animator.play(animation_name,blend)
 			current_clip=clip
@@ -239,4 +246,6 @@ func _process(delta: float) -> void:
 		motion_direction=motion_direction.lerp(Vector2(local_velocity.x,local_velocity.z).normalized(),1-exp(-delta*14))
 	motion_speed=lerpf(motion_speed,Vector2(velocity.x,velocity.z).length(),1-exp(-delta*12))
 	_update_legs()
+	if planter and planter.moving and current_clip=="run" and animator.current_animation=="run":
+		animator.seek(planter.phase*animator.current_animation_length,true)
 	rotation.z=0

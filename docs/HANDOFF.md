@@ -4,6 +4,10 @@ Updated 19 December 2026. Current direction: Android-first Godot native game, iO
 
 Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
+## Character motion 0.8 (branch character/motion-0.8, local only)
+
+Read [CHARACTER-MOTION-0.8.md](CHARACTER-MOTION-0.8.md). Runtime foot planting and leg IK (`godot/scripts/foot_planter.gd`), cross-faded full-body transitions, reworked casts, guard, flinch and hands. Foot slip drops from 0.83 to 0.02 m per metre travelled in the same scripted Mac render. Known: brief leg crossing on full-speed strafe reversals, arm-wrap look unchanged, no Poco measurement. Not merged, pushed or deployed. The four movement personalities are still open, pending which element each one belongs to.
+
 ## Current 0.7 graphics and motion pass
 
 New user input: the 19 December Photo Booth recording has been reviewed and broken down in [USER-MOTION-REFERENCE-2026-12-19.md](USER-MOTION-REFERENCE-2026-12-19.md). It requests four distinct movement personalities. Those video-based changes are not implemented yet. Claude owns character/animation work in a separate worktree; the main agent owns arena lighting and VFX. Preserve that division and do not infer element assignment from character order in the recording. Raw personal media and the automatic transcript stay outside the repository/deployment.
