@@ -8,7 +8,7 @@ Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations
 
 Read GRAPHICS-MOTION-0.7.md for visible changes, captures, rebuild details and verification. Character palm casts now start/end at the same ready pose, confirmations do not skip ahead, and wind-up never rewinds. Existing animation layers add phase-preserving lateral/backward footwork. Spell visuals interpolate at render rate with a 50 ms prediction cap. Softer fire, lit water, restrained ground effects, cloth banners and revised lighting complete the graphics pass. No server, input or protocol change. The package-streaming fix remains unapplied because approval was not given.
 
-20 Node tests and 91 native assertions pass; actual Metal Mobile captures and a fixed-step 24-second movie show the results. Android code 6 and unsigned Mac exports are prepared, with signatures/negative control and Mac launch checked. Physical Poco performance remains unverified. Source and ticket drafts remain local. See RELEASE.md for deployed state.
+20 Node tests and 91 native assertions pass; actual Metal Mobile captures and a fixed-step 24-second movie show the results. Runtime `0d26ea05a566f0c00a13cc39d69261dec8781250` is deployed as `element-arena-00007-d5n`. Current MP4/PNG full-file hosted hashes pass. All 91 post-deployment native assertions and the independent complete public match pass against this runtime. Public APK/Mac GETs still fail; the preview page offers working graphics links and no broken install buttons. Android code 6 and unsigned Mac exports are prepared, with signatures/negative control and Mac launch checked. Physical Poco performance remains unverified. Source and ticket drafts remain local. See RELEASE.md for deployed state.
 
 ## Previous 0.6 graphics pass
 

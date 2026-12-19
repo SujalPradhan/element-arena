@@ -1,6 +1,11 @@
 # Godot graphics and motion preview 0.7
 
-Built locally, graphics-media deployment pending. 19 December 2026. Source and ticket drafts are not pushed or posted.
+Graphics media deployed and verified 19 December 2026. Cloud Run revision `element-arena-00007-d5n`, us-central1, 100% traffic. Runtime source `0d26ea05a566f0c00a13cc39d69261dec8781250`, confirmed by public health and protocol checks. Source and ticket drafts are not pushed or posted.
+
+- [24-second graphics and motion video](https://element-arena-1028298736805.us-central1.run.app/downloads/godot-motion-0.7.mp4), [current close-up](https://element-arena-1028298736805.us-central1.run.app/downloads/godot-character-detail-0.7.png), [preview page](https://element-arena-1028298736805.us-central1.run.app/native.html).
+- Hosted MP4 and both current PNGs match local full-file SHA-256 and byte counts. Page version, MIME types and missing-file 404 pass. See evidence/godot-graphics-live.json. This explicitly excludes APK/Mac delivery; evidence/godot-downloads-live.json records that separate failure.
+- Post-deployment 91 native assertions pass, including four real Godot WSS clients, authoritative damage and reconnect. Independent public clients complete three rounds, shared champion, host migration, lobby and rematch against this exact source. See evidence/godot-checks.json and evidence/live-protocol.json.
+- The evidence commit after deployment changes reports/documentation only. Runtime source remains the hash above.
 
 Graphics-only changes: continuous ready-to-ready palm actions, confirmations without skipped animation, lateral/backward gait, render-rate spell interpolation, softer fire, lit water cores, restrained ground ripples, cloth banners and revised lighting. See [actual visuals and verification](GRAPHICS-MOTION-0.7.md). Controls, combat rules, protocol and browser art remain unchanged.
 

@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-19T14:18:22.652Z",
+  "kind": "Public graphics media full-file hashes only. APK and Mac downloads are excluded. Not physical-device or browser UI testing.",
+  "origin": "https://element-arena-1028298736805.us-central1.run.app",
+  "revision": "0d26ea05a566f0c00a13cc39d69261dec8781250",
+  "missingApkRejected": true,
+  "artifacts": {
+    "godot-motion-0.7.mp4": {
+      "bytes": 12075372,
+      "sha256": "a67227dfd69df7da5d27297a7222af52641f9602fb2479e9caa6dbdc6adcd6eb",
+      "contentType": "video/mp4"
+    },
+    "godot-fire-0.7.png": {
+      "bytes": 954768,
+      "sha256": "8fecfe05ca052f4228ecce0e63690f9c648d61a122f353d119199a35b49eb91a",
+      "contentType": "image/png"
+    },
+    "godot-character-detail-0.7.png": {
+      "bytes": 734397,
+      "sha256": "39f852429249efb8971e7566bcfa530f1cd2065a982a5fe880847c0d4504c6d3",
+      "contentType": "image/png"
+    }
+  },
+  "result": "passed"
+}

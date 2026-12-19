@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-18T05:40:34.222Z",
+  "checkedAt": "2026-12-19T14:18:11.608Z",
   "origin": "https://element-arena-1028298736805.us-central1.run.app",
   "kind": "Four independent automated WebSocket clients over the public production endpoint; not four physical devices.",
   "checks": {
@@ -14,6 +14,6 @@
     "threeRoundMatchAndSharedChampion": true,
     "hostMigrationLobbyAndRematch": true
   },
-  "revision": "60344ed2ee9a4721dceb1f7e50bcb4bcbe0d7eae",
+  "revision": "0d26ea05a566f0c00a13cc39d69261dec8781250",
   "result": "passed"
 }
