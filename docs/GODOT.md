@@ -2,7 +2,7 @@
 
 Public downloads: https://element-arena-1028298736805.us-central1.run.app/native.html
 
-Updated 18 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
+Updated 19 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
 
 ## Current 0.8 combined preview
 

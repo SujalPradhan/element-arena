@@ -1,34 +1,35 @@
 {
-  "checkedAt": "2026-12-19T14:18:22.652Z",
-  "kind": "Full graphics media hashes passed. Public APK and Mac GET status checked separately; not phone installation testing.",
+  "checkedAt": "2026-12-19T18:16:04.545Z",
+  "kind": "Public HTTP download and SHA-256 checks against the locally verified native packages. Not Android installation or browser UI testing.",
   "origin": "https://element-arena-1028298736805.us-central1.run.app",
-  "revision": "0d26ea05a566f0c00a13cc39d69261dec8781250",
+  "revision": "7a7e1e3dbd7054ae9517865b65377a58a52b70d6",
   "missingApkRejected": true,
   "artifacts": {
-    "godot-motion-0.7.mp4": {
-      "bytes": 12075372,
-      "sha256": "a67227dfd69df7da5d27297a7222af52641f9602fb2479e9caa6dbdc6adcd6eb",
-      "contentType": "video/mp4"
-    },
-    "godot-fire-0.7.png": {
-      "bytes": 954768,
-      "sha256": "8fecfe05ca052f4228ecce0e63690f9c648d61a122f353d119199a35b49eb91a",
-      "contentType": "image/png"
-    },
-    "godot-character-detail-0.7.png": {
-      "bytes": 734397,
-      "sha256": "39f852429249efb8971e7566bcfa530f1cd2065a982a5fe880847c0d4504c6d3",
-      "contentType": "image/png"
-    },
     "element-arena-android.apk": {
-      "status": 500,
-      "result": "failed"
+      "bytes": 36877624,
+      "sha256": "7f427ce0b9de0edb7b8b04fef33c829b4cb32f7325f9eadff496ce566636eaf7",
+      "contentType": "application/vnd.android.package-archive"
     },
     "element-arena-macos.zip": {
-      "status": 500,
-      "result": "failed"
+      "bytes": 38230211,
+      "sha256": "bc31d4a9eae5782bfeefae148e3f74711781bb1444b3b1dd6e58d8111497a083",
+      "contentType": "application/zip"
+    },
+    "godot-motion-0.8.mp4": {
+      "bytes": 15276514,
+      "sha256": "432447df340905283ac1e339af8efd4acf083336e301d40e73c2a3715af56347",
+      "contentType": "video/mp4"
+    },
+    "godot-lineup-0.8.png": {
+      "bytes": 1004035,
+      "sha256": "2e4518ddb15472afd4a5903ffaaa36678d87e6d2528d07468c75f7bb13d77ddc",
+      "contentType": "image/png"
+    },
+    "godot-combined-fire-55.png": {
+      "bytes": 751624,
+      "sha256": "a8c9a60fada3e7abb2037efb6495b050938f1df5cecc75383f4fe5232dd0ef20",
+      "contentType": "image/png"
     }
   },
-  "result": "partial",
-  "blocker": "Native packages exceed Cloud Run non-streamed response limit. The separate server-streaming proposal remains unapplied under the graphics-only scope."
+  "result": "passed"
 }

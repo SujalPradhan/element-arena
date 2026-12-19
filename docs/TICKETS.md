@@ -26,3 +26,5 @@ Graphics and motion changes for issues 2, 3, 5 and 8 are prepared in GITHUB-DRAF
 ## Combined 0.8 checkpoint
 
 Issues 2, 3, 5, 7 and 8 have a local combined draft in GITHUB-DRAFTS.md. Acceptance for this pass is correctly directed keyboard/touch movement, four video-inspired styles with matching limb effects, stronger skill feedback, and complete hosted installer downloads. COMBINED-0.8.md lists changed behavior, evidence and limitations; RELEASE.md records deployment separately. Claude's animation branch is merged. Physical Poco testing and user visual acceptance remain open. No GitHub issue was posted or closed.
+
+0.8 is now deployed and verified at revision `element-arena-00008-472` from runtime `7a7e1e3dbd7054ae9517865b65377a58a52b70d6`. The complete hosted installers, actual browser APK download/video playback and automated four-player native/public journeys pass. Next action: install version 0.8 on the Poco, review movement/skill feel, measure sustained device performance, then publish the prepared source and issue drafts if desired. These remain local drafts.

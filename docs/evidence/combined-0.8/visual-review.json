@@ -1,0 +1,40 @@
+{
+  "kind": "Manual inspection of actual native render output. Not physical-device or audio evaluation.",
+  "video": "godot-motion-0.8.mp4",
+  "durationSeconds": 40,
+  "resolution": [
+    1280,
+    720
+  ],
+  "fixedStepFps": 60,
+  "hasAudio": false,
+  "inspectedSeconds": [
+    0,
+    4,
+    8,
+    11,
+    16,
+    21,
+    26,
+    28,
+    30
+  ],
+  "observations": [
+    "Fire uses raised asymmetric hands and body-led casts.",
+    "Water has a higher hand stance and flowing projectiles.",
+    "Air starts with hands near hips and raises a leg through kick casts; visible wind effects.",
+    "Earth has a visibly wider low stance.",
+    "Same human mesh and clothing silhouette across four element variants; not four unique character models."
+  ],
+  "lineup": "godot-lineup-0.8.png",
+  "lineupLeftToRight": [
+    "earth",
+    "air",
+    "water",
+    "fire"
+  ],
+  "limits": [
+    "Sparse inspected video frames do not establish perfect motion continuity. Separate rendered-skeleton and engine checks are recorded alongside this evidence.",
+    "Movie is silent and fixed-step. No phone FPS, haptic or speaker check."
+  ]
+}

@@ -1,10 +1,18 @@
 # Combined Godot preview 0.8
 
-Built locally; deployment and public verification pending. Source and ticket drafts are local, not pushed or posted.
+Deployed and verified 19 December 2026. Cloud Run revision `element-arena-00008-472`, us-central1, serves 100% of traffic. Runtime source `7a7e1e3dbd7054ae9517865b65377a58a52b70d6` is confirmed by public health, protocol and download checks. Source and ticket drafts remain local, not pushed or posted.
+
+- [Download Android or Mac](https://element-arena-1028298736805.us-central1.run.app/native.html), [40-second silent native preview](https://element-arena-1028298736805.us-central1.run.app/downloads/godot-motion-0.8.mp4).
+- Complete public APK, Mac archive, MP4 and PNG GETs match local byte counts and SHA-256. Missing-file 404 and MIME checks pass. See evidence/godot-downloads-live.json. This resolves the previous large-installer HTTP 500 failure.
+- Automated Chrome checks show the page at phone and desktop widths, download the APK through its actual button and verify its hash, then play the hosted movie. See evidence/combined-0.8/browser-live.json and its screenshots. These are desktop-browser checks, not Android installation.
+- Post-deployment 91 native assertions and 62 combined controls/style/feedback checks pass. Four real Godot WSS clients verify shared rooms, authoritative damage and identity-preserving reconnect. Separate public protocol clients complete three rounds, a shared champion, host migration and rematch against this exact source. See evidence/godot-checks.json, godot-combined-checks.json and live-protocol.json.
+- Local 21 Node tests and 11 VFX checks pass. APK integrity accepts the original and rejects a deliberately modified package; the update certificate is consistent with 0.7. The final unsigned Mac app launches with Metal Mobile and is open locally.
+- Short normal-time M4 four-client rendering measures 16.662 ms median / 18.030 ms p95 over 240 frames at 1280×720, scale 1, 158 draw calls. This is one rendered Mac viewport and automated guests, not four physical phones.
+- The follow-up evidence commit changes reports/documentation only. Runtime source remains the hash above.
 
 Claude's foot planting and character polish are merged with world-space spell trails and corrected lighting. The combined build adds all four authored movement personalities from the user's reference: guarded fire, flowing water, confident air kicks and low earth sweeps/ground slam. Mirrored keyboard/touch movement is corrected. Skills add limb trails, bounded camera response, stronger spatial sound and optional Android haptics. Combat authority/rules and cooldowns remain unchanged. [Implementation and limits](COMBINED-0.8.md).
 
-Android code 7 / 0.8.0-preview is debug-signed arm64; Mac is unsigned Apple Silicon. The installer-serving fix streams large files, with a full local >32 MiB GET/hash check. Public full-file checks remain required. Physical Poco installation, sustained performance, speaker/haptic feel and thermal behavior are unverified; iOS remains unbuilt. The movie is scripted fixed-step Mac rendering without audio, not a physical-phone or real-time FPS claim.
+Android code 7 / 0.8.0-preview is debug-signed arm64; Mac is unsigned Apple Silicon. The installer-serving fix streams large files, with local >32 MiB integrity checks and complete public installer hashes passing. Physical Poco installation, sustained performance, speaker/haptic feel and thermal behavior are unverified; iOS remains unbuilt. The movie is scripted fixed-step Mac rendering without audio, not a physical-phone or real-time FPS claim.
 
 ---
 

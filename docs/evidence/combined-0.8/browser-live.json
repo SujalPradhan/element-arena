@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-19T18:16:02.771Z",
+  "kind": "Automated desktop Chrome with phone and desktop viewports; full APK downloaded by clicking the actual link and hashed. Hosted preview played in Chrome. Not a physical-phone or Android-installation check.",
+  "origin": "https://element-arena-1028298736805.us-central1.run.app",
+  "revision": "7a7e1e3dbd7054ae9517865b65377a58a52b70d6",
+  "phoneViewport": [
+    393,
+    852
+  ],
+  "noHorizontalOverflow": true,
+  "apkDownloadComplete": true,
+  "apkSha256": "7f427ce0b9de0edb7b8b04fef33c829b4cb32f7325f9eadff496ce566636eaf7",
+  "video": {
+    "duration": 40,
+    "width": 1280,
+    "height": 720,
+    "currentTime": 0.3144
+  },
+  "result": "passed"
+}
