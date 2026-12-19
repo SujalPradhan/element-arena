@@ -7,6 +7,9 @@ Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations
 ## Local effects work for 0.8
 
 The main agent's effects/lighting pass is implemented and verified locally, ready for integration. Read VFX-WORK-0.8.md and its 16-second native clip. Trails follow actual projectile paths, retire cosmetically after the core disappears, reset on teleports and stay within the existing object limit. Sky sun direction now matches the directional light. Existing 91 native assertions and 11 focused geometry/lifecycle checks pass; actual Metal captures cover all four elements. The new four character styles and hand/foot release timing are not integrated. Claude's worktree is ../element-arena-character on character/motion-0.8; do not edit those character files independently. Public build remains 0.7, with no new installer export or deployment from this local pass.
+## Character motion 0.8 (branch character/motion-0.8, local only)
+
+Read [CHARACTER-MOTION-0.8.md](CHARACTER-MOTION-0.8.md). Runtime foot planting and leg IK (`godot/scripts/foot_planter.gd`), cross-faded full-body transitions, reworked casts, guard, flinch and hands. Foot slip drops from 0.83 to 0.02 m per metre travelled in the same scripted Mac render. Known: brief leg crossing on full-speed strafe reversals, arm-wrap look unchanged, no Poco measurement. Not merged, pushed or deployed. The four movement personalities are still open, pending which element each one belongs to.
 
 ## Current 0.7 graphics and motion pass
 
