@@ -1,0 +1,12 @@
+{
+  "draw_calls": 157.0,
+  "frames": 240,
+  "gpu": "Apple M4 (Apple9)",
+  "kind": "Actual native Metal Mobile render with four Godot clients connected to public WSS. One rendered Mac viewport; not four physical phones.",
+  "median_ms": 16.662,
+  "p95_ms": 17.39,
+  "rendered_players": 4,
+  "renderer": "mobile",
+  "scale": 1.0,
+  "viewport": "(1280.0, 720.0)"
+}

@@ -4,6 +4,10 @@ Updated 19 December 2026. Current direction: Android-first Godot native game, iO
 
 Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
+## Local effects work for 0.8
+
+The main agent's effects/lighting pass is implemented and verified locally, ready for integration. Read VFX-WORK-0.8.md and its 16-second native clip. Trails follow actual projectile paths, retire cosmetically after the core disappears, reset on teleports and stay within the existing object limit. Sky sun direction now matches the directional light. Existing 91 native assertions and 11 focused geometry/lifecycle checks pass; actual Metal captures cover all four elements. The new four character styles and hand/foot release timing are not integrated. Claude's worktree is ../element-arena-character on character/motion-0.8; do not edit those character files independently. Public build remains 0.7, with no new installer export or deployment from this local pass.
+
 ## Current 0.7 graphics and motion pass
 
 New user input: the 19 December Photo Booth recording has been reviewed and broken down in [USER-MOTION-REFERENCE-2026-12-19.md](USER-MOTION-REFERENCE-2026-12-19.md). It requests four distinct movement personalities. Those video-based changes are not implemented yet. Claude owns character/animation work in a separate worktree; the main agent owns arena lighting and VFX. Preserve that division and do not infer element assignment from character order in the recording. Raw personal media and the automatic transcript stay outside the repository/deployment.

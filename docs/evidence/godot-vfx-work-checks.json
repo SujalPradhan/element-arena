@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "a reappearing id restores the complete projectile": true,
+    "active spell takes priority over a retiring trail at the cap": true,
+    "clear removes active and retiring effects": true,
+    "curved trail keeps a bounded position history": true,
+    "moving spell emits one trail surface": true,
+    "projectile removal retires its cosmetic trail": true,
+    "retired trails expire without a further server snapshot": true,
+    "sky sun agrees with directional light": true,
+    "sun agreement check rejects the previous mismatched direction": true,
+    "teleport clears trail instead of drawing across the arena": true,
+    "trail vertices remain finite and bounded": true
+  },
+  "failures": [],
+  "kind": "Headless Godot geometry/lifecycle checks, not pixel rendering or phone testing.",
+  "result": "passed"
+}

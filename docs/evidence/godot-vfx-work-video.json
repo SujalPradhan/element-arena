@@ -1,0 +1,12 @@
+{
+  "stage": "local effects/lighting integration candidate; existing 0.7 character; not deployed",
+  "kind": "Fixed-step native Godot Metal Mobile capture on Mac. Not a real-time performance or physical-device test.",
+  "width": 1280,
+  "height": 720,
+  "frames": 960,
+  "fps": 60,
+  "durationSeconds": 16,
+  "hasAudio": false,
+  "bytes": 9756155,
+  "sha256": "eaa07d994fc92f2a779a02b7a179a459c0b2d5588ac8e8f46ddb5260955e7cb9"
+}

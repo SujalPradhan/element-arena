@@ -125,6 +125,43 @@ func _bolt(root: Node3D, start: Vector3, finish: Vector3, radius: float=0.03) ->
 	tool.generate_normals()
 	_mesh(root,tool.commit(),_mat(Color("c6d9ff"),1.8))
 
+func _add_trail(root: Node3D, element: String) -> void:
+	var material:=ShaderMaterial.new()
+	material.shader=load("res://shaders/motion_trail.gdshader")
+	material.set_shader_parameter("tint",COLORS.get(element,Color.WHITE))
+	var trail:=_mesh(root,ImmediateMesh.new(),material)
+	trail.name="MotionTrail"
+	root.set_meta("trail",trail)
+	root.set_meta("trail_points",[])
+
+func _draw_trail(root: Node3D, emitting: bool) -> void:
+	var points: Array=root.get_meta("trail_points",[])
+	if emitting:
+		if not points.is_empty() and Vector3(points.back().at).distance_to(root.global_position)>6:
+			points.clear()
+		if points.is_empty() or Vector3(points.back().at).distance_to(root.global_position)>0.025:
+			points.append({"at":root.global_position,"time":elapsed})
+	while not points.is_empty() and (elapsed-float(points.front().time)>0.20 or points.size()>12): points.pop_front()
+	root.set_meta("trail_points",points)
+	var trail: MeshInstance3D=root.get_meta("trail")
+	var mesh: ImmediateMesh=trail.mesh
+	mesh.clear_surfaces()
+	var camera: Camera3D=get_viewport().get_camera_3d()
+	if points.size()<2 or not camera: return
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in points.size():
+		var at: Vector3=points[i].at
+		var previous: Vector3=points[maxi(0,i-1)].at
+		var next: Vector3=points[mini(points.size()-1,i+1)].at
+		var side: Vector3=(next-previous).cross(camera.global_position-at).normalized()
+		if side.length_squared()<0.001: side=Vector3.RIGHT
+		var fade: float=clampf(1-(elapsed-float(points[i].time))/0.20,0,1)
+		for edge in 2:
+			mesh.surface_set_uv(Vector2(float(i)/(points.size()-1),edge))
+			mesh.surface_set_color(Color(1,1,1,fade))
+			mesh.surface_add_vertex(trail.to_local(at+side*(edge-0.5)*0.16*fade))
+	mesh.surface_end()
+
 func _create(kind: String, element: String, data: Dictionary) -> Node3D:
 	var root:=Node3D.new()
 	add_child(root)
@@ -205,9 +242,19 @@ func update_state(state: Dictionary) -> void:
 			var kind: String=data.get("kind",data.get("type","primary"))
 			if category=="walls": kind="wall"
 			if category=="zones": kind="zone"
+			if objects.has(key) and objects[key].has_meta("retiring"):
+				objects[key].queue_free()
+				objects.erase(key)
 			if not objects.has(key):
+				if objects.size()>=max_objects:
+					for retired_key in objects.keys():
+						if objects[retired_key].has_meta("retiring"):
+							objects[retired_key].queue_free()
+							objects.erase(retired_key)
+							break
 				if objects.size()>=max_objects: continue
 				objects[key]=_create(kind,data.get("element","earth"),data)
+				if category=="projectiles": _add_trail(objects[key],data.get("element","earth"))
 			var root: Node3D=objects[key]
 			var target:=Vector3(data.x,data.get("y",0.0),data.z)
 			if not root.has_meta("target"):
@@ -224,9 +271,15 @@ func update_state(state: Dictionary) -> void:
 				var ratio: float=1.0-float(data.life)/float(data.get("maxLife",1))
 				root.set_meta("size",maxf(0.05,0.5+ratio*1.4))
 	for key in objects.keys():
-		if not keep.has(key):
-			objects[key].queue_free()
-			objects.erase(key)
+		if not keep.has(key) and not objects[key].has_meta("retiring"):
+			var root: Node3D=objects[key]
+			if root.has_meta("trail"):
+				root.set_meta("retiring",0.20)
+				for child in root.get_children():
+					if child!=root.get_meta("trail"): child.queue_free()
+			else:
+				root.queue_free()
+				objects.erase(key)
 
 func clear() -> void:
 	for key in objects: objects[key].queue_free()
@@ -245,8 +298,16 @@ func set_quality(high: bool) -> void:
 
 func _process(delta: float) -> void:
 	elapsed+=delta
-	for key in objects:
+	for key in objects.keys():
 		var root: Node3D=objects[key]
+		if root.has_meta("retiring"):
+			var remaining: float=float(root.get_meta("retiring"))-delta
+			root.set_meta("retiring",remaining)
+			_draw_trail(root,false)
+			if remaining<=0:
+				root.queue_free()
+				objects.erase(key)
+			continue
 		var age: float=float(root.get_meta("age",0))+delta
 		var sample_age: float=minf(float(root.get_meta("sample_age",0))+delta,0.05)
 		root.set_meta("age",age)
@@ -256,8 +317,9 @@ func _process(delta: float) -> void:
 			target+=Vector3(root.get_meta("velocity",Vector3.ZERO))*sample_age
 			root.rotation.y=lerp_angle(root.rotation.y,float(root.get_meta("yaw",0)),1-exp(-delta*25))
 			for child in root.get_children():
-				if child is MeshInstance3D: child.rotation.y+=delta*1.8
+				if child is MeshInstance3D and child.name!="MotionTrail": child.rotation.y+=delta*1.8
 		root.position=root.position.lerp(target,1-exp(-delta*35))
+		if root.has_meta("trail"): _draw_trail(root,true)
 		if root.get_meta("wall",false):
 			root.scale.y=maxf(0.02,smoothstep(0,0.24,age))
 		elif root.has_meta("size"):

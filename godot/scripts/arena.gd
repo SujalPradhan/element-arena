@@ -115,6 +115,7 @@ func _build_lighting() -> void:
 	sun.directional_shadow_max_distance = 55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
+	sky_mat.set_shader_parameter("sun_direction",sun.global_basis.z.normalized())
 	var fill:=DirectionalLight3D.new()
 	fill.rotation_degrees=Vector3(-28,145,0)
 	fill.light_color=Color("b7d0dc")
@@ -135,7 +136,7 @@ func _build_temple() -> void:
 	floor_mesh.height = 0.08
 	floor_mesh.radial_segments = 96
 	shape(floor_mesh,stone,Vector3(0,-0.03,0))
-	var gold := material(Color("b9a46b"),0.7)
+	var gold := material(Color("998456"),0.65)
 	for radius in [4.2,4.45,12.2,15.85,16.25]:
 		ring(radius,0.025,Vector3(0,0.04,0),gold)
 	var pool := CylinderMesh.new()
