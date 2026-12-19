@@ -81,7 +81,7 @@ func _run() -> void:
 	var actor: Node3D=game.actors.explorer
 	require(actor.animator!=null,"character animation player imported")
 	var clips: PackedStringArray=actor.animator.get_animation_list()
-	for clip in ["idle","run","cast","cast_left","cast_alternate","guard","hit","jump","dodge","defeat"]:
+	for clip in ["idle","run","walk_back","strafe_left","strafe_right","cast","cast_left","cast_alternate","guard","hit","jump","dodge","defeat"]:
 		require(clips.has(clip),"character clip "+clip)
 	var skeleton: Skeleton3D=actor._find_type(actor.model,"Skeleton3D")
 	var arm: int=skeleton.find_bone("RightForeArm")
@@ -97,9 +97,12 @@ func _run() -> void:
 	actor.anticipate("heavy")
 	actor.animator.seek(0.15,true)
 	actor._process(0.02)
-	require(actor.animator.speed_scale==0 and actor.animator.current_animation_position<0.081,"local windup holds before confirmation")
+	require(actor.animator.speed_scale==0 and is_equal_approx(actor.animator.current_animation_position,0.15),"local windup holds without rewinding before confirmation")
+	var windup_position: float=actor.animator.current_animation_position
 	actor.react_action("heavy")
-	require(actor.animator.speed_scale==1 and actor.anticipation_time==0 and actor.animator.current_animation_position>0.2,"authoritative confirmation releases the same strike")
+	require(actor.animator.speed_scale>1 and actor.anticipation_time==0 and is_equal_approx(actor.animator.current_animation_position,windup_position),"confirmation accelerates release without skipping the hand pose")
+	actor.animator.advance(0.08)
+	require(actor.animator.current_animation_position>windup_position,"confirmed release advances continuously")
 	actor.anticipate("primary")
 	actor._process(0.8)
 	require(actor.current_clip=="idle" and actor.animator.speed_scale==1,"unconfirmed action returns to idle without an effect")
@@ -133,12 +136,21 @@ func _run() -> void:
 	var second: Node3D=load("res://scripts/bender.gd").new()
 	game.add_child(second)
 	require(second.leg_animator.get_animation("run").get_track_count()==leg_paths.size() and complete_legs,"each player owns a complete independent leg layer")
-	second.update_player({"x":0,"y":0,"z":0,"aim":0,"alive":true})
+	second.update_player({"x":0,"y":0,"z":0,"aim":0.9,"alive":true})
+	require(is_equal_approx(second.rotation.y,0.9),"first snapshot initializes facing without an element switch spin")
 	second.update_player({"x":0,"y":0,"z":0,"aim":1.2,"alive":true})
-	require(is_zero_approx(second.rotation.y),"remote snapshot does not step the rendered facing")
+	require(is_equal_approx(second.rotation.y,0.9),"remote snapshot does not step the rendered facing")
 	second._process(1.0/60)
-	require(second.rotation.y>0 and second.rotation.y<1.2,"remote facing eases at render rate")
+	require(second.rotation.y>0.9 and second.rotation.y<1.2,"remote facing eases at render rate")
 	second.queue_free()
+	actor.motion_speed=3
+	actor.motion_direction=Vector2(1,0)
+	actor._update_legs()
+	require(actor.leg_clip=="strafe_left","sideways movement uses lateral footwork during a cast")
+	actor.motion_direction=Vector2(0,-1)
+	actor._update_legs()
+	require(actor.leg_clip=="walk_back","backward movement uses retreating footwork")
+	actor.motion_direction=Vector2(0,1)
 	actor.motion_speed=0
 	actor.react_hit()
 	actor._update_legs()
@@ -160,6 +172,18 @@ func _run() -> void:
 	for frame in 3: game._process(0.04)
 	require(game.queued_action.is_empty() and game.practice.player.cooldowns.heavy==0,"expired buffered tap never casts")
 	require(game.arena.assets.pillar.get_surface_count()<12,"pillar surfaces merged by material")
+	game.effects.clear()
+	var fx_state: Dictionary={"projectiles":[{"id":"smooth","element":"air","x":0,"z":0,"y":1,"vx":12,"vz":0}]}
+	game.effects.update_state(fx_state)
+	var spell: Node3D=game.effects.objects["projectilessmooth"]
+	fx_state.projectiles[0].x=0.4
+	game.effects.update_state(fx_state)
+	require(is_zero_approx(spell.position.x),"snapshot does not step rendered projectile position")
+	game.effects._process(1.0/60)
+	require(spell.position.x>0 and spell.position.x<0.6,"spell advances between snapshots with bounded prediction")
+	game.effects._process(2)
+	require(spell.position.x<=1.01,"stale spell prediction is capped at fifty milliseconds")
+	game.effects.clear()
 	game.touch.active=true
 	game.touch.size=Vector2(1600,720)
 	var stick:=InputEventScreenTouch.new()

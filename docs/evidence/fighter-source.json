@@ -90,10 +90,6 @@
       "bytes": 6455755,
       "sha256": "f5e2427700fc84acf6d42b2020d4f74fe0141ced8a5f52e5be20460f1a11f897"
     },
-    "proxies/eyebrows_eyebrow001.pack": {
-      "bytes": 4874,
-      "sha256": "dfc702bcfbd25aa7e368a6a60f993aa54bca6387b07152ea5382579bd6aabcc8"
-    },
     "proxies/eyelashes_eyelashes01.pack": {
       "bytes": 5311,
       "sha256": "8032fa5b449a859a71d29d8548035da9c811adfbadd813783a70085c0a65558a"
@@ -101,6 +97,10 @@
     "proxies/eyes_high-poly.pack": {
       "bytes": 34811,
       "sha256": "af218e6030628e0372831a3563b918439ea1c85e7ef7f883789bc9383acedb1d"
+    },
+    "proxies/eyebrows_eyebrow001.pack": {
+      "bytes": 4874,
+      "sha256": "dfc702bcfbd25aa7e368a6a60f993aa54bca6387b07152ea5382579bd6aabcc8"
     },
     "textures/skin_middleage_asian_male.jpg": {
       "bytes": 305178,
@@ -141,17 +141,20 @@
     "guard",
     "cast",
     "cast_alternate",
+    "cast_left",
     "run",
+    "walk_back",
+    "strafe_left",
+    "strafe_right",
     "jump",
     "hit",
     "defeat",
-    "cast_left",
     "dodge"
   ],
   "maximumTextureDimension": 2048,
   "garmentTextureDimension": 1024,
   "output": {
-    "bytes": 6628216,
-    "sha256": "6169488fe4a264264b46684fc247ff18278c9308f3787f1edd4585988fb4202f"
+    "bytes": 6832200,
+    "sha256": "0020b7ed068256f9cb752221c789b5872c5ede407e3d0f324204a700c88f9e66"
   }
 }

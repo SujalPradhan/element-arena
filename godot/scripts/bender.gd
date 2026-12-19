@@ -21,6 +21,8 @@ var leg_animator: AnimationPlayer
 var leg_clip: String=""
 var alternate_cast: bool=false
 var motion_speed: float=0
+var motion_direction:=Vector2(0,1)
+var action_time: float=0
 
 func _ready() -> void:
 	model=FIGHTER.instantiate()
@@ -48,7 +50,7 @@ func _ready() -> void:
 	if animator:
 		for animation_name in animator.get_animation_list():
 			var animation := animator.get_animation(animation_name)
-			if animation_name.ends_with("idle") or animation_name.ends_with("run") or animation_name.ends_with("guard"):
+			if animation_name.ends_with("idle") or animation_name.ends_with("run") or animation_name.ends_with("guard") or animation_name in ["walk_back","strafe_left","strafe_right"]:
 				animation.loop_mode=Animation.LOOP_LINEAR
 		_build_leg_layer()
 		play("idle")
@@ -102,14 +104,14 @@ func _build_leg_layer() -> void:
 	animator.get_parent().add_child(leg_animator)
 	leg_animator.root_node=animator.root_node
 	var library:=AnimationLibrary.new()
-	for clip in ["idle","run","guard"]:
+	for clip in ["idle","run","walk_back","strafe_left","strafe_right","guard"]:
 		var lower: Animation=animator.get_animation(clip).duplicate(true)
 		for index in range(lower.get_track_count()-1,-1,-1):
 			if not _is_leg_track(lower,index): lower.remove_track(index)
 		lower.loop_mode=Animation.LOOP_LINEAR
 		library.add_animation(clip,lower)
 	leg_animator.add_animation_library("",library)
-	for clip in ["idle","run","guard","cast","cast_left","cast_alternate"]:
+	for clip in ["idle","run","walk_back","strafe_left","strafe_right","guard","cast","cast_left","cast_alternate"]:
 		var upper: Animation=animator.get_animation(clip).duplicate(true)
 		for index in range(upper.get_track_count()-1,-1,-1):
 			if _is_leg_track(upper,index): upper.remove_track(index)
@@ -122,11 +124,22 @@ func _update_legs() -> void:
 		leg_animator.stop(true)
 		leg_clip=""
 		return
-	var desired: String="run" if motion_speed>0.35 else ("guard" if data.get("blocking",false) else "idle")
+	var desired: String="guard" if data.get("blocking",false) else "idle"
+	if motion_speed>0.35:
+		if absf(motion_direction.x)>absf(motion_direction.y)*1.25:
+			desired="strafe_left" if motion_direction.x>0 else "strafe_right"
+		elif motion_direction.y<-0.25: desired="walk_back"
+		else: desired="run"
 	if desired!=leg_clip:
-		leg_animator.play(desired,0.12)
+		var phase: float=0
+		if leg_clip in ["run","walk_back","strafe_left","strafe_right"]:
+			phase=leg_animator.current_animation_position/leg_animator.current_animation_length
+		leg_animator.play(desired,0.18)
+		if desired in ["run","walk_back","strafe_left","strafe_right"]:
+			leg_animator.seek(phase*leg_animator.get_animation(desired).length)
 		leg_clip=desired
-	leg_animator.speed_scale=clampf(motion_speed/3.6,0.7,1.9) if desired=="run" else 1.0
+	var gait_speed: float=3.6 if desired=="run" else 1.45
+	leg_animator.speed_scale=clampf(motion_speed/gait_speed,0.55,1.85) if motion_speed>0.35 else 1.0
 
 func _choose_cast(action: String) -> String:
 	if action in ["skill","heavy","ultimate"]: return "cast_left"
@@ -150,17 +163,19 @@ func update_player(snapshot: Dictionary) -> void:
 	destination=Vector3(snapshot.x,snapshot.get("y",0),snapshot.z)
 	if not initialized or position.distance_to(destination)>5:
 		position=destination
+		rotation.y=float(snapshot.aim)
 		initialized=true
 	destination_yaw=float(snapshot.aim)
 	if not snapshot.get("alive",true):
 		anticipation_time=0
+		action_time=0
 		animator.speed_scale=1
 		play("defeat")
 	elif hit_time>0:
 		play("hit")
 	elif dodge_time>0:
 		play("dodge")
-	elif anticipation_time>0:
+	elif anticipation_time>0 or action_time>0:
 		pass
 	elif float(snapshot.get("attack",0))>0.1:
 		play(action_clip)
@@ -176,6 +191,7 @@ func update_player(snapshot: Dictionary) -> void:
 
 func react_hit() -> void:
 	anticipation_time=0
+	action_time=0
 	hit_time=0.32
 	play("hit")
 
@@ -200,23 +216,27 @@ func react_action(action: String) -> void:
 			if not anticipated:
 				current_clip=""
 				play(action_clip)
-			animator.seek(0.24 if action_clip=="cast_left" else 0.17,true)
+			action_time=(animator.get_animation(action_clip).length-animator.current_animation_position)/1.25
+			animator.speed_scale=1.25
 
 func _process(delta: float) -> void:
 	if anticipation_time>0:
 		anticipation_time=maxf(0,anticipation_time-delta)
-		if animator.current_animation_position>0.08:
-			animator.seek(0.08,true)
-			animator.speed_scale=0
+		animator.speed_scale=clampf((0.08-animator.current_animation_position)*40,0,1)
 		if anticipation_time==0:
 			animator.speed_scale=1
 			play("idle")
+	action_time=maxf(0,action_time-delta)
+	if action_time==0 and anticipation_time==0: animator.speed_scale=1
 	hit_time=maxf(0,hit_time-delta)
 	dodge_time=maxf(0,dodge_time-delta)
 	var before:=position
 	position=position.lerp(destination,1-exp(-delta*18))
 	var velocity: Vector3=(position-before)/maxf(delta,0.0001)
 	if not is_local: rotation.y=lerp_angle(rotation.y,destination_yaw,1-exp(-delta*18))
+	var local_velocity: Vector3=velocity.rotated(Vector3.UP,-rotation.y)
+	if Vector2(local_velocity.x,local_velocity.z).length()>0.15:
+		motion_direction=motion_direction.lerp(Vector2(local_velocity.x,local_velocity.z).normalized(),1-exp(-delta*14))
 	motion_speed=lerpf(motion_speed,Vector2(velocity.x,velocity.z).length(),1-exp(-delta*12))
 	_update_legs()
 	rotation.z=0

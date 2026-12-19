@@ -18,3 +18,7 @@ The latest Android-first Godot work is tracked locally in [GITHUB-DRAFTS.md](GIT
 ## Local 0.6 checkpoint
 
 Graphics replacement and source research for issues 2, 3, 4 and 8 are prepared in [GITHUB-DRAFTS.md](GITHUB-DRAFTS.md). Twenty Node tests and 81 native assertions pass; new screenshots and a motion preview are available. No issue has been posted or closed. Phone performance and user art acceptance remain open.
+
+## Local 0.7 checkpoint
+
+Graphics and motion changes for issues 2, 3, 5 and 8 are prepared in GITHUB-DRAFTS.md. The 24-second native movie, per-element renders and pixel evidence show the new motion/effects. 20 Node tests and 91 native assertions pass; local Android/Mac builds are prepared. User visual acceptance and physical Poco performance remain open. No GitHub update was posted. See RELEASE.md for the exact deployed stage.

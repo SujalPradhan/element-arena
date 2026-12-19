@@ -52,7 +52,7 @@ test("replacement uses bounded textured PBR geometry and a coherent full body sk
 });
 test("new arm and finger animation moves without quaternion flips",async()=>{
  const asset=await geometryOnly();
- for(const name of ["idle","run","cast","cast_alternate","cast_left","guard","hit","jump","dodge","defeat"])assert(asset.animations.some(a=>a.name===name));
+ for(const name of ["idle","run","walk_back","strafe_left","strafe_right","cast","cast_alternate","cast_left","guard","hit","jump","dodge","defeat"])assert(asset.animations.some(a=>a.name===name));
  const cast=asset.animations.find(a=>a.name==="cast");
  for(const bone of ["RightForeArm","RightHandIndex3"]) {
   const track=cast.tracks.find(t=>t.name===bone+".quaternion");assert(track&&moves(track));
@@ -62,6 +62,15 @@ test("new arm and finger animation moves without quaternion flips",async()=>{
   const a=new Quaternion(...track.values.slice(i-4,i)),b=new Quaternion(...track.values.slice(i,i+4));
   assert(Number.isFinite(a.length())&&Math.abs(a.length()-1)<0.003);
   assert(a.angleTo(b)<0.7,clip.name+"/"+track.name+" flips between frames");
+ }
+ for(const name of ["cast","cast_alternate","cast_left"]) {
+  const clip=asset.animations.find(a=>a.name===name),idle=asset.animations.find(a=>a.name==="idle");
+  for(const bone of ["RightForeArm","LeftForeArm","RightHand","LeftHand"]) {
+   const track=clip.tracks.find(t=>t.name===bone+".quaternion"),ready=idle.tracks.find(t=>t.name===bone+".quaternion");
+   const first=new Quaternion(...track.values.slice(0,4)),last=new Quaternion(...track.values.slice(-4));
+   assert(first.angleTo(last)<0.035,name+" returns to ready hands");
+   assert(first.angleTo(new Quaternion(...ready.values.slice(0,4)))<0.035,name+" starts at ready hands");
+  }
  }
  const mixer=new AnimationMixer(asset.scene);mixer.clipAction(cast).play();mixer.setTime(0.17);asset.scene.updateMatrixWorld(true);
  assert(asset.scene.getObjectByName("RightHand").matrixWorld.elements.every(Number.isFinite));

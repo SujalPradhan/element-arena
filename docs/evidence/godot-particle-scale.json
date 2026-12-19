@@ -1,0 +1,21 @@
+{
+  "kind": "Targeted pixel check of a known oversized-particle candidate and corrected native render. Same camera, separate captures; not a general fidelity or performance metric.",
+  "before": "docs/evidence/godot-particle-scale-before-0.7.png",
+  "after": "docs/evidence/godot-fire-0.7.png",
+  "region": {
+    "left": 680,
+    "top": 445,
+    "width": 140,
+    "height": 85
+  },
+  "brightThreshold": {
+    "r": 180,
+    "g": 150,
+    "b": 90
+  },
+  "maximumBrightPixels": 400,
+  "beforeBrightPixels": 3093,
+  "afterBrightPixels": 132,
+  "knownWrongCandidateRejected": true,
+  "correctedCapturePassed": true
+}

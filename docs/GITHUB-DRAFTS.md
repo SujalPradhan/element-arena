@@ -62,3 +62,12 @@ Dependencies: pinned Ara checkout and official MakeHuman CC0 data for rebuild, G
 
 
 0.6 deployment addendum: local runtime commit `60344ed2ee9a4721dceb1f7e50bcb4bcbe0d7eae` is deployed as `element-arena-00006-8fq`. Graphics media are live. Post-deployment 81 native assertions and complete public protocol journey pass. Full APK/Mac downloads currently return 500; HEAD 200 is insufficient. Files exceed Cloud Run's non-streamed HTTP/1 limit. Proposed streaming fix awaits scope approval; see DOWNLOAD-STREAMING-PROPOSAL.md. Nothing was pushed or posted on GitHub.
+
+
+## Draft update: graphics and motion 0.7 (issues 2, 3, 5, 8)
+
+Graphics-only pass replaces punch poses with ready-to-ready palm trajectories, removes confirmation seeks/rewinds, adds phase-preserving lateral/backward gait, interpolates spell visuals with a 50 ms prediction cap, and refines fire/water/air, ground ripples, cloth banners and lighting. Lightning geometry is combined per branch. No server, controls, cooldowns or protocol changes. The separate download-streaming proposal remains unapplied.
+
+Acceptance evidence: docs/GRAPHICS-MOTION-0.7.md and the 24-second fixed-step native MP4, all four element renders and close-up. 20 Node tests and 91 native assertions pass, including actual moving arms/fingers, continuity, pose return, confirmation without skipped poses, directional footwork and bounded spell interpolation. An initial straight-arm reach failed continuity and was shortened rather than weakening the check. Android code 6 and unsigned Mac export, valid/corrupted APK checks and exported Mac launch pass. Short capped M4 rendering remains near 60 FPS; physical Poco FPS, heat and comfort are unverified. User art acceptance and exact reel parity remain open.
+
+Changed files: tools/build-realistic-character.mjs, godot/assets/fighter.glb, godot/scripts/{bender,effects,arena}.gd, elemental/banner shaders, native/asset tests, render/record helpers and preview staging/page. Rebuild depends on the same pinned Ara/MakeHuman data and Godot 4.8 tooling. Next: review the movie, then sustained physical Poco testing before raising budgets. RELEASE.md records the local commit and GCP state. Source and ticket drafts remain unpublished on GitHub.

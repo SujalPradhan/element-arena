@@ -1,4 +1,16 @@
-# Godot native preview 0.6
+# Godot graphics and motion preview 0.7
+
+Built locally, graphics-media deployment pending. 19 December 2026. Source and ticket drafts are not pushed or posted.
+
+Graphics-only changes: continuous ready-to-ready palm actions, confirmations without skipped animation, lateral/backward gait, render-rate spell interpolation, softer fire, lit water cores, restrained ground ripples, cloth banners and revised lighting. See [actual visuals and verification](GRAPHICS-MOTION-0.7.md). Controls, combat rules, protocol and browser art remain unchanged.
+
+20 Node tests and 91 native assertions pass. Actual Metal Mobile captures include all four elements and four automated WSS clients. Short capped M4 four-client frame pacing: 16.661 ms median / 17.209 ms p95, 159 draw calls, 1280×720, scale 1. This is not physical Poco performance. The 24-second fixed-step MP4 is scripted local rendering, including scripted hit/defeat reactions, without audio.
+
+Android debug-signed arm64 code 6 / 0.7.0-preview and unsigned Apple Silicon Mac export locally; Mac launches and APK integrity rejects a deliberately modified copy. Package hashes are in evidence/godot-build.json. Public installer downloads remain blocked by the earlier Cloud Run delivery limit; the server-streaming change has not been approved or applied. The preview page offers graphics media rather than broken download buttons. Physical Poco installation, sustained performance/heat, touch comfort, iOS and final visual acceptance remain open.
+
+---
+
+# Previous Godot native preview 0.6
 
 Deployed 18 December 2026 to `element-arena-00006-8fq`, us-central1, 100% traffic. Runtime source `60344ed2ee9a4721dceb1f7e50bcb4bcbe0d7eae`, confirmed by public health and match checks.
 

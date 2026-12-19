@@ -4,7 +4,11 @@ Public downloads: https://element-arena-1028298736805.us-central1.run.app/native
 
 Updated 18 December 2026. Engine: Godot 4.8 stable, official `6b1d9928d`. Native project: `godot/project.godot`. The first device target is Poco X5 Pro, Android arm64, landscape. iOS is secondary. The latest user instructions delegated the engine choice and approved mobile work, superseding the earlier desktop-only direction.
 
-## Current 0.6 graphics preview
+## Current 0.7 graphics and motion preview
+
+[Visible changes, video and exact verification](GRAPHICS-MOTION-0.7.md). Ready-to-ready palm actions, confirmation without skipped poses, directional footwork, render-rate spell interpolation, softer elemental effects, cloth banners and more directional lighting. Same Godot Mobile renderer and performance caps; no gameplay or server changes. Twenty Node tests and 91 native assertions pass. Android code 6 / 0.7.0-preview and unsigned Mac exports are built locally. Physical Poco performance remains untested; iOS remains unbuilt. Public package delivery is still blocked by the separate streaming issue. See RELEASE.md for current live media and runtime source.
+
+## Previous 0.6 graphics preview
 
 The user rejected the 0.5 figure. Native 0.6 replaces the complete body, skin, clothes and rig with Ara/MakeHuman assets. This is a graphics-only update; server combat, controls and browser art remain unchanged. [Before/after, repositories, licenses and rebuild instructions](GRAPHICS-RESEARCH-0.6.md).
 

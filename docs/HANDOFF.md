@@ -1,10 +1,16 @@
 # Current state and handoff
 
-Updated 18 December 2026. Current direction: Android-first Godot native game, iOS secondary. Target phone: Poco X5 Pro. User laptop: Apple M4 MacBook Air, 16 GB. Godot 4.8, GDScript and Mobile renderer were selected after the user explicitly approved an engine change and delegated the decision.
+Updated 19 December 2026. Current direction: Android-first Godot native game, iOS secondary. Target phone: Poco X5 Pro. User laptop: Apple M4 MacBook Air, 16 GB. Godot 4.8, GDScript and Mobile renderer were selected after the user explicitly approved an engine change and delegated the decision.
 
 Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
-## Current 0.6 graphics pass
+## Current 0.7 graphics and motion pass
+
+Read GRAPHICS-MOTION-0.7.md for visible changes, captures, rebuild details and verification. Character palm casts now start/end at the same ready pose, confirmations do not skip ahead, and wind-up never rewinds. Existing animation layers add phase-preserving lateral/backward footwork. Spell visuals interpolate at render rate with a 50 ms prediction cap. Softer fire, lit water, restrained ground effects, cloth banners and revised lighting complete the graphics pass. No server, input or protocol change. The package-streaming fix remains unapplied because approval was not given.
+
+20 Node tests and 91 native assertions pass; actual Metal Mobile captures and a fixed-step 24-second movie show the results. Android code 6 and unsigned Mac exports are prepared, with signatures/negative control and Mac launch checked. Physical Poco performance remains unverified. Source and ticket drafts remain local. See RELEASE.md for deployed state.
+
+## Previous 0.6 graphics pass
 
 The user rejected 0.5 as childish and requested graphics only. Complete Ara/MakeHuman body, garments, photo skin, fingers and ten clips replace the native primitive figure. Godot, Sculta temple, browser art, inputs and authoritative combat remain. Read [research/provenance and before/after](GRAPHICS-RESEARCH-0.6.md) before changing assets. The earlier BoneDry/anatomy workflow below is historical and is excluded from native export.
 

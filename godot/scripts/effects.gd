@@ -1,6 +1,6 @@
 extends Node3D
 
-const COLORS := {"air":Color("a7ffdf"),"water":Color("53c6ee"),"earth":Color("aa9d72"),"fire":Color("ff7c36")}
+const COLORS := {"air":Color("d2e6e2"),"water":Color("53c6ee"),"earth":Color("aa9d72"),"fire":Color("ff7c36")}
 var arena: Node3D
 var objects: Dictionary={}
 var elapsed: float=0.0
@@ -86,11 +86,12 @@ func _particles(root: Node3D, color: Color, smoke: bool=false, burst: bool=false
 	particles.process_material=process
 	var quad:=QuadMesh.new()
 	quad.size=Vector2.ONE
-	var mat:=_mat(color,0 if smoke else 1.4)
+	var mat:=_mat(color,0 if smoke else 0.35)
 	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo=true
 	mat.albedo_color=Color.WHITE
 	mat.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale=true
 	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	var fade:=Gradient.new()
 	fade.set_color(0,Color.WHITE)
@@ -109,23 +110,27 @@ func _particles(root: Node3D, color: Color, smoke: bool=false, burst: bool=false
 
 func _bolt(root: Node3D, start: Vector3, finish: Vector3, radius: float=0.03) -> void:
 	var previous:=start
+	var tool:=SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(1,13):
 		var point: Vector3=start.lerp(finish,i/12.0)
-		if i<12: point+=Vector3(sin(i*17.3)*0.24,cos(i*8.2)*0.24,sin(i*9.7)*0.2)
-		var segment:=CylinderMesh.new()
-		segment.top_radius=radius
-		segment.bottom_radius=radius
-		segment.radial_segments=5
-		segment.height=point.distance_to(previous)
-		var beam:=_mesh(root,segment,_mat(Color("ccdfff"),3),(previous+point)/2)
-		beam.quaternion=Quaternion(Vector3.UP,(point-previous).normalized())
+		if i<12: point+=Vector3(sin(i*17.3)*0.17,cos(i*8.2)*0.17,sin(i*9.7)*0.15)
+		var rotation:=Quaternion(Vector3.UP,(point-previous).normalized())
+		for side in 5:
+			var a:=rotation*Vector3(cos(side*TAU/5)*radius,0,sin(side*TAU/5)*radius)
+			var b:=rotation*Vector3(cos((side+1)*TAU/5)*radius,0,sin((side+1)*TAU/5)*radius)
+			for vertex in [previous+a,point+a,point+b,previous+a,point+b,previous+b]:
+				tool.add_vertex(vertex)
 		previous=point
+	tool.generate_normals()
+	_mesh(root,tool.commit(),_mat(Color("c6d9ff"),1.8))
 
 func _create(kind: String, element: String, data: Dictionary) -> Node3D:
 	var root:=Node3D.new()
 	add_child(root)
 	var color: Color=COLORS.get(element,Color.WHITE)
-	var mat:=_mat(color,0.6)
+	var mat:=_mat(Color(color,0.18),0.15)
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	if kind=="wall":
 		_mesh(root,arena.assets["earth-wall"],null)
 		_particles(root,Color("867b63"),true,true)
@@ -152,11 +157,16 @@ func _create(kind: String, element: String, data: Dictionary) -> Node3D:
 		root.add_child(light)
 	elif kind in ["nova","ultimate","zone","flame","eruption"]:
 		var radius: float=data.get("radius",4)
-		_ring(root,radius,mat,Vector3(0,0.1,0))
+		var plane:=PlaneMesh.new()
+		plane.size=Vector2.ONE*radius*2.2
+		var ground:=ShaderMaterial.new()
+		ground.shader=load("res://shaders/spell_ground.gdshader")
+		ground.set_shader_parameter("tint",color)
+		_mesh(root,plane,ground,Vector3(0,0.08,0))
 		if element=="fire":
-			for i in 8:
-				var angle: float=i*TAU/8
-				_flame(root,Vector3(sin(angle)*radius,0.6,cos(angle)*radius),0.8)
+			for i in 6:
+				var angle: float=i*TAU/6
+				_flame(root,Vector3(sin(angle)*radius,0.4,cos(angle)*radius),0.55)
 			_particles(root,Color("ffad53"))
 		elif element=="air":
 			for i in 3: _ribbon(root,radius*(0.45+i*0.15),2.5,1.4,color,i*TAU/3)
@@ -174,8 +184,16 @@ func _create(kind: String, element: String, data: Dictionary) -> Node3D:
 		_particles(root,Color("ff9b39"))
 		if high_quality: _particles(root,Color("423e3b"),true)
 	else:
-		for i in 2: _ribbon(root,0.65,0.35,0.9,color,i*PI)
-		_particles(root,color)
+		var drop:=SphereMesh.new()
+		drop.radius=0.16
+		drop.height=0.32
+		drop.radial_segments=20
+		drop.rings=12
+		var water:=ShaderMaterial.new()
+		water.shader=load("res://shaders/water_spell.gdshader")
+		_mesh(root,drop,water,Vector3.ZERO,Vector3(0.9,0.9,3.5))
+		for i in 2: _ribbon(root,0.4,0.22,0.7,Color("b8dce4"),i*PI)
+		_particles(root,Color("b4d9df"))
 	return root
 
 func update_state(state: Dictionary) -> void:
@@ -191,14 +209,20 @@ func update_state(state: Dictionary) -> void:
 				if objects.size()>=max_objects: continue
 				objects[key]=_create(kind,data.get("element","earth"),data)
 			var root: Node3D=objects[key]
-			root.position=Vector3(data.x,data.get("y",0.0),data.z)
-			if category=="projectiles": root.rotation.y=atan2(float(data.get("vx",0)),float(data.get("vz",1)))
+			var target:=Vector3(data.x,data.get("y",0.0),data.z)
+			if not root.has_meta("target"):
+				root.position=target
+				root.set_meta("age",0.0)
+			root.set_meta("target",target)
+			root.set_meta("sample_age",0.0)
+			root.set_meta("velocity",Vector3(data.get("vx",0),0,data.get("vz",0)))
+			if category=="projectiles": root.set_meta("yaw",atan2(float(data.get("vx",0)),float(data.get("vz",1))))
 			elif category=="walls":
 				root.rotation.y=data.get("aim",0)
-				root.scale.y=clampf((float(data.get("maxLife",6))-float(data.life))*5,0.02,1)
+				root.set_meta("wall",true)
 			elif category=="effects" and kind!="lightning":
 				var ratio: float=1.0-float(data.life)/float(data.get("maxLife",1))
-				root.scale=Vector3.ONE*maxf(0.05,0.5+ratio*1.4)
+				root.set_meta("size",maxf(0.05,0.5+ratio*1.4))
 	for key in objects.keys():
 		if not keep.has(key):
 			objects[key].queue_free()
@@ -223,6 +247,18 @@ func _process(delta: float) -> void:
 	elapsed+=delta
 	for key in objects:
 		var root: Node3D=objects[key]
+		var age: float=float(root.get_meta("age",0))+delta
+		var sample_age: float=minf(float(root.get_meta("sample_age",0))+delta,0.05)
+		root.set_meta("age",age)
+		root.set_meta("sample_age",sample_age)
+		var target: Vector3=root.get_meta("target",root.position)
 		if str(key).begins_with("projectiles"):
+			target+=Vector3(root.get_meta("velocity",Vector3.ZERO))*sample_age
+			root.rotation.y=lerp_angle(root.rotation.y,float(root.get_meta("yaw",0)),1-exp(-delta*25))
 			for child in root.get_children():
-				if child is MeshInstance3D: child.rotation.y+=delta*2.4
+				if child is MeshInstance3D: child.rotation.y+=delta*1.8
+		root.position=root.position.lerp(target,1-exp(-delta*35))
+		if root.get_meta("wall",false):
+			root.scale.y=maxf(0.02,smoothstep(0,0.24,age))
+		elif root.has_meta("size"):
+			root.scale=root.scale.lerp(Vector3.ONE*float(root.get_meta("size")),1-exp(-delta*16))

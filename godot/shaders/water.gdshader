@@ -11,8 +11,8 @@ void fragment() {
  float shore=smoothstep(3.25,3.67,length(p));
  float caustic=pow(max(0.0,1.0-abs(wave+fine*0.12)),14.0);
  ALBEDO=mix(vec3(0.008,0.055,0.062),vec3(0.055,0.13,0.12),shore);
- ALBEDO+=vec3(0.035,0.07,0.058)*caustic;
- EMISSION=vec3(0.02,0.04,0.03)*caustic;
- METALLIC=0.58; ROUGHNESS=0.11; SPECULAR=0.8;
+ ALBEDO+=vec3(0.012,0.025,0.022)*caustic;
+ EMISSION=vec3(0.004,0.009,0.007)*caustic;
+ METALLIC=0.25; ROUGHNESS=0.16; SPECULAR=0.8;
  NORMAL_MAP=normalize(vec3(sin(p.x*4.0+p.y*2.4+TIME)*0.11,cos(p.y*5.2-p.x+TIME*0.8)*0.11,1.0))*0.5+0.5;
 }

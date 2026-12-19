@@ -28,33 +28,55 @@ for (const name of textureFiles(character.mesh)) {
   const image = sharp(bytes).resize({ width: maximum, height: maximum, fit: "inside", withoutEnlargement: true });
   textures.set(name, new Uint8Array(await (name.endsWith(".png") ? image.png() : image.jpeg({ quality: 92, chromaSubsampling: "4:4:4" })).toBuffer()));
 }
-function openHands(sample, curl = 12) {
-  for (const key of Object.keys(sample.bones)) if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(key)) sample.bones[key] = [curl, 0, 0];
-  sample.thumbs = { Left: 0, Right: 0 };
+function openHands(sample, curl = 13) {
+  for (const key of Object.keys(sample.bones)) if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(key)) {
+    const joint = Number(key.at(-1));
+    sample.bones[key] = [curl * [0, 0.7, 1, 0.65][joint], 0, 0];
+  }
+  sample.thumbs = { Left: 0.08, Right: 0.08 };
   return sample;
 }
-function mirror(sample) {
-  sample.bones = Object.fromEntries(Object.entries(sample.bones).map(([key, value]) => [key.startsWith("Left") ? key.replace("Left", "Right") : key.startsWith("Right") ? key.replace("Right", "Left") : key, [value[0], -value[1], -value[2]]]));
-  return sample;
-}
+const smooth = value => { const x = Math.max(0, Math.min(1, value)); return x * x * (3 - 2 * x); };
+const mix = (a, b, x) => a.map((value, i) => value + (b[i] - value) * x);
 const punch = clipById.get("punch");
 const stance = t => {
   const sample = openHands(structuredClone(punch.sample(0)));
-  sample.bones.Spine1 = [4 + Math.sin(t * Math.PI * 2 / 2.4) * 0.6, -3, 0];
+  const breath = Math.sin(t * Math.PI * 2 / 2.4);
+  sample.bones.Spine1 = [4 + breath * 0.7, -3, 0];
   sample.bones.Head = [-4, 3, 0];
   sample.ik = {
-    Right: { pos: [-0.22,-0.30,0.29], pole: [-0.6,-0.7,-0.15], dir: [0,0.4,0.9], palm: [0,0.9,-0.4] },
-    Left: { pos: [0.24,-0.23,0.34], pole: [0.6,-0.8,-0.15], dir: [-0.2,0.55,0.8], palm: [0,0.8,-0.55] }
+    Right: { pos: [-0.22,-0.25 + breath * 0.003,0.28], pole: [-0.6,-0.7,-0.15], dir: [0,0.85,0.45], palm: [0,-0.45,0.85] },
+    Left: { pos: [0.23,-0.16 + breath * 0.003,0.35], pole: [0.6,-0.8,-0.15], dir: [-0.12,0.85,0.45], palm: [0,-0.45,0.85] }
   };
   return sample;
 };
+function palmCast(t, duration, side = "Right", double = false) {
+  const phase = t / duration;
+  const reach = phase < 0.2 ? 0 : phase < 0.48 ? smooth((phase - 0.2) / 0.28) : 1 - smooth((phase - 0.55) / 0.45);
+  const windup = smooth(phase / 0.2) * (1 - smooth((phase - 0.2) / 0.28));
+  const sample = stance(0);
+  sample.bones.Hips = [0, (side === "Right" ? 1 : -1) * (reach * 5 - windup * 3), 0];
+  sample.bones.Spine1 = [4 + reach * 6, -3 + (side === "Right" ? 1 : -1) * reach * 8, 0];
+  sample.bones.Head = [-4 - reach * 3, 3 - (side === "Right" ? 1 : -1) * reach * 8, 0];
+  for (const hand of double ? ["Right", "Left"] : [side]) {
+    const target = sample.ik[hand], sign = hand === "Right" ? -1 : 1;
+    const ready = target.pos;
+    target.pos = mix(ready, [sign * (double ? 0.19 : 0.16), -0.12, 0.51], reach);
+    target.pos[2] -= windup * 0.065;
+    target.pos[1] -= windup * 0.025;
+    target.dir = mix(target.dir, [0,0.97,0.2], reach);
+    target.palm = mix(target.palm, [0,-0.2,0.97], reach);
+  }
+  return openHands(sample, 13 + windup * 12 - reach * 5);
+}
 const definitions = [
   { name: "idle", duration: 2.4, loop: true, sample: stance },
-  { name: "guard", duration: 2.4, loop: true, sample: t => { const s = stance(t); s.bones.LeftForeArm = [135, 0, 0]; s.bones.RightForeArm = [135, 0, 0]; s.ik.Right.pos[1]=-0.18; s.ik.Left.pos[1]=-0.15; return s; } },
-  { name: "cast", duration: 0.42, loop: false, sample: t => openHands(structuredClone(punch.sample(t * punch.duration / 0.42)), 10 + 20 * Math.exp(-Math.pow((t - 0.075) / 0.055, 2))) },
-  { name: "cast_alternate", duration: 0.42, loop: false, sample: t => mirror(openHands(structuredClone(punch.sample(t * punch.duration / 0.42)), 10 + 20 * Math.exp(-Math.pow((t - 0.075) / 0.055, 2)))) }
+  { name: "guard", duration: 2.4, loop: true, sample: t => { const s = stance(t); s.ik.Right.pos = [-0.20,-0.12,0.35]; s.ik.Left.pos = [0.20,-0.08,0.38]; return s; } },
+  { name: "cast", duration: 0.42, loop: false, sample: t => palmCast(t,0.42) },
+  { name: "cast_alternate", duration: 0.42, loop: false, sample: t => palmCast(t,0.42,"Left") },
+  { name: "cast_left", duration: 0.58, loop: false, sample: t => palmCast(t,0.58,"Right",true) }
 ];
-for (const [name, id, duration, loop] of [["run", "run", 0.72, true], ["jump", "jump", 0.9, false], ["hit", "hit", 0.32, false], ["defeat", "death_forward", 1.7, false]]) {
+for (const [name, id, duration, loop] of [["run", "run", 0.72, true], ["walk_back", "walk_back", 0.85, true], ["strafe_left", "strafe_left", 0.72, true], ["strafe_right", "strafe_right", 0.72, true], ["jump", "jump", 0.9, false], ["hit", "hit", 0.32, false], ["defeat", "death_forward", 1.7, false]]) {
   const original = clipById.get(id);
   definitions.push({ name, duration, loop, sample: t => {
     const s = structuredClone(original.sample(t * original.duration / duration));
@@ -62,13 +84,6 @@ for (const [name, id, duration, loop] of [["run", "run", 0.72, true], ["jump", "
     return s;
   }});
 }
-definitions.push({ name: "cast_left", duration: 0.58, loop: false, sample: t => {
-  const s = openHands(structuredClone(punch.sample(t * punch.duration / 0.58)), 10 + 18 * Math.exp(-Math.pow((t - 0.10) / 0.07, 2)));
-  const arm = s.bones.RightArm, forearm = s.bones.RightForeArm;
-  s.bones.LeftArm = [arm[0], -arm[1], -arm[2]];
-  s.bones.LeftForeArm = [forearm[0], -forearm[1], -forearm[2]];
-  return s;
-}});
 definitions.push({ name: "dodge", duration: 0.55, loop: false, sample: t => {
   const sample = stance(t), dip = Math.sin(t / 0.55 * Math.PI);
   sample.bones.LeftUpLeg = [14 + dip * 30, 0, 4]; sample.bones.RightUpLeg = [-6 + dip * 30, 0, -4];

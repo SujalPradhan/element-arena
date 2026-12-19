@@ -4,7 +4,6 @@ var assets: Dictionary = {}
 var sun: DirectionalLight3D
 var environment: Environment
 var stone: ShaderMaterial
-var flags: Array[MeshInstance3D] = []
 var flames: Array[MeshInstance3D] = []
 var elapsed: float = 0.0
 
@@ -98,7 +97,7 @@ func _build_lighting() -> void:
 	sky.radiance_size=Sky.RADIANCE_SIZE_256
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.4
+	environment.ambient_light_energy = 0.32
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("7b969d")
@@ -109,9 +108,9 @@ func _build_lighting() -> void:
 	world.environment = environment
 	add_child(world)
 	sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48,-32,0)
-	sun.light_color = Color("fff0ca")
-	sun.light_energy = 1.25
+	sun.rotation_degrees = Vector3(-38,-48,0)
+	sun.light_color = Color("fff0df")
+	sun.light_energy = 1.05
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -119,7 +118,7 @@ func _build_lighting() -> void:
 	var fill:=DirectionalLight3D.new()
 	fill.rotation_degrees=Vector3(-28,145,0)
 	fill.light_color=Color("b7d0dc")
-	fill.light_energy=0.3
+	fill.light_energy=0.18
 	add_child(fill)
 	var reflection:=ReflectionProbe.new()
 	reflection.position=Vector3(0,4,0)
@@ -155,10 +154,13 @@ func _build_temple() -> void:
 		if i%2 == 1:
 			var banner := PlaneMesh.new()
 			banner.size = Vector2(1.6,2.6)
-			var flag := shape(banner,material(Color("284d53")),pillar.position+Vector3(0,5.0,0))
+			banner.subdivide_width=20
+			banner.subdivide_depth=16
+			var fabric:=ShaderMaterial.new()
+			fabric.shader=load("res://shaders/banner.gdshader")
+			var flag := shape(banner,fabric,pillar.position+Vector3(0,5.0,0))
 			flag.rotation_degrees.x = 90
 			flag.rotation.y = angle
-			flags.append(flag)
 	model("gateway",Vector3(0,0,-23.5))
 	var terrace := CylinderMesh.new()
 	terrace.top_radius=7
@@ -186,8 +188,6 @@ func _build_temple() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	for i in flags.size():
-		flags[i].rotation.z = sin(elapsed*1.8+i)*0.07
 	for i in flames.size():
 		flames[i].scale = Vector3(1+sin(elapsed*14+i)*0.12,1+sin(elapsed*9+i)*0.2,1)
 
