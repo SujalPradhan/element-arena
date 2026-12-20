@@ -12,34 +12,29 @@ const moduleAt = path => import(pathToFileURL(join(source, path)).href);
 const [{ AssetLibrary }, { DEFAULT_PARAMS }, { buildHuman, textureFiles }, { Animator }, { clipById }, { exportGLB }, { default: sharp }, { qmul, qconj }] = await Promise.all([
   moduleAt("src/core/assets.ts"), moduleAt("src/core/params.ts"), moduleAt("src/core/human.ts"), moduleAt("src/core/anim/evaluate.ts"), moduleAt("src/core/anim/clips.ts"), moduleAt("src/export/glb.ts"), import(pathToFileURL(createRequire(join(source,"package.json")).resolve("sharp")).href), moduleAt("src/core/anim/quat.ts")
 ]);
-const inputs = {};
-const lib = await new AssetLibrary({ read: async path => {
+async function library(inputs) {
+  return await new AssetLibrary({ read: async path => {
   if (path.includes("..")) throw Error("Invalid source asset path");
   const bytes = new Uint8Array(await readFile(join(source, "public/assets", path)));
   inputs[path] = { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
   return bytes;
 }}).init();
-const params = { ...DEFAULT_PARAMS, ...JSON.parse(await readFile(join(project, "assets/animation/fighter.params.json"), "utf8")) };
-const character = await buildHuman(lib, params);
-{
-  const { mesh, rig } = character, wrap = mesh.materials.findIndex(m => m.name === "Arm wraps"), names = rig.bones.map(b => b.name), moved = {};
-  const vertices = new Set(mesh.groups.filter(g => g.material === wrap).flatMap(g => [...g.indices]));
-  for (const v of vertices) for (let k = 0; k < 4; k++) {
-    const name = names[mesh.joints[v * 4 + k]], side = name.match(/^(Left|Right)Hand/)?.[1];
-    if (!side || !mesh.weights[v * 4 + k]) continue;
-    const forearm = names.indexOf(`${side}ForeArm`), slot = [0, 1, 2, 3].find(j => j !== k && mesh.joints[v * 4 + j] === forearm && mesh.weights[v * 4 + j]);
-    if (slot === undefined) mesh.joints[v * 4 + k] = forearm;
-    else { mesh.weights[v * 4 + slot] += mesh.weights[v * 4 + k]; mesh.weights[v * 4 + k] = 0; }
-    moved[name] = (moved[name] ?? 0) + 1;
-  }
-  console.error(JSON.stringify({ wrapVertices: vertices.size, moved }));
 }
-const textures = new Map();
-for (const name of textureFiles(character.mesh)) {
-  const bytes = await lib.texture(name);
-  const maximum = name.startsWith("skin_") ? 2048 : 1024;
-  const image = sharp(bytes).resize({ width: maximum, height: maximum, fit: "inside", withoutEnlargement: true });
-  textures.set(name, new Uint8Array(await (name.endsWith(".png") ? image.png() : image.jpeg({ quality: 92, chromaSubsampling: "4:4:4" })).toBuffer()));
+function thinCards(mesh, material, keep) {
+  const target = mesh.materials.findIndex(entry => entry.name === material);
+  if (target < 0) throw Error(`No ${material} material to thin`);
+  const parent = new Map(), find = v => { while (parent.get(v) !== v) { parent.set(v, parent.get(parent.get(v))); v = parent.get(v); } return v; };
+  for (const group of mesh.groups.filter(g => g.material === target)) for (let i = 0; i < group.indices.length; i += 3) {
+    const [a, b, c] = [group.indices[i], group.indices[i + 1], group.indices[i + 2]];
+    for (const v of [a, b, c]) if (!parent.has(v)) parent.set(v, v);
+    parent.set(find(b), find(a)); parent.set(find(c), find(a));
+  }
+  const kept = root => ((Math.imul(root, 2654435761) >>> 0) / 4294967296) < keep;
+  for (const group of mesh.groups.filter(g => g.material === target)) {
+    const indices = [];
+    for (let i = 0; i < group.indices.length; i += 3) if (kept(find(group.indices[i]))) indices.push(group.indices[i], group.indices[i + 1], group.indices[i + 2]);
+    group.indices = Uint32Array.from(indices);
+  }
 }
 const FINGERS = { Index: [0.72, -6], Middle: [0.9, -1.5], Ring: [1.05, 4], Pinky: [1.2, 9] };
 function relaxHands(sample, curl = 18, spread = 1, sides = ["Left", "Right"]) {
@@ -244,35 +239,66 @@ for(const style of ["fire","water","air","earth"]) {
   for(const [name,duration,alternate,ultimate] of [["cast",style==="air" ? 0.52 : 0.42,false,false],["cast_alternate",style==="air" ? 0.52 : 0.42,true,false],["cast_left",0.72,false,false],["ultimate",1.05,false,true]])
     definitions.push({name:style+"_"+name,duration,loop:false,sample:t=>styleAction(style,t,duration,alternate,ultimate)});
 }
-const animator = new Animator(character.rig);
-const bone = name => character.rig.bones.findIndex(entry => entry.name === name);
-const FOREARM_TWIST_SHARE = 0.5;
-const wristTwist = (frame, hand) => {
-  const q = qmul(frame.rot[bone(`${hand}Hand`)], qconj(animator.restLocal[bone(`${hand}Hand`)]));
-  return 2 * Math.atan2(q[1], q[3]);
-};
-const wristReport = {};
-function shareForearmTwist(clip) {
-  const entry = wristReport[clip.name] = [0, 0];
-  for (const frame of clip.frames) for (const hand of ["Left", "Right"]) {
-    const forearm = bone(`${hand}ForeArm`), wrist = bone(`${hand}Hand`), twist = wristTwist(frame, hand);
-    const turn = [0, Math.sin(twist * FOREARM_TWIST_SHARE / 2), 0, Math.cos(twist * FOREARM_TWIST_SHARE / 2)];
-    frame.rot[forearm] = qmul(frame.rot[forearm], turn);
-    frame.rot[wrist] = qmul(qconj(turn), frame.rot[wrist]);
-    entry[0] = Math.max(entry[0], Math.round(Math.abs(twist) * 180 / Math.PI));
-    entry[1] = Math.max(entry[1], Math.round(Math.abs(wristTwist(frame, hand)) * 180 / Math.PI));
+const only = process.argv.find(argument => argument.startsWith("--only="))?.slice(7).split(",");
+for (const name of ["fighter", "fighter-air", "fighter-water", "fighter-earth", "fighter-fire"].filter(name => !only || only.includes(name))) {
+  const inputs = {};
+  const lib = await library(inputs);
+  const params = { ...DEFAULT_PARAMS, ...JSON.parse(await readFile(join(project, `assets/animation/${name}.params.json`), "utf8")) };
+  const character = await buildHuman(lib, params);
+  {
+    const { mesh, rig } = character, wrap = mesh.materials.findIndex(m => m.name === "Arm wraps"), names = rig.bones.map(b => b.name), moved = {};
+    const vertices = new Set(mesh.groups.filter(g => g.material === wrap).flatMap(g => [...g.indices]));
+    for (const v of vertices) for (let k = 0; k < 4; k++) {
+      const name = names[mesh.joints[v * 4 + k]], side = name.match(/^(Left|Right)Hand/)?.[1];
+      if (!side || !mesh.weights[v * 4 + k]) continue;
+      const forearm = names.indexOf(`${side}ForeArm`), slot = [0, 1, 2, 3].find(j => j !== k && mesh.joints[v * 4 + j] === forearm && mesh.weights[v * 4 + j]);
+      if (slot === undefined) mesh.joints[v * 4 + k] = forearm;
+      else { mesh.weights[v * 4 + slot] += mesh.weights[v * 4 + k]; mesh.weights[v * 4 + k] = 0; }
+      moved[name] = (moved[name] ?? 0) + 1;
+    }
+    console.error(JSON.stringify({ name, wrapVertices: vertices.size, moved }));
   }
-  clip.frames.forEach((frame, index) => {
-    if (!index) return;
-    const previous = clip.frames[index - 1];
-    frame.rot = frame.rot.map((q, i) => previous.rot[i].reduce((sum, value, k) => sum + value * q[k], 0) < 0 ? q.map(value => -value) : q);
-  });
-  return clip;
+  for (const [material, keep] of Object.entries(params.thinCards ?? {})) thinCards(character.mesh, material, keep);
+  const textures = new Map();
+  for (const name of textureFiles(character.mesh)) {
+    const bytes = await lib.texture(name);
+    const maximum = name.startsWith("skin_") ? params.textureLimit?.skin ?? 2048 : params.textureLimit?.other ?? 1024;
+    let image = sharp(bytes).resize({ width: maximum, height: maximum, fit: "inside", withoutEnlargement: true });
+    if (params.hairModulate && name.startsWith("hair_")) image = image.modulate(params.hairModulate);
+    textures.set(name, new Uint8Array(await (name.endsWith(".png") ? image.png() : image.jpeg({ quality: 92, chromaSubsampling: "4:4:4" })).toBuffer()));
+  }
+  const animator = new Animator(character.rig);
+  const bone = name => character.rig.bones.findIndex(entry => entry.name === name);
+  const FOREARM_TWIST_SHARE = 0.5;
+  const wristTwist = (frame, hand) => {
+    const q = qmul(frame.rot[bone(`${hand}Hand`)], qconj(animator.restLocal[bone(`${hand}Hand`)]));
+    return 2 * Math.atan2(q[1], q[3]);
+  };
+  const wristReport = {};
+  function shareForearmTwist(clip) {
+    const entry = wristReport[clip.name] = [0, 0];
+    for (const frame of clip.frames) for (const hand of ["Left", "Right"]) {
+      const forearm = bone(`${hand}ForeArm`), wrist = bone(`${hand}Hand`), twist = wristTwist(frame, hand);
+      const turn = [0, Math.sin(twist * FOREARM_TWIST_SHARE / 2), 0, Math.cos(twist * FOREARM_TWIST_SHARE / 2)];
+      frame.rot[forearm] = qmul(frame.rot[forearm], turn);
+      frame.rot[wrist] = qmul(qconj(turn), frame.rot[wrist]);
+      entry[0] = Math.max(entry[0], Math.round(Math.abs(twist) * 180 / Math.PI));
+      entry[1] = Math.max(entry[1], Math.round(Math.abs(wristTwist(frame, hand)) * 180 / Math.PI));
+    }
+    clip.frames.forEach((frame, index) => {
+      if (!index) return;
+      const previous = clip.frames[index - 1];
+      frame.rot = frame.rot.map((q, i) => previous.rot[i].reduce((sum, value, k) => sum + value * q[k], 0) < 0 ? q.map(value => -value) : q);
+    });
+    return clip;
+  }
+  const element = name === "fighter" ? null : name.slice("fighter-".length);
+  const selected = definitions.filter(clip => !element || !/^(air|water|earth|fire)_/.test(clip.name) || clip.name.startsWith(element+"_"));
+  const clips = selected.map(clip => shareForearmTwist({ name: clip.name, loop: clip.loop, ...animator.bake({ ...clip, id: clip.name, category: "Actions" }, 60, { rootMotion: false }) }));
+  console.error(JSON.stringify({ name, wristReport }));
+  const bytes = exportGLB(character.mesh, params.name, textures, character.rig, clips);
+  await writeFile(join(project, `godot/assets/${name}.glb`), bytes);
+  const report = { generator: "Ara 3D Gen", source: "https://github.com/TuriaArt/3d-gen-TU", revision, assetLicense: "CC0-1.0", codeLicense: "MIT", makehumanRevision: execFileSync("git", ["-C", join(source,"vendor/mh"), "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), params, inputs, vertices: character.mesh.positions.length / 3, triangles: character.mesh.groups.reduce((sum,g) => sum + g.indices.length / 3, 0), bones: character.rig.bones.length, materials: character.mesh.materials.map(m => m.name), clips: clips.map(c => c.name), maximumTextureDimension: 2048, garmentTextureDimension: 1024, output: { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") } };
+  await writeFile(join(project, `docs/evidence/${name}-source.json`), JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify({ name, triangles: report.triangles, bones: report.bones, materials: report.materials.length, textures: textures.size, output: report.output }));
 }
-const clips = definitions.map(clip => shareForearmTwist({ name: clip.name, loop: clip.loop, ...animator.bake({ ...clip, id: clip.name, category: "Actions" }, 60, { rootMotion: false }) }));
-console.error(JSON.stringify(wristReport));
-const bytes = exportGLB(character.mesh, params.name, textures, character.rig, clips);
-await writeFile(join(project, "godot/assets/fighter.glb"), bytes);
-const report = { generator: "Ara 3D Gen", source: "https://github.com/TuriaArt/3d-gen-TU", revision, assetLicense: "CC0-1.0", codeLicense: "MIT", makehumanRevision: execFileSync("git", ["-C", join(source,"vendor/mh"), "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), params, inputs, vertices: character.mesh.positions.length / 3, triangles: character.mesh.groups.reduce((sum,g) => sum + g.indices.length / 3, 0), bones: character.rig.bones.length, materials: character.mesh.materials.map(m => m.name), clips: clips.map(c => c.name), maximumTextureDimension: 2048, garmentTextureDimension: 1024, output: { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") } };
-await writeFile(join(project, "docs/evidence/fighter-source.json"), JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ triangles: report.triangles, bones: report.bones, output: report.output }));

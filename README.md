@@ -7,7 +7,8 @@ A four-player elemental arena game for the browser. The intended visual target i
 **Browser checkpoint:** The game now includes a modeled temple, skinned animated wardens, reflective water, contact shadows, layered clouds, elemental effects and graphics settings. Combat tuning remains original to this preview; it is not an exact reproduction of the reference.
 
 - [Godot native preview](docs/GODOT.md)
-- [Current combined graphics and motion preview](docs/COMBINED-0.8.md)
+- [Latest source: distinct element models and movement styles](docs/MERGED-ELEMENTS-0.8.md)
+- [Deployed combined graphics and motion preview](docs/COMBINED-0.8.md)
 - [Character source research and comparison](docs/GRAPHICS-RESEARCH-0.6.md)
 - [Tools and engine assessment](docs/TOOLCHAIN-ASSESSMENT.md)
 - [Reference inventory](docs/REFERENCES.md)

@@ -14,6 +14,7 @@ var metrics_path: String=""
 var stills_directory: String=""
 var freeze_legs: bool=false
 var disable_planter: bool=false
+var element: String=""
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -84,11 +85,13 @@ func _run() -> void:
 		if argument.begins_with("--stills="): stills_directory=argument.trim_prefix("--stills=")
 		if argument=="--freeze-legs": freeze_legs=true
 		if argument=="--disable-planter": disable_planter=true
+		if argument.begins_with("--element="): element=argument.trim_prefix("--element=")
 	for directory in [frames_directory,stills_directory]:
 		if not directory.is_empty(): DirAccess.make_dir_recursive_absolute(directory)
 	root.size=Vector2i(1280,720)
 	var game: Node3D=load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	if not element.is_empty(): game.selected=element
 	game.start_explore()
 	game.hud.hide()
 	game.touch.visible=false

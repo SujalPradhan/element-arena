@@ -1,5 +1,7 @@
 # Combined native preview 0.8
 
+The sections below describe the deployed 19 December build. The 20 December source merge adds distinct character models; see [merged model integration](MERGED-ELEMENTS-0.8.md). Those models have not been redeployed.
+
 The character branch `character/motion-0.8` at a826fa3 was merged with the effects pass. The branch supplied foot planting and improved generic casts, but explicitly left the four movement personalities unimplemented. This integration adds those styles, corrects mirrored controls, adds skill feedback and restores large installer delivery. Build/deployment status is in RELEASE.md.
 
 ## Movement from the user's recording

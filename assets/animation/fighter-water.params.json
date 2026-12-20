@@ -1,0 +1,62 @@
+{
+  "gender": 1,
+  "age": 0.5,
+  "muscle": 0.72,
+  "weight": 0.42,
+  "height": 0.58,
+  "proportions": 0.85,
+  "outfit": "none",
+  "detail": "medium",
+  "faceBones": true,
+  "weapon": "none",
+  "animations": true,
+  "eyebrows": "eyebrow007",
+  "eyelashes": "eyelashes01",
+  "underwear": true,
+  "name": "Water fighter",
+  "african": 0.85,
+  "asian": 0.05,
+  "caucasian": 0.1,
+  "skin": "young_african_male",
+  "eyes": "brown",
+  "hair": "short01",
+  "hairColor": "#14110f",
+  "facialHair": "stubble",
+  "beardColor": "#14110f",
+  "tattoos": [],
+  "top": "long_tunic",
+  "bottom": "trousers",
+  "shoes": "sandals",
+  "accessories": [
+    "waist_sash",
+    "arm_wraps"
+  ],
+  "garmentStyles": {
+    "long_tunic": {
+      "pattern": "asooke",
+      "color": "#0e6a7a",
+      "color2": "#0a2d4d"
+    },
+    "trousers": {
+      "pattern": "solid",
+      "color": "#14283a"
+    },
+    "waist_sash": {
+      "pattern": "solid",
+      "color": "#3fb2c4"
+    },
+    "arm_wraps": {
+      "pattern": "solid",
+      "color": "#7fd3df"
+    }
+  },
+  "modifiers": {
+    "chin/chin-width": 0.3,
+    "cheek/cheek-bones": 0.2
+  },
+  "hairTint": "#3a3632",
+  "textureLimit": {
+    "skin": 1024,
+    "other": 512
+  }
+}

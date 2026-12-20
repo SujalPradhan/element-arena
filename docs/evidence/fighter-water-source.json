@@ -1,0 +1,181 @@
+{
+  "generator": "Ara 3D Gen",
+  "source": "https://github.com/TuriaArt/3d-gen-TU",
+  "revision": "3d78dcad462feeeb64db7fe667a7c34105a10a45",
+  "assetLicense": "CC0-1.0",
+  "codeLicense": "MIT",
+  "makehumanRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "params": {
+    "name": "Water fighter",
+    "seed": 1,
+    "gender": 1,
+    "age": 0.5,
+    "muscle": 0.72,
+    "weight": 0.42,
+    "height": 0.58,
+    "proportions": 0.85,
+    "african": 0.85,
+    "asian": 0.05,
+    "caucasian": 0.1,
+    "breastSize": 0.5,
+    "breastFirmness": 0.5,
+    "modifiers": {
+      "chin/chin-width": 0.3,
+      "cheek/cheek-bones": 0.2
+    },
+    "skin": "young_african_male",
+    "skinTint": "#ffffff",
+    "eyes": "brown",
+    "eyebrows": "eyebrow007",
+    "eyelashes": "eyelashes01",
+    "hair": "short01",
+    "hairTint": "#3a3632",
+    "hairColor": "#14110f",
+    "facialHair": "stubble",
+    "beardColor": "#14110f",
+    "tattoos": [],
+    "tattooInk": "#1c2128",
+    "earrings": "none",
+    "earringMetal": "gold",
+    "outfit": "none",
+    "top": "long_tunic",
+    "bottom": "trousers",
+    "underwear": true,
+    "accessories": [
+      "waist_sash",
+      "arm_wraps"
+    ],
+    "garmentStyles": {
+      "long_tunic": {
+        "pattern": "asooke",
+        "color": "#0e6a7a",
+        "color2": "#0a2d4d"
+      },
+      "trousers": {
+        "pattern": "solid",
+        "color": "#14283a"
+      },
+      "waist_sash": {
+        "pattern": "solid",
+        "color": "#3fb2c4"
+      },
+      "arm_wraps": {
+        "pattern": "solid",
+        "color": "#7fd3df"
+      }
+    },
+    "shoes": "sandals",
+    "hat": "none",
+    "outfitTint": "#ffffff",
+    "detail": "medium",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "A",
+    "animations": true,
+    "weapon": "none",
+    "textureLimit": {
+      "skin": 1024,
+      "other": 512
+    }
+  },
+  "inputs": {
+    "catalog.json": {
+      "bytes": 65770,
+      "sha256": "4253d72cbdf25518d1ee344a3e0549020068fdcac6f8eae628ff665dcfdbf980"
+    },
+    "base.pack": {
+      "bytes": 615072,
+      "sha256": "2ddae56d0937e3a672126caedb55cb1a189e2c8330ccf50886a93f657853667d"
+    },
+    "targets.pack": {
+      "bytes": 6455755,
+      "sha256": "f5e2427700fc84acf6d42b2020d4f74fe0141ced8a5f52e5be20460f1a11f897"
+    },
+    "proxies/eyes_high-poly.pack": {
+      "bytes": 34811,
+      "sha256": "af218e6030628e0372831a3563b918439ea1c85e7ef7f883789bc9383acedb1d"
+    },
+    "proxies/eyelashes_eyelashes01.pack": {
+      "bytes": 5311,
+      "sha256": "8032fa5b449a859a71d29d8548035da9c811adfbadd813783a70085c0a65558a"
+    },
+    "proxies/eyebrows_eyebrow007.pack": {
+      "bytes": 4701,
+      "sha256": "46f27280893546807016c87bc8c121079197779c2a30242e3457b1835a7ec272"
+    },
+    "proxies/hair_short01.pack": {
+      "bytes": 112251,
+      "sha256": "54e1bc10d06e8bc52dc3001a71a627a6d06690870309cd55cd49c163a2690909"
+    },
+    "textures/skin_young_african_male.jpg": {
+      "bytes": 208732,
+      "sha256": "0f2c15798eac2e8d787bc0387eca7077a929c524a60f9dbac913f74dcc64db1b"
+    },
+    "textures/eyes_brown.png": {
+      "bytes": 287212,
+      "sha256": "5920c08cd42dc0d203ce01c35a3a4dad8a91dc5fefef2b8a2c5d4c32cb9c030d"
+    },
+    "textures/eyebrows_eyebrow007.png": {
+      "bytes": 16898,
+      "sha256": "d0fe1b2291d49edbf1d4ae8ba555b7e07eede074620a12fc75e7a79ba239cffd"
+    },
+    "textures/eyelashes_eyelashes01.png": {
+      "bytes": 53144,
+      "sha256": "1ea7becc92b38bc18bf3c610cac1e67ad8f020d694f48246f5a592101406f0e6"
+    },
+    "textures/hair_short01.png": {
+      "bytes": 1481193,
+      "sha256": "a71d3c7931f4cbfb32ca62c946f22a3566378d6104ed2f7b934aa91c80d4692d"
+    }
+  },
+  "vertices": 26062,
+  "triangles": 44258,
+  "bones": 69,
+  "materials": [
+    "Skin",
+    "Skin details",
+    "Eyes",
+    "Eyebrows",
+    "Eyelashes",
+    "Trousers",
+    "Woven tunic",
+    "Woven tunic",
+    "Waist sash",
+    "Waist sash",
+    "Arm wraps",
+    "Sandal soles",
+    "Sandal straps",
+    "Hair"
+  ],
+  "clips": [
+    "idle",
+    "guard",
+    "cast",
+    "cast_alternate",
+    "cast_left",
+    "hit",
+    "run",
+    "walk_back",
+    "strafe_left",
+    "strafe_right",
+    "jump",
+    "defeat",
+    "dodge",
+    "water_idle",
+    "water_guard",
+    "water_run",
+    "water_walk_back",
+    "water_strafe_left",
+    "water_strafe_right",
+    "water_cast",
+    "water_cast_alternate",
+    "water_cast_left",
+    "water_ultimate"
+  ],
+  "maximumTextureDimension": 2048,
+  "garmentTextureDimension": 1024,
+  "output": {
+    "bytes": 7514008,
+    "sha256": "82821bfe0043663efba85b09febe42239bea750fc4a2c419da2a98de26624956"
+  }
+}

@@ -12,12 +12,15 @@ func _shot(path: String) -> void:
 
 func _run() -> void:
 	var directory: String="user://character-poses"
+	var element: String=""
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="): directory=argument.trim_prefix("--out=")
+		if argument.begins_with("--element="): element=argument.trim_prefix("--element=")
 	DirAccess.make_dir_recursive_absolute(directory)
 	root.size=Vector2i(1280,720)
 	var game: Node3D=load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	if not element.is_empty(): game.selected=element
 	game.start_explore()
 	game.hud.hide()
 	game.touch.visible=false

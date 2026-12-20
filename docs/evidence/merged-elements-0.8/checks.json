@@ -1,0 +1,36 @@
+{
+  "kind": "Local merged-source verification. Native behavior checks use the existing public WSS backend. Not a deployed distinct-model build or physical phone test.",
+  "characterBranch": "cfe2dfc2be2560858551585c8d6520132f55f6bd",
+  "nodeTests": 26,
+  "nativeChecks": 91,
+  "combinedChecks": 66,
+  "models": {
+    "air": {
+      "triangles": 42328,
+      "clips": 23,
+      "bytes": 9008472,
+      "sha256": "0784b659abf612e2782460b2d0bd63a9bd43286847f60cbbcca135224e3b2bb7"
+    },
+    "water": {
+      "triangles": 44258,
+      "clips": 23,
+      "bytes": 7514008,
+      "sha256": "82821bfe0043663efba85b09febe42239bea750fc4a2c419da2a98de26624956"
+    },
+    "earth": {
+      "triangles": 49284,
+      "clips": 23,
+      "bytes": 11255692,
+      "sha256": "9ab8c0846030c8b99b6da03e9c5287a44b9eff3a170582d3b760712d6daf94f4"
+    },
+    "fire": {
+      "triangles": 48232,
+      "clips": 23,
+      "bytes": 8339908,
+      "sha256": "0ee3b8c92c7d169fb8ac3aad6083931003d423ef2196d3c64bc3e2d8091bc070"
+    }
+  },
+  "actualRender": "lineup-idle.png",
+  "publicRuntimeUnchanged": "7a7e1e3dbd7054ae9517865b65377a58a52b70d6",
+  "result": "passed"
+}

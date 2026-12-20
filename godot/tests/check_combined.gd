@@ -75,6 +75,7 @@ func _run() -> void:
 		game.set_process(false)
 		for frame in 3: await process_frame
 		var actor: Node3D=game.actors.explorer
+		require(actor.model.scene_file_path=="res://assets/fighter-%s.glb"%element,element+" loads its distinct character model")
 		actor.set_process(false)
 		actor.planter.active=false
 		actor.animator.play("idle",0)

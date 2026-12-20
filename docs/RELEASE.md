@@ -1,3 +1,9 @@
+# Source integration, 20 December 2026
+
+The distinct element models from cfe2dfc are merged with current styles, effects and corrected controls for the user's explicitly authorized GitHub push. See [merged model verification](MERGED-ELEMENTS-0.8.md). This pass does not replace the hosted installers or the deployed runtime recorded below. Phone installation, GPU memory and sustained performance with the four new models remain unverified.
+
+---
+
 # Combined Godot preview 0.8
 
 Deployed and verified 19 December 2026. Cloud Run revision `element-arena-00008-472`, us-central1, serves 100% of traffic. Runtime source `7a7e1e3dbd7054ae9517865b65377a58a52b70d6` is confirmed by public health, protocol and download checks. Source and ticket drafts remain local, not pushed or posted.

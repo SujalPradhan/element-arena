@@ -4,9 +4,13 @@ Updated 19 December 2026. Current direction: Android-first Godot native game, iO
 
 Read [GODOT.md](GODOT.md) for controls, build commands, evidence and limitations. The native project is `godot/project.godot`; the existing browser client and authoritative Node server remain in place. Both clients use the public Cloud Run room server. Do not duplicate multiplayer simulation in GDScript.
 
+## Element model merge, 20 December 2026
+
+The user requested a summary of the character work, merging everything and pushing the combined source. Commit cfe2dfc adds four distinct generated models and outfits. The integration rebakes each model with its own current movement style, retaining the reversed-controls fix and sensory effects. Read MERGED-ELEMENTS-0.8.md for captures, verification and limits. The source push is explicitly authorized for this request; GitHub issue comments remain drafts. Public installers still correspond to runtime 7a7e1e3 and do not yet include these distinct models. No new deployment was performed in this merge pass.
+
 ## Combined 0.8 integration
 
-The user explicitly requested integrating Claude's animations, completing all four video-inspired movement styles, fixing reversed left/right controls, adding skill feel and deploying a playable combined build. Claude's a826fa3 branch is merged. Read COMBINED-0.8.md for the additional styles, input correction, limb trails, camera/audio/haptics, foot-placement corrections and download streaming. The earlier division-of-work and pending-download-approval notes below describe historical checkpoints, not current blockers. 0.8 is deployed to `element-arena-00008-472` from runtime `7a7e1e3dbd7054ae9517865b65377a58a52b70d6`. Complete public installer hashes, browser APK download/video playback, 91 native checks, 62 integration checks and the public full-match journey pass. RELEASE.md links the evidence. The final Mac app is open from /tmp/element-arena-mac08. Physical Poco performance remains unverified; iOS remains unbuilt. No GitHub push/post is authorized.
+The user explicitly requested integrating Claude's animations, completing all four video-inspired movement styles, fixing reversed left/right controls, adding skill feel and deploying a playable combined build. Claude's a826fa3 branch is merged. Read COMBINED-0.8.md for the additional styles, input correction, limb trails, camera/audio/haptics, foot-placement corrections and download streaming. The earlier division-of-work and pending-download-approval notes below describe historical checkpoints, not current blockers. 0.8 is deployed to `element-arena-00008-472` from runtime `7a7e1e3dbd7054ae9517865b65377a58a52b70d6`. Complete public installer hashes, browser APK download/video playback, 91 native checks, 62 integration checks and the public full-match journey pass. RELEASE.md links the evidence. The final Mac app is open from /tmp/element-arena-mac08. Physical Poco performance remains unverified; iOS remains unbuilt. Publishing at this checkpoint was manual; the 20 December source-push exception is recorded above.
 
 ## Previous local effects work for 0.8
 
@@ -14,6 +18,8 @@ The main agent's effects/lighting pass is implemented and verified locally, read
 ## Character motion 0.8 (branch character/motion-0.8, local only)
 
 Read [CHARACTER-MOTION-0.8.md](CHARACTER-MOTION-0.8.md). Runtime foot planting and leg IK (`godot/scripts/foot_planter.gd`), cross-faded full-body transitions, reworked casts, guard, flinch and hands. Foot slip drops from 0.83 to 0.02 m per metre travelled in the same scripted Mac render. Known: brief leg crossing on full-speed strafe reversals, arm-wrap look unchanged, no Poco measurement. Not merged, pushed or deployed. The four movement personalities are still open, pending which element each one belongs to.
+
+Element fighters on the same branch: read [CHARACTER-ELEMENTS-0.8.md](CHARACTER-ELEMENTS-0.8.md). Each element loads its own generated fighter (`godot/assets/fighter-<element>.glb`) with its own body, hair and outfit, sharing the rig, clips and foot planter. Debug APK grows from 36.4 to 65.9 MB; dropping the now-unused base `fighter.glb` from export would save about 8 MB but needs approval to touch `export_presets.cfg`. No Poco memory or load-time check yet.
 
 ## Current 0.7 graphics and motion pass
 

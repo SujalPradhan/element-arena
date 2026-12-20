@@ -1,0 +1,194 @@
+{
+  "generator": "Ara 3D Gen",
+  "source": "https://github.com/TuriaArt/3d-gen-TU",
+  "revision": "3d78dcad462feeeb64db7fe667a7c34105a10a45",
+  "assetLicense": "CC0-1.0",
+  "codeLicense": "MIT",
+  "makehumanRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "params": {
+    "name": "Air fighter",
+    "seed": 1,
+    "gender": 0,
+    "age": 0.42,
+    "muscle": 0.6,
+    "weight": 0.32,
+    "height": 0.7,
+    "proportions": 0.95,
+    "african": 0.05,
+    "asian": 0.8,
+    "caucasian": 0.15,
+    "breastSize": 0.4,
+    "breastFirmness": 0.5,
+    "modifiers": {
+      "cheek/cheek-bones": 0.35,
+      "head/head-oval": 0.3
+    },
+    "skin": "young_asian_female",
+    "skinTint": "#ffffff",
+    "eyes": "ice",
+    "eyebrows": "eyebrow010",
+    "eyelashes": "eyelashes02",
+    "hair": "ponytail01",
+    "hairTint": "#e6eef5",
+    "hairColor": "#2a1e16",
+    "facialHair": "none",
+    "beardColor": "#241a13",
+    "tattoos": [
+      "face_marks"
+    ],
+    "tattooInk": "#5d8fa8",
+    "earrings": "none",
+    "earringMetal": "gold",
+    "outfit": "none",
+    "top": "long_tunic",
+    "bottom": "trousers",
+    "underwear": true,
+    "accessories": [
+      "waist_sash",
+      "feather_headband",
+      "arm_wraps"
+    ],
+    "garmentStyles": {
+      "long_tunic": {
+        "pattern": "solid",
+        "color": "#c9dfe9",
+        "color2": "#7fa9bf"
+      },
+      "trousers": {
+        "pattern": "solid",
+        "color": "#e6ecee"
+      },
+      "waist_sash": {
+        "pattern": "solid",
+        "color": "#8fb3c6"
+      },
+      "feather_headband": {
+        "pattern": "leather",
+        "color": "#d9d4c6"
+      },
+      "arm_wraps": {
+        "pattern": "solid",
+        "color": "#eef2f3"
+      }
+    },
+    "shoes": "sandals",
+    "hat": "none",
+    "outfitTint": "#ffffff",
+    "detail": "medium",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "A",
+    "animations": true,
+    "weapon": "none",
+    "textureLimit": {
+      "skin": 1024,
+      "other": 512
+    },
+    "hairModulate": {
+      "saturation": 0.1,
+      "brightness": 2.3
+    }
+  },
+  "inputs": {
+    "catalog.json": {
+      "bytes": 65770,
+      "sha256": "4253d72cbdf25518d1ee344a3e0549020068fdcac6f8eae628ff665dcfdbf980"
+    },
+    "base.pack": {
+      "bytes": 615072,
+      "sha256": "2ddae56d0937e3a672126caedb55cb1a189e2c8330ccf50886a93f657853667d"
+    },
+    "targets.pack": {
+      "bytes": 6455755,
+      "sha256": "f5e2427700fc84acf6d42b2020d4f74fe0141ced8a5f52e5be20460f1a11f897"
+    },
+    "proxies/eyelashes_eyelashes02.pack": {
+      "bytes": 6463,
+      "sha256": "288e3de19acd0f1ea9d84a7a078d2c318cab7f919fcf42428725fc8caedc05c8"
+    },
+    "proxies/eyebrows_eyebrow010.pack": {
+      "bytes": 4859,
+      "sha256": "d35e987068f3d0644ed5ccb3852699fd81be8fedd63117b4be4d27fd54380c9e"
+    },
+    "proxies/hair_ponytail01.pack": {
+      "bytes": 139467,
+      "sha256": "4549475198cd0b3fbf1c9dbb0b69329cc2a576a26e4b45070d7c711d98280758"
+    },
+    "proxies/eyes_high-poly.pack": {
+      "bytes": 34811,
+      "sha256": "af218e6030628e0372831a3563b918439ea1c85e7ef7f883789bc9383acedb1d"
+    },
+    "textures/skin_young_asian_female.jpg": {
+      "bytes": 251777,
+      "sha256": "e17ba0a86f4a2c37f118dcf00a272da614109eae4ff1a337260a07d8f89f5314"
+    },
+    "textures/eyes_ice.png": {
+      "bytes": 289512,
+      "sha256": "f08c63f993d4e9c3836507d5afa4f45b68f38a5cc3bcd8396a4f65438eec208e"
+    },
+    "textures/eyebrows_eyebrow010.png": {
+      "bytes": 34540,
+      "sha256": "b6dc6150b7a08967e7d33ce4b0f1825bc862d8faa69b5c8a8953d0b4c6c267e8"
+    },
+    "textures/eyelashes_eyelashes02.png": {
+      "bytes": 76926,
+      "sha256": "342774ee7bab8b0952c76821dd5324ecdea0a6ba6f76cb52d4bba002e8f79456"
+    },
+    "textures/hair_ponytail01.png": {
+      "bytes": 1249229,
+      "sha256": "6600d726fd857dd0fe8c31bced078efc1dacc2a14d5a25c29bf84d776a4a1215"
+    }
+  },
+  "vertices": 24987,
+  "triangles": 42328,
+  "bones": 69,
+  "materials": [
+    "Skin",
+    "Skin details",
+    "Eyes",
+    "Eyebrows",
+    "Eyelashes",
+    "Trousers",
+    "Woven tunic",
+    "Woven tunic",
+    "Waist sash",
+    "Waist sash",
+    "Headband",
+    "Feathers",
+    "Arm wraps",
+    "Sandal soles",
+    "Sandal straps",
+    "Hair"
+  ],
+  "clips": [
+    "idle",
+    "guard",
+    "cast",
+    "cast_alternate",
+    "cast_left",
+    "hit",
+    "run",
+    "walk_back",
+    "strafe_left",
+    "strafe_right",
+    "jump",
+    "defeat",
+    "dodge",
+    "air_idle",
+    "air_guard",
+    "air_run",
+    "air_walk_back",
+    "air_strafe_left",
+    "air_strafe_right",
+    "air_cast",
+    "air_cast_alternate",
+    "air_cast_left",
+    "air_ultimate"
+  ],
+  "maximumTextureDimension": 2048,
+  "garmentTextureDimension": 1024,
+  "output": {
+    "bytes": 9008472,
+    "sha256": "0784b659abf612e2782460b2d0bd63a9bd43286847f60cbbcca135224e3b2bb7"
+  }
+}

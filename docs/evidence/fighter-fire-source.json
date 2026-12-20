@@ -1,0 +1,196 @@
+{
+  "generator": "Ara 3D Gen",
+  "source": "https://github.com/TuriaArt/3d-gen-TU",
+  "revision": "3d78dcad462feeeb64db7fe667a7c34105a10a45",
+  "assetLicense": "CC0-1.0",
+  "codeLicense": "MIT",
+  "makehumanRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "params": {
+    "name": "Fire fighter",
+    "seed": 1,
+    "gender": 1,
+    "age": 0.55,
+    "muscle": 0.95,
+    "weight": 0.5,
+    "height": 0.6,
+    "proportions": 0.9,
+    "african": 0.35,
+    "asian": 0.05,
+    "caucasian": 0.6,
+    "breastSize": 0.5,
+    "breastFirmness": 0.5,
+    "modifiers": {
+      "chin/chin-prominent": 0.45,
+      "head/head-square": 0.4,
+      "cheek/cheek-bones": 0.45,
+      "eyebrows/eyebrows-angle": 0.35
+    },
+    "skin": "young_caucasian_male2",
+    "skinTint": "#f0d2bc",
+    "eyes": "brown",
+    "eyebrows": "eyebrow005",
+    "eyelashes": "eyelashes01",
+    "hair": "mohawk",
+    "hairTint": "#ffffff",
+    "hairColor": "#6e1b0b",
+    "facialHair": "goatee",
+    "beardColor": "#2a120a",
+    "tattoos": [
+      "sleeve_r",
+      "forearm_l"
+    ],
+    "tattooInk": "#3a0d06",
+    "earrings": "none",
+    "earringMetal": "gold",
+    "outfit": "none",
+    "top": "tunic",
+    "bottom": "tattered_pants",
+    "underwear": true,
+    "accessories": [
+      "waist_sash",
+      "arm_cuffs",
+      "crossed_straps"
+    ],
+    "garmentStyles": {
+      "tunic": {
+        "pattern": "solid",
+        "color": "#7c1a10",
+        "color2": "#2a0e09"
+      },
+      "tattered_pants": {
+        "pattern": "solid",
+        "color": "#262120"
+      },
+      "waist_sash": {
+        "pattern": "solid",
+        "color": "#b8421b"
+      },
+      "arm_cuffs": {
+        "pattern": "solid",
+        "color": "#b8862f"
+      },
+      "crossed_straps": {
+        "pattern": "leather",
+        "color": "#3b2418"
+      }
+    },
+    "shoes": "combat_boots",
+    "hat": "none",
+    "outfitTint": "#ffffff",
+    "detail": "medium",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "A",
+    "animations": true,
+    "weapon": "none",
+    "thinCards": {
+      "Beard": 0.5
+    },
+    "textureLimit": {
+      "skin": 1024,
+      "other": 512
+    }
+  },
+  "inputs": {
+    "catalog.json": {
+      "bytes": 65770,
+      "sha256": "4253d72cbdf25518d1ee344a3e0549020068fdcac6f8eae628ff665dcfdbf980"
+    },
+    "base.pack": {
+      "bytes": 615072,
+      "sha256": "2ddae56d0937e3a672126caedb55cb1a189e2c8330ccf50886a93f657853667d"
+    },
+    "targets.pack": {
+      "bytes": 6455755,
+      "sha256": "f5e2427700fc84acf6d42b2020d4f74fe0141ced8a5f52e5be20460f1a11f897"
+    },
+    "proxies/shoes_shoes03.pack": {
+      "bytes": 73406,
+      "sha256": "eca515537b8920382fd4202f32af2c8c21be11a12281d47f6aa74a767978dc58"
+    },
+    "proxies/eyelashes_eyelashes01.pack": {
+      "bytes": 5311,
+      "sha256": "8032fa5b449a859a71d29d8548035da9c811adfbadd813783a70085c0a65558a"
+    },
+    "proxies/eyes_high-poly.pack": {
+      "bytes": 34811,
+      "sha256": "af218e6030628e0372831a3563b918439ea1c85e7ef7f883789bc9383acedb1d"
+    },
+    "proxies/eyebrows_eyebrow005.pack": {
+      "bytes": 4797,
+      "sha256": "738908287da078c90e20c6cd42a2fd70ea72492907c868d0b9029e128ff5e32e"
+    },
+    "textures/skin_young_caucasian_male2.jpg": {
+      "bytes": 271908,
+      "sha256": "4f795f328a4f03c24693bd6614b2a36e28ccfd9e8ce21ea71bfa59e5872738dc"
+    },
+    "textures/eyes_brown.png": {
+      "bytes": 287212,
+      "sha256": "5920c08cd42dc0d203ce01c35a3a4dad8a91dc5fefef2b8a2c5d4c32cb9c030d"
+    },
+    "textures/eyebrows_eyebrow005.png": {
+      "bytes": 33554,
+      "sha256": "4e15321c904e21bbd477f5b01eb3bf5ffe0d2c482101ee4fc97f26120c51e213"
+    },
+    "textures/eyelashes_eyelashes01.png": {
+      "bytes": 53144,
+      "sha256": "1ea7becc92b38bc18bf3c610cac1e67ad8f020d694f48246f5a592101406f0e6"
+    },
+    "textures/outfit_shoes03.jpg": {
+      "bytes": 43144,
+      "sha256": "c2baacb2c4f7e8e87ee4ba94da1539f0ed8827260a9b4dfdf191010744824cb0"
+    }
+  },
+  "vertices": 38386,
+  "triangles": 48232,
+  "bones": 69,
+  "materials": [
+    "Skin",
+    "Skin details",
+    "Eyes",
+    "Eyebrows",
+    "Eyelashes",
+    "Shoes",
+    "Tattered pants",
+    "Tunic",
+    "Tunic",
+    "Waist sash",
+    "Waist sash",
+    "Brass",
+    "Crossed straps",
+    "Boot shafts",
+    "Hair spikes",
+    "Beard"
+  ],
+  "clips": [
+    "idle",
+    "guard",
+    "cast",
+    "cast_alternate",
+    "cast_left",
+    "hit",
+    "run",
+    "walk_back",
+    "strafe_left",
+    "strafe_right",
+    "jump",
+    "defeat",
+    "dodge",
+    "fire_idle",
+    "fire_guard",
+    "fire_run",
+    "fire_walk_back",
+    "fire_strafe_left",
+    "fire_strafe_right",
+    "fire_cast",
+    "fire_cast_alternate",
+    "fire_cast_left",
+    "fire_ultimate"
+  ],
+  "maximumTextureDimension": 2048,
+  "garmentTextureDimension": 1024,
+  "output": {
+    "bytes": 8339908,
+    "sha256": "0ee3b8c92c7d169fb8ac3aad6083931003d423ef2196d3c64bc3e2d8091bc070"
+  }
+}
